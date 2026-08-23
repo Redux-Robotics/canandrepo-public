@@ -9,7 +9,7 @@ import com.reduxrobotics.sensors.canandmag.CanandmagFaults;
 
 import org.wpilib.util.struct.Struct;
 
-/** WPILib struct implementation for {@link CanandmagFaults} */
+/// WPILib struct implementation for {@link CanandmagFaults}
 public class CanandmagFaultsStruct implements Struct<CanandmagFaults> {
 
     @Override

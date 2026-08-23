@@ -5,11 +5,9 @@ package com.reduxrobotics.canand;
 
 import org.wpilib.driverstation.Alert;
 
-/**
- * Class that yells at the user if {@link #feed} is called too often in too short a succession.
- * 
- * Typically used to help prevent obliterating flash.
- */
+/// Class that yells at the user if {@link #feed} is called too often in too short a succession.
+/// 
+/// Typically used to help prevent obliterating flash.
 public class CooldownWarning {
     private double count[];
     private final double thresholdSeconds;
@@ -17,13 +15,11 @@ public class CooldownWarning {
     private int idx = 0;
     private boolean latch = false;
 
-    /**
-     * Constructor.
-     * 
-     * @param warning The warning to report to the driverstation
-     * @param thresholdSeconds Maximum number of seconds that need to pass between the first and last calls
-     * @param thresholdCount Number of calls that must pass within thresholdSeconds to trigger the warning
-     */
+    /// Constructor.
+    /// 
+    /// @param warning The warning to report to the driverstation
+    /// @param thresholdSeconds Maximum number of seconds that need to pass between the first and last calls
+    /// @param thresholdCount Number of calls that must pass within thresholdSeconds to trigger the warning
     public CooldownWarning(String warning, double thresholdSeconds, int thresholdCount) {
         this.thresholdSeconds = thresholdSeconds;
         this.alert =  CanandUtils.canandAlert(Alert.Level.HIGH);
@@ -33,9 +29,7 @@ public class CooldownWarning {
         }
     }
 
-    /**
-     * Feed the CooldownError.
-     */
+    /// Feed the CooldownError.
     public synchronized void feed() {
         if (latch) return;
         double now = CanandUtils.getFPGATimestamp();

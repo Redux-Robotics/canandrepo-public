@@ -1,8 +1,6 @@
 package com.reduxrobotics.canand;
 
-/**
- * This class can be instantiated to transmit digital state over CAN.
- */
+/// This class can be instantiated to transmit digital state over CAN.
 public class DigitalStateSender implements AutoCloseable {
     private final Repeater sender;
     private MessageBus bus; 
@@ -11,11 +9,9 @@ public class DigitalStateSender implements AutoCloseable {
 
     private static final int BASE_MESSAGE_ID = 0x010e0000 | (31 << 6);
 
-    /**
-     * Constructor
-     * @param bus bus
-     * @param periodMs period to send at
-     */
+    /// Constructor
+    /// @param bus bus
+    /// @param periodMs period to send at
     public DigitalStateSender(MessageBus bus, int periodMs) {
         this.sender = new Repeater();
         this.bitField = 0;
@@ -27,11 +23,9 @@ public class DigitalStateSender implements AutoCloseable {
         this.sender.update(bus.getDescriptor(), BASE_MESSAGE_ID, bitField, 2, periodMs, Integer.MAX_VALUE);
     }
 
-    /**
-     * Set state at index
-     * @param index index
-     * @param value value
-     */
+    /// Set state at index
+    /// @param index index
+    /// @param value value
     public void setState(int index, boolean value) {
         if (index > 15) {
             return;

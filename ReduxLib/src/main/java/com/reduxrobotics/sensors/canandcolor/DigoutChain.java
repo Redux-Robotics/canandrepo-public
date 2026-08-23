@@ -3,15 +3,13 @@
 
 package com.reduxrobotics.sensors.canandcolor;
 
-/**
- * Builder class for digout slot chains.
- * <p>
- * <b>Most users will probably want to look at {@link RGBDigoutConfig} or {@link HSVDigoutConfig} instead.</b>
- * </p>
- * 
- * <p>These get passed to {@link DigoutChannel#configureSlotsAdvanced(DigoutChain...)} to configure digout slots.</p>
- * <p>For more information on advanced digout slot configuration, see {@link DigoutSlot}.</p>
- */
+/// Builder class for digout slot chains.
+/// <p>
+/// <b>Most users will probably want to look at {@link RGBDigoutConfig} or {@link HSVDigoutConfig} instead.</b>
+/// </p>
+/// 
+/// <p>These get passed to {@link DigoutChannel#configureSlotsAdvanced(DigoutChain...)} to configure digout slots.</p>
+/// <p>For more information on advanced digout slot configuration, see {@link DigoutSlot}.</p>
 class DigoutChain {
     DigoutSlotBuilder[] slots = new DigoutSlotBuilder[16];
     int i = 0;
@@ -22,12 +20,10 @@ class DigoutChain {
         }
     }
 
-    /**
-     * Starts a digout slot chain.
-     * <p> This is the method you want to use to configure digouts with.</p>
-     * @return a builder object for the first slot in the chain.
-     * @see DigoutSlot
-     */
+    /// Starts a digout slot chain.
+    /// <p> This is the method you want to use to configure digouts with.</p>
+    /// @return a builder object for the first slot in the chain.
+    /// @see DigoutSlot
     public static DigoutSlotBuilder start() {
         DigoutChain inst = new DigoutChain();
         for (int j = 0; j < inst.slots.length; j++) {
@@ -50,19 +46,15 @@ class DigoutChain {
         return this;
     }
 
-    /**
-     * Gets the length of the digout chain.
-     * @return digout chain length.
-     */
+    /// Gets the length of the digout chain.
+    /// @return digout chain length.
     public int length() {
         return i;
     }
 
-    /**
-     * Fetches the {@link DigoutSlot} configuration at the current index of the chain.
-     * @param index index to fetch from
-     * @return digout slot or exception if out of bounds.
-     */
+    /// Fetches the {@link DigoutSlot} configuration at the current index of the chain.
+    /// @param index index to fetch from
+    /// @return digout slot or exception if out of bounds.
     public DigoutSlot getSlot(int index) {
         if (index > length()) {
             throw new IllegalArgumentException(

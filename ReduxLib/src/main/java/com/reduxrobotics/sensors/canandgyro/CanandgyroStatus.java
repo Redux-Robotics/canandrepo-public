@@ -7,31 +7,25 @@ import com.reduxrobotics.sensors.canandgyro.wpistruct.CanandgyroStatusStruct;
 
 import org.wpilib.util.struct.StructSerializable;
 
-/**
- * Container record class representing a {@link Canandgyro}'s status.
- * 
- * @param valid true if this status object has valid data.
- * @param activeFaults the active faults of the device.
- * @param stickyFaults the sticky faults of the device.
- * @param temperature the temperature of the device's processor, in deg Celsius.
- */
+/// Container record class representing a {@link Canandgyro}'s status.
+/// 
+/// @param valid true if this status object has valid data.
+/// @param activeFaults the active faults of the device.
+/// @param stickyFaults the sticky faults of the device.
+/// @param temperature the temperature of the device's processor, in deg Celsius.
 public record CanandgyroStatus(boolean valid, CanandgyroFaults activeFaults, CanandgyroFaults stickyFaults, double temperature) implements StructSerializable {
-    /** This field is necessary for WPILib structs to work around Java type erasure. */
+    /// This field is necessary for WPILib structs to work around Java type erasure.
     public static final CanandgyroStatusStruct struct = new CanandgyroStatusStruct();
 
-    /**
-     * Returns a default Status record for frame initializion
-     * @return invalid Status record
-     */
+    /// Returns a default Status record for frame initializion
+    /// @return invalid Status record
     public static CanandgyroStatus invalid() {
         return new CanandgyroStatus(false, new CanandgyroFaults(0, false), new CanandgyroFaults(0, false), 0);
     }
 
-    /**
-     * Deserializes a Status object from a byte array.
-     * @param v byte array to deserialize from
-     * @return new Status
-     */
+    /// Deserializes a Status object from a byte array.
+    /// @param v byte array to deserialize from
+    /// @return new Status
     public static CanandgyroStatus fromByteArray(byte[] v) {
         return new CanandgyroStatus( 
             true,
@@ -40,11 +34,9 @@ public record CanandgyroStatus(boolean valid, CanandgyroFaults activeFaults, Can
             (double) (((int) v[3]) << 8 | (((int) v[2]) & 0xff)) / 256.0); // temp
     }
 
-    /**
-     * Deserializes a Status object from a long.
-     * @param v long data
-     * @return new Status
-     */
+    /// Deserializes a Status object from a long.
+    /// @param v long data
+    /// @return new Status
     public static CanandgyroStatus fromLong(long v) {
         return new CanandgyroStatus(true,
             new CanandgyroFaults(CanandgyroDetails.Msg.extractStatus_Faults(v), true),

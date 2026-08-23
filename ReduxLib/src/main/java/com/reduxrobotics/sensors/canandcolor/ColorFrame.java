@@ -5,12 +5,10 @@ package com.reduxrobotics.sensors.canandcolor;
 
 import com.reduxrobotics.frames.Frame;
 
-/**
- * Implements an object-holding Frame with considerations for color data.
- * 
- * This avoids creation of new objects by only converting to a {@link ColorData} when such an object is requested,
- * while also offering interfaces to efficiently retrieve components and HSV calculations without allocation.
- */
+/// Implements an object-holding Frame with considerations for color data.
+/// 
+/// This avoids creation of new objects by only converting to a {@link ColorData} when such an object is requested,
+/// while also offering interfaces to efficiently retrieve components and HSV calculations without allocation.
 public class ColorFrame extends Frame<ColorData> {
     private double r;
     private double g;
@@ -20,12 +18,10 @@ public class ColorFrame extends Frame<ColorData> {
     private ColorPeriod period;
     private boolean dataValid;
 
-    /**
-     * Instantiates a new ColorFrame 
-     * 
-     * @param timestamp initial timestamp
-     * @param defaultData data to be returned when the frame value is not valid
-     */
+    /// Instantiates a new ColorFrame 
+    /// 
+    /// @param timestamp initial timestamp
+    /// @param defaultData data to be returned when the frame value is not valid
     public ColorFrame(double timestamp, ColorData defaultData) {
         super(timestamp);
         this.defaultData = defaultData;
@@ -40,66 +36,52 @@ public class ColorFrame extends Frame<ColorData> {
         return cache;
     }
 
-    /**
-     * Retreives the frame's stored red value [0..1] inclusive.
-     * @return red intensity
-     */
+    /// Retreives the frame's stored red value [0..1] inclusive.
+    /// @return red intensity
     public synchronized double getRed() {
         return r;
     }
 
-    /**
-     * Retreives the frame's stored green value [0..1] inclusive.
-     * @return green intensity
-     */
+    /// Retreives the frame's stored green value [0..1] inclusive.
+    /// @return green intensity
     public synchronized double getGreen() {
         return g;
     }
 
-    /**
-     * Retreives the frame's stored blue value [0..1] inclusive.
-     * @return blue intensity
-     */
+    /// Retreives the frame's stored blue value [0..1] inclusive.
+    /// @return blue intensity
     public synchronized double getBlue() {
         return b;
     }
 
-    /**
-     * Computes the frame's HSV hue value [0..1] inclusive from the stored RGB data.
-     * 
-     * This function <b>does not</b> allocate objects!
-     * @return hue
-     */
+    /// Computes the frame's HSV hue value [0..1] inclusive from the stored RGB data.
+    /// 
+    /// This function <b>does not</b> allocate objects!
+    /// @return hue
     public synchronized double getHSVHue() {
         return ColorData.hsvHue(r, g, b);
     }
 
 
-    /**
-     * Computes the frame's HSV saturation value [0..1] inclusive from the stored RGB data.
-     * 
-     * This function <b>does not</b> allocate objects!
-     * @return saturation 
-     */
+    /// Computes the frame's HSV saturation value [0..1] inclusive from the stored RGB data.
+    /// 
+    /// This function <b>does not</b> allocate objects!
+    /// @return saturation 
     public synchronized double getHSVSaturation() {
         return ColorData.hsvSaturation(r, g, b);
     }
 
 
-    /**
-     * Computes the frame's HSV value [0..1] inclusive from the stored RGB data.
-     * 
-     * This function <b>does not</b> allocate objects!
-     * @return value
-     */
+    /// Computes the frame's HSV value [0..1] inclusive from the stored RGB data.
+    /// 
+    /// This function <b>does not</b> allocate objects!
+    /// @return value
     public synchronized double getHSVValue() {
         return ColorData.hsvValue(r, g, b);
     }
 
-    /**
-     * Retrieves the frame's stored color period.
-     * @return color period
-     */
+    /// Retrieves the frame's stored color period.
+    /// @return color period
     public synchronized ColorPeriod getColorPeriod() {
         return period;
     }
@@ -109,18 +91,14 @@ public class ColorFrame extends Frame<ColorData> {
         return dataValid;
     }
 
-    /**
-     * Flag that this frame's data is not valid.
-     */
+    /// Flag that this frame's data is not valid.
     public synchronized void clearData() {
         this.dataValid = false;
     }
 
-    /**
-     * Update the Frame with new data.
-     * @param data the new data to update with
-     * @param timestamp the timestamp at which it occured
-     */
+    /// Update the Frame with new data.
+    /// @param data the new data to update with
+    /// @param timestamp the timestamp at which it occured
     public synchronized void updateData(long data, double timestamp) {
         int rawRed = CanandcolorDetails.Msg.extractColorOutput_Red(data);
         int rawGreen = CanandcolorDetails.Msg.extractColorOutput_Green(data);

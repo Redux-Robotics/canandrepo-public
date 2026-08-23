@@ -11,7 +11,7 @@ import com.reduxrobotics.sensors.canandcolor.DigoutSlotState;
 
 import org.wpilib.util.struct.Struct;
 
-/** WPILib struct implementation for {@link DigoutSlotState} */
+/// WPILib struct implementation for {@link DigoutSlotState}
 public class DigoutSlotStateStruct implements Struct<DigoutSlotState> {
 
     @Override

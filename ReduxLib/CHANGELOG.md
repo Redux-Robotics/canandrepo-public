@@ -1,3 +1,15 @@
+# 2027.0.0-alpha-7
+
+# 2027.0.0-alpha-6
+
+## New features
+* WPILib 2027 alpha 6 support
+* `Alert` support
+
+## Removed
+* roboRIO support
+* Static linkage to ReduxFIFO (please don't)
+
 # 2026.1.2
 
 ## Bug fixes

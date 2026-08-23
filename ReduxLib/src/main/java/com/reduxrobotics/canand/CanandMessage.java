@@ -5,27 +5,18 @@ package com.reduxrobotics.canand;
 import java.nio.ByteBuffer;
 
 
-/**
- * 
- * Class that represents a CAN message received from the Redux {@link CanandEventLoop}
- * 
- * This class is generally (re)initialized by {@link updateFromByteBuf} with a {@link ByteBuffer} 
- * from the JNI via {@link CanandEventLoop}. From there, it is then passed into 
- * {@link CanandDevice#handleMessage} through the event loop.
- * 
- * <p>
- * To avoid garbage collection/heap allocation, the CanandMessage object passed into handleMessage()
- * gets reused and has its contents overwritten upon receipt of a new CAN message.
- * To hold onto the contained values for longer, use the copy constructor to create a new object.
- * </p>
- * 
- * <p>
- * Of particular note are {@link #getData} to read the packet's data and {@link #getApiIndex} to see
- * what type of packet it is.
- * </p>
- * 
- * 
- */
+/// Class that represents a CAN message received from the Redux {@link CanandEventLoop}
+/// 
+/// This class is generally (re)initialized by {@link updateFromByteBuf} with a {@link ByteBuffer} 
+/// from the JNI via {@link CanandEventLoop}. From there, it is then passed into 
+/// {@link CanandDevice#handleMessage} through the event loop.
+/// 
+/// To avoid garbage collection/heap allocation, the CanandMessage object passed into handleMessage()
+/// gets reused and has its contents overwritten upon receipt of a new CAN message.
+/// To hold onto the contained values for longer, use the copy constructor to create a new object.
+/// 
+/// Of particular note are {@link #getData} to read the packet's data and {@link #getApiIndex} to see
+/// what type of packet it is.
 public class CanandMessage {
     private int id;
     private int length;
@@ -33,9 +24,7 @@ public class CanandMessage {
     private double timestamp;
     private byte[] data;
 
-    /**
-     * Construct a new {@link CanandMessage} from nothing (to be filled in later.)
-     */
+    /// Construct a new {@link CanandMessage} from nothing (to be filled in later.)
     public CanandMessage() {
         id = 0;
         length = 0;
@@ -44,10 +33,8 @@ public class CanandMessage {
         bus = null;
     }
 
-    /**
-     * Copy constructor
-     * @param other other object to copy values from
-     */
+    /// Copy constructor
+    /// @param other other object to copy values from
     public CanandMessage(CanandMessage other) {
         this.id = other.id;
         this.timestamp = other.timestamp;
@@ -56,13 +43,11 @@ public class CanandMessage {
         this.length = other.length;
     }
 
-    /**
-     * Updates a {@link CanandMessage} from a {@link ByteBuffer} returned from the JNI interface.
-     * The byte buffer must be little endian.
-     * 
-     * Used by the event loop to overwrite data with a new packet.
-     * @param bb {@link ByteBuffer} from Redux JNI
-     */
+    /// Updates a {@link CanandMessage} from a {@link ByteBuffer} returned from the JNI interface.
+    /// The byte buffer must be little endian.
+    /// 
+    /// Used by the event loop to overwrite data with a new packet.
+    /// @param bb {@link ByteBuffer} from Redux JNI
     CanandMessage updateFromByteBuf(ByteBuffer bb) {
         id = bb.getInt(); // message_id: u32
         bus = MessageBus.byDescriptor(((int) bb.getShort()) & 0xffff); // bus_id: u16
@@ -102,99 +87,79 @@ public class CanandMessage {
         bb.put(data);                // data: [u8; 64],
     }
 
-    /**
-     * Gets the full 29-bit CAN message id.
-     * 
-     * A summary of how the CAN message id works is described in {@link CanandAddress}.
-     * @return The full 29-bit message id.
-     */
+    /// Gets the full 29-bit CAN message id.
+    /// 
+    /// A summary of how the CAN message id works is described in {@link CanandAddress}.
+    /// @return The full 29-bit message id.
     public int getId() {
         return id;
     }
 
-    /**
-     * Gets the 5-bit CAN API index. 
-     * 
-     * This is the value that generally describes what type of CAN message was sent.
-     * @return the CAN API index.
-     */
+    /// Gets the 5-bit CAN API index. 
+    /// 
+    /// This is the value that generally describes what type of CAN message was sent.
+    /// @return the CAN API index.
     public int getApiIndex() {
         return CanandUtils.getApiIndex(id);
     }
 
-    /**
-     * Gets the 6-bit CAN Device id.
-     * 
-     * This is the user-adjustible "CAN Id" of the associated CAN device in question.
-     * @return the device id.
-     */
+    /// Gets the 6-bit CAN Device id.
+    /// 
+    /// This is the user-adjustible "CAN Id" of the associated CAN device in question.
+    /// @return the device id.
     public int getDeviceId() {
         return CanandUtils.getDeviceId(id);
     }
 
-    /**
-     * Gets the 5-bit Product ID / API class.
-     * 
-     * Product ID/ device type combinations will be unique to a Redux product.
-     * @return the product id.
-     */
+    /// Gets the 5-bit Product ID / API class.
+    /// 
+    /// Product ID/ device type combinations will be unique to a Redux product.
+    /// @return the product id.
     public int getApiPage() {
         return CanandUtils.getApiPage(id);
     }
 
-    /**
-     * Gets the 5-bit device type code
-     * 
-     * Product ID/ device type combinations will be unique to a Redux product.
-     * @return the device type code.
-     */
+    /// Gets the 5-bit device type code
+    /// 
+    /// Product ID/ device type combinations will be unique to a Redux product.
+    /// @return the device type code.
     public int getDeviceType() {
         return CanandUtils.getDeviceType(id);
     }
 
-    /**
-     * Gets the CAN message timestamp, in seconds.
-     * The time base is relative to the FPGA timestamp.
-     * @return timestamp in seconds.
-     */
+    /// Gets the CAN message timestamp, in seconds.
+    /// The time base is relative to the FPGA timestamp.
+    /// @return timestamp in seconds.
     public double getTimestamp() {
         return timestamp;
     }
 
-    /**
-     * Gets the CAN message payload (up to 8 bytes).
-     * 
-     * The length of the array does not correspond to the actual length of valid data. 
-     * To fetch the associated data length code, use {@link #getLength()}
-     * @return array of bytes that is 8 bytes long.
-     */
+    /// Gets the CAN message payload (up to 8 bytes).
+    /// 
+    /// The length of the array does not correspond to the actual length of valid data. 
+    /// To fetch the associated data length code, use {@link #getLength()}
+    /// @return array of bytes that is 8 bytes long.
     public byte[] getData() {
         return data;
     }
 
-    /**
-     * Gets the CAN message payload as a long.
-     * The length of the array does not correspond to the actual length of valid data. 
-     * This will also not work for FD packets >8 bytes long.
-     * To fetch the associated data length code, use {@link #getLength()}
-     * @return long
-     */
+    /// Gets the CAN message payload as a long.
+    /// The length of the array does not correspond to the actual length of valid data. 
+    /// This will also not work for FD packets >8 bytes long.
+    /// To fetch the associated data length code, use {@link #getLength()}
+    /// @return long
     public long getDataAsLong() {
         return CanandUtils.bytesToLong(data);
     }
 
-    /**
-     * Gets the length of the CAN message's data in bytes.
-     * @return length (1-8)
-     */
+    /// Gets the length of the CAN message's data in bytes.
+    /// @return length (1-8)
     public int getLength() {
         return length;
     }
 
-    /**
-     * Gets an object representing the CAN bus that received the message
-     * @return bus object
-     */
+    /// Gets an object representing the CAN bus that received the message
+    /// @return bus object
     public MessageBus getBus() {
         return bus;
     }

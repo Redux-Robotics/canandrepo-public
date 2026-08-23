@@ -9,7 +9,7 @@ import com.reduxrobotics.sensors.canandcolor.ColorData;
 
 import org.wpilib.util.struct.Struct;
 
-/** WPILib struct implementation for {@link ColorData} */
+/// WPILib struct implementation for {@link ColorData}
 public class CanandcolorColorDataStruct implements Struct<ColorData> {
 
     @Override

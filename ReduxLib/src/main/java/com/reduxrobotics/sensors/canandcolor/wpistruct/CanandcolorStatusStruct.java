@@ -10,7 +10,7 @@ import com.reduxrobotics.sensors.canandcolor.CanandcolorStatus;
 
 import org.wpilib.util.struct.Struct;
 
-/** WPILib struct implementation for {@link CanandcolorStatus} */
+/// WPILib struct implementation for {@link CanandcolorStatus}
 public class CanandcolorStatusStruct implements Struct<CanandcolorStatus> {
 
     @Override

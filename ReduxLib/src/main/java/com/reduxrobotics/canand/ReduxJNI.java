@@ -8,11 +8,9 @@ import java.nio.ByteBuffer;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 
-/**
- * Java side of the Redux device driver JNI wrapper.
- * 
- * It is generally not necessary to directly interact with this class.
- */
+/// Java side of the Redux device driver JNI wrapper.
+/// 
+/// It is generally not necessary to directly interact with this class.
 public class ReduxJNI {
   private ReduxJNI() {}
   static boolean libraryLoaded = false;
@@ -21,36 +19,26 @@ public class ReduxJNI {
     public WrongDriverVersionException(String msg) { super(msg); }
   }
 
-  /**
-   * Returned on failing JNI calls.
-   */
+  /// Returned on failing JNI calls.
   public static class ReduxJNIException extends RuntimeException {
-    /**
-     * ctor
-     * @param msg message
-     */
+    /// ctor
+    /// @param msg message
     public ReduxJNIException(String msg) { super(msg); }
   }
 
-  /**
-   * Internal use class.
-   */
+  /// Internal use class.
   public static class Helper {
     private Helper() {}
     private static AtomicBoolean extractOnStaticLoad = new AtomicBoolean(true);
 
-    /**
-     * Internal use method
-     * @return should extract on static load
-     */
+    /// Internal use method
+    /// @return should extract on static load
     public static boolean getExtractOnStaticLoad() {
       return extractOnStaticLoad.get();
     }
 
-    /**
-     * Internal use method
-     * @param load should load
-     */
+    /// Internal use method
+    /// @param load should load
     public static void setExtractOnStaticLoad(boolean load) {
       extractOnStaticLoad.set(load);
     }
@@ -68,10 +56,8 @@ public class ReduxJNI {
     }
   }
 
-  /**
-   * Force load the library.
-   * @throws java.io.IOException thrown if the native library cannot be found
-   */
+  /// Force load the library.
+  /// @throws java.io.IOException thrown if the native library cannot be found
   public static synchronized void forceLoad() throws IOException {
     if (libraryLoaded) {
       return;
@@ -82,10 +68,8 @@ public class ReduxJNI {
 
   private static boolean initialized = false;
 
-  /**
-   * Starts the Redux CANlink server -- not usually needed to be called manually.
-   * @return 0 on success, nonzero otherwise
-   */
+  /// Starts the Redux CANlink server -- not usually needed to be called manually.
+  /// @return 0 on success, nonzero otherwise
   public static int init() {
     if(!initialized) {
       initialize();
@@ -98,14 +82,12 @@ public class ReduxJNI {
     return 0;
   }
 
-  /**
-   * Sends a CAN message.
-   * (At the moment, this more or less calls HAL_CAN_SendMessage under the hood, and does not support sending to non-Rio buses.)
-   * @param bus the bus to send on
-   * @param messageID 29-bit full CAN message id
-   * @param data payload of up to 8 bytes.
-   * @return success
-   */
+  /// Sends a CAN message.
+  /// (At the moment, this more or less calls HAL_CAN_SendMessage under the hood, and does not support sending to non-Rio buses.)
+  /// @param bus the bus to send on
+  /// @param messageID 29-bit full CAN message id
+  /// @param data payload of up to 8 bytes.
+  /// @return success
   public static boolean sendCANMessage(MessageBus bus, int messageID, byte[] data) {
     if (data.length > 8)
       return false;
@@ -117,15 +99,13 @@ public class ReduxJNI {
     return enqueueCANMessage(bus.getDescriptor(), messageID, data) >= 0;
   }
 
-  /**
-   * Sends a CAN message using a long as the data medium.
-   * (At the moment, this more or less calls HAL_CAN_SendMessage under the hood, and does not support sending to non-Rio buses.)
-   * @param bus the bus to send on
-   * @param messageID 29-bit full CAN message id
-   * @param data payload of up to 8 bytes, formatted as a little-endian long.
-   * @param length data payload length.
-   * @return success
-   */
+  /// Sends a CAN message using a long as the data medium.
+  /// (At the moment, this more or less calls HAL_CAN_SendMessage under the hood, and does not support sending to non-Rio buses.)
+  /// @param bus the bus to send on
+  /// @param messageID 29-bit full CAN message id
+  /// @param data payload of up to 8 bytes, formatted as a little-endian long.
+  /// @param length data payload length.
+  /// @return success
   public static boolean sendCANMessage(MessageBus bus, int messageID, long data, int length) {
     if (length > 8)
       return false;
@@ -156,37 +136,31 @@ public class ReduxJNI {
   private static native int initServer();
   private static native int stopServer();
 
-  /**
-   * <b>Don't use this function directly -- use {@link CanandDevice} with {@link CanandEventLoop} instead!!!</b> Blocks until a new CAN message is returned. 
-   * <p>
-   * Receives a CAN message direct into a byte buffer.
-   * All CAN messages returned will be those under the Redux vendor id.
-   * Messages returned will not be repeated elsewhere -- do not directly use this function unless you have good
-   * reasons for doing so!!!!
-   * </p>
-   * @param buf Buffer to fill in
-   * @return success or failure
-   */
+  /// <b>Don't use this function directly -- use {@link CanandDevice} with {@link CanandEventLoop} instead!!!</b> Blocks until a new CAN message is returned. 
+  /// <p>
+  /// Receives a CAN message direct into a byte buffer.
+  /// All CAN messages returned will be those under the Redux vendor id.
+  /// Messages returned will not be repeated elsewhere -- do not directly use this function unless you have good
+  /// reasons for doing so!!!!
+  /// </p>
+  /// @param buf Buffer to fill in
+  /// @return success or failure
   static native int waitForCANMessage(ByteBuffer buf);
   private static native int enqueueCANMessage(int busId, int messageID, byte[] data);
   private static native int enqueueCANMessageAsLong(int busId, int messageID, long data, int length);
 
-  /**
-   * Batch enqueue messages.
-   * 
-   * @param buf direct byte buffer.
-   * @param messageCount number of messages to send out of the buffer.
-   * @return number of messages sent if non-negative, error code if negative
-   */
+  /// Batch enqueue messages.
+  /// 
+  /// @param buf direct byte buffer.
+  /// @param messageCount number of messages to send out of the buffer.
+  /// @return number of messages sent if non-negative, error code if negative
   static native int batchEnqueueCANMessages(ByteBuffer buf, int messageCount);
 
-  /**
-   * Batch read messages.
-   * 
-   * @param buf direct byte buffer.
-   * @param messageCount number of messages to send out of the buffer.
-   * @return number of messages sent if non-negative, error code if negative
-   */
+  /// Batch read messages.
+  /// 
+  /// @param buf direct byte buffer.
+  /// @param messageCount number of messages to send out of the buffer.
+  /// @return number of messages sent if non-negative, error code if negative
   static native int batchWaitForCANMessage(ByteBuffer buf, int messageCount);
 
   private static int cachedSizeOfReduxCoreCANMessage = -1;
@@ -194,35 +168,27 @@ public class ReduxJNI {
 
   private static native int getDriverVersion();
 
-  /**
-   * Allocates a new {@link ByteBuffer} sized and aligned for a certain number of CAN messages.
-   */
+  /// Allocates a new {@link ByteBuffer} sized and aligned for a certain number of CAN messages.
   private static native ByteBuffer allocateBuffer(int messageCount);
 
-  /**
-   * Deallocates a {@link ByteBuffer} allocated by {@link #allocateBuffer}.
-   * <h1>THIS IS INCREDIBLY UNSAFE TO USE!</h1>
-   * Calling this twice on the same {@link ByteBuffer} <b>will</b> cause a double-free!
-   * 
-   * @param buffer buffer to deallocate
-   */
+  /// Deallocates a {@link ByteBuffer} allocated by {@link #allocateBuffer}.
+  /// <h1>THIS IS INCREDIBLY UNSAFE TO USE!</h1>
+  /// Calling this twice on the same {@link ByteBuffer} <b>will</b> cause a double-free!
+  /// 
+  /// @param buffer buffer to deallocate
   static native void deallocateBuffer(ByteBuffer buffer);
 
-  /**
-   * Opens or gets a bus by string index.
-   * Will throw an exception if the bus string is invalid.
-   * 
-   * @param busAddress bus address.
-   * @return bus address.
-   */
+  /// Opens or gets a bus by string index.
+  /// Will throw an exception if the bus string is invalid.
+  /// 
+  /// @param busAddress bus address.
+  /// @return bus address.
   static native int openBusByString(String busAddress);
 
-  /**
-   * Opens or gets a bus by id.
-   * 
-   * @param busId bus address.
-   * @return bus address.
-   */
+  /// Opens or gets a bus by id.
+  /// 
+  /// @param busId bus address.
+  /// @return bus address.
   static native int openBusById(int busId);
 
   static native long newRepeater();

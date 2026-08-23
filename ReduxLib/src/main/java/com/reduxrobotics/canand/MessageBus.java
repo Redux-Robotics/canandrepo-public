@@ -3,9 +3,7 @@
 
 package com.reduxrobotics.canand;
 
-/**
- * Class representing CAN buses that may exist on a robot.
- */
+/// Class representing CAN buses that may exist on a robot.
 public class MessageBus {
     private int fd;
 
@@ -13,12 +11,10 @@ public class MessageBus {
         fd = busDescriptor;
     }
 
-    /**
-     * Returns an object representing the specified SystemCore bus index.
-     * 
-     * @param idx bus index.
-     * @return object
-     */
+    /// Returns an object representing the specified SystemCore bus index.
+    /// 
+    /// @param idx bus index.
+    /// @return object
     public static MessageBus getSystemCoreBus(int idx) {
         if (idx >= 0 && idx < 5) {
             return new MessageBus(idx);
@@ -37,38 +33,37 @@ public class MessageBus {
         return new MessageBus(busDescriptor);
     }
 
-    /**
-     * Gets a MessageBus instance from a bus string.
-     * 
-     * For a spec of accepted instances, see this source code:
-     * https://github.com/Redux-Robotics/canandrepo-public/blob/main/reduxfifo/fifocore/src/fifocore.rs#L110
-     * 
-     * (Yeah, yeah, we need to like, finish this.)
-     * 
-     * @param busString bus string.
-     * @return bus object
-     */
+    /// Gets a MessageBus instance from a bus string.
+    /// 
+    /// For a spec of accepted instances, see this source code:
+    /// https://github.com/Redux-Robotics/canandrepo-public/blob/main/reduxfifo/fifocore/src/fifocore.rs#L110
+    /// 
+    /// (Yeah, yeah, we need to like, finish this.)
+    /// 
+    /// @param busString bus string.
+    /// @return bus object
     public static MessageBus byBusString(String busString) {
         return new MessageBus(ReduxJNI.openBusByString(busString));
     }
 
-    /**
-     * Returns the descriptor ID associated with the CAN bus object. 
-     * Generally not needed to be used directly.
-     * @return the descriptor ID.
-     */
+    /// Returns the descriptor ID associated with the CAN bus object. 
+    /// Generally not needed to be used directly.
+    /// @return the descriptor ID.
     public int getDescriptor() {
         return fd;
     }
 
-    /**
-     * Returns whether two bus objects refer to the same bus.
-     * @param other other bus object to compare against
-     * @return whether or not they refer to the same bus
-     */
+    /// Returns whether two bus objects refer to the same bus.
+    /// @param other other bus object to compare against
+    /// @return whether or not they refer to the same bus
+    @Override
     public boolean equals(Object other) {
         return other instanceof MessageBus && getDescriptor() == ((MessageBus) other).getDescriptor();
     }
 
+    @Override
+    public int hashCode() {
+        return getDescriptor();
+    }
 
 }
