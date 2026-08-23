@@ -42,6 +42,7 @@ public class DigoutSlotState implements StructSerializable {
     }
 
     /// Gets the sticky flag of either digital output channel, which corresponds to whether the Canandcolor has flagged the digout for ever being true.
+    /// 
     /// Note that this ignores normally open/normally connected, so even if the board output is high electrically, the digital output state may be false.
     /// These sticky flags can be cleared with {@link Canandcolor#clearStickyDigoutFlags} 
     /// @param digout The digital output whose value is to be returned

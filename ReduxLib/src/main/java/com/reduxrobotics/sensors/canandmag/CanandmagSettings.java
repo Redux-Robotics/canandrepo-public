@@ -10,7 +10,6 @@ import com.reduxrobotics.canand.CanandSettings;
 
 /// The settings class for the {@link Canandmag}.
 /// 
-/// 
 /// This class holds settings values that can be used to reconfigure Canandmag via 
 /// {@link Canandmag#setSettings}. 
 /// Additionally, objects of this class are returned from {@link Canandmag#getSettings} and
@@ -34,8 +33,8 @@ import com.reduxrobotics.canand.CanandSettings;
 /// 
 /// </pre>
 /// 
-/// <b> Objects returned by the blocking {@link Canandmag#getSettings} method, unlike v2023, 
-/// may now return null on its getters.</b> This occurs when getSettings would've previously 
+/// **Objects returned by the blocking {@link Canandmag#getSettings} method, unlike v2023, 
+/// may now return null on its getters.** This occurs when getSettings would've previously 
 /// returned null -- however, this allows for partial settings fetches. 
 /// To check if the settings fetch succeeded, one can use {@link #allSettingsReceived()} to check
 /// all fields are populated.
@@ -93,6 +92,7 @@ public class CanandmagSettings extends CanandSettings {
     }
 
     /// Sets the velocity filter width in milliseconds to sample over.
+    /// 
     /// Velocity is computed by averaging all the points in the past {@code widthMs} milliseconds.
     /// By factory default, the velocity filter averages over the past 25 milliseconds.
     /// 
@@ -106,6 +106,7 @@ public class CanandmagSettings extends CanandSettings {
     }
 
     /// Sets the position frame period in seconds. 
+    /// 
     /// By factory default, position frames are sent every 20 milliseconds (period=0.10)
     /// If 0 is passed in, position frames will be disabled and the methods 
     /// {@link Canandmag#getPosition()} and {@link Canandmag#getAbsPosition()} will not 
@@ -120,6 +121,7 @@ public class CanandmagSettings extends CanandSettings {
     }
 
     /// Sets the velocity frame period in seconds. 
+    /// 
     /// By factory default, velocity frames are sent every 20 milliseconds (period=0.10)
     /// If 0 is passed in, velocity frames will be disabled and {@link Canandmag#getVelocity()}
     /// will not return new values.
@@ -134,6 +136,7 @@ public class CanandmagSettings extends CanandSettings {
 
 
     /// Sets the status frame period in seconds. 
+    /// 
     /// By factory default, the encoder will broadcast 1 status message per second (period=1.0). 
     /// 
     /// @param period the new period for status frames in seconds in range [1.0_s, 16.383_s].

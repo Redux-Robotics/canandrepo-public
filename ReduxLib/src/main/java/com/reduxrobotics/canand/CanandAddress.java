@@ -44,10 +44,10 @@ package com.reduxrobotics.canand;
 /// 
 /// (The manufacturer ID is filtered for in the native driver portion of ReduxLib.)
 /// 
-/// Subclasses of {@link CanandDevice} will use this class for CAN i/o to a device, as this class 
-/// provides a method to send CAN packets to the device it describes, and {@link CanandEventLoop} 
-/// uses it to determine which messages to give to {@link CanandDevice#handleMessage} by checking 
-/// them against {@link msgMatches}, yielding an asynchronous method of receiving packets.
+/// Subclasses of [CanandDevice] will use this class for CAN i/o to a device, as this class 
+/// provides a method to send CAN packets to the device it describes, and [CanandEventLoop] 
+/// uses it to determine which messages to give to [CanandDevice#handleMessage] by checking 
+/// them against [msgMatches], yielding an asynchronous method of receiving packets.
 public class CanandAddress {
     private MessageBus bus;
     private int devType;

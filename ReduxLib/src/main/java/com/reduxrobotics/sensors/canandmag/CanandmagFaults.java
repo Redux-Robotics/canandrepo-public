@@ -41,6 +41,7 @@ public class CanandmagFaults implements StructSerializable {
     }
 
     /// Returns the power cycle fault flag, which is set to true when the encoder first boots.
+    /// 
     /// Clearing sticky faults and then checking this flag can be used to determine if the 
     /// encoder rebooted.
     /// @return fault state
@@ -49,6 +50,7 @@ public class CanandmagFaults implements StructSerializable {
     }
 
     /// Returns the CAN ID conflict flag, which is set to true if there is a CAN id conflict.
+    /// 
     /// In practice, you should physically inspect the encoder to ensure it's not flashing blue.
     /// @return fault state
     public boolean canIDConflict() {
@@ -72,6 +74,7 @@ public class CanandmagFaults implements StructSerializable {
     }
 
     /// Returns the hardware fault flag, which will raise if a hardware issue is detected.
+    /// 
     /// Generally will raise if the device's controller cannot read the physical sensor itself.
     /// @return fault state
     public boolean hardwareFault() {

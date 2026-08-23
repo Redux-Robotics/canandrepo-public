@@ -260,6 +260,7 @@ public class Canandmag extends CanandDevice {
 
 
     /// Returns whether the encoder magnet is in range of the sensor or not.
+    /// 
     /// This can be seen visually on the sensor -- a green LED is in range, whereas 
     /// a red LED is out of range.
     /// 
@@ -269,6 +270,7 @@ public class Canandmag extends CanandDevice {
     }
 
     /// Returns sticky faults.
+    /// 
     /// Sticky faults are the active faults, except once set they do not become unset until 
     /// {@link #clearStickyFaults()} is called.
     /// 
@@ -279,6 +281,7 @@ public class Canandmag extends CanandDevice {
     }
 
     /// Returns an object representing currently active faults.
+    /// 
     /// Active faults are only active for as long as the error state exists.
     /// 
     /// @return {@link CanandmagFaults} of the active faults
@@ -367,7 +370,7 @@ public class Canandmag extends CanandDevice {
     /// stg.allSettingsReceived(); // far more likely to be true
     /// </pre>
     /// 
-    /// <b>Note that this function may return incomplete settings!</b> 
+    /// **Note that this function may return incomplete settings!** 
     /// Use {@link CanandmagSettings#allSettingsReceived()} to verify all settings were received.
     /// 
     /// @param timeout maximum number of seconds to wait for settings before giving up.
@@ -385,9 +388,9 @@ public class Canandmag extends CanandDevice {
     /// main loop.
     /// 
     /// If settings time out, it will retry each missing setting once with a 20ms timeout, and if
-    ///  they still fail, a partial Settings will still be returned.
+    /// they still fail, a partial Settings will still be returned.
     /// 
-    /// <b>Note that this function may return incomplete settings!</b> 
+    /// **Note that this function may return incomplete settings!** 
     /// Use {@link CanandmagSettings#allSettingsReceived()} to verify all settings were received.
     /// 
     /// @param timeout maximum number of seconds to wait for settings before giving up
@@ -401,7 +404,7 @@ public class Canandmag extends CanandDevice {
     /// This function will block for up to 0.350 seconds waiting for the encoder to reply, so it 
     /// is best to put this in a teleop or autonomous init function, rather than the main loop.
     /// 
-    /// <b>Note that this function may return incomplete settings!</b> 
+    /// **Note that this function may return incomplete settings!** 
     /// Use {@link CanandmagSettings#allSettingsReceived()} to verify all settings were received.
     /// 
     /// @return {@link CanandmagSettings} representing the device's configuration
@@ -420,7 +423,7 @@ public class Canandmag extends CanandDevice {
     /// Non-blockingly returns a {@link CanandmagSettings} object of the most recent known 
     /// settings values received from the encoder.
     ///
-    /// <b>Most users will probably want to use {@link Canandmag#getSettings()} instead. </b>
+    /// **Most users will probably want to use {@link Canandmag#getSettings()} instead. **
     /// 
     /// One can call this after a {@link Canandmag#startFetchSettings()} call, and use 
     /// {@link CanandmagSettings#allSettingsReceived()} to check if/when all values have been 
@@ -483,6 +486,7 @@ public class Canandmag extends CanandDevice {
     }
 
     /// Applies the settings from a {@link CanandmagSettings} object to the Canandmag. 
+    /// 
     /// For more information, see the {@link CanandmagSettings} class documentation.
     /// @see CanandmagSettings
     /// @param settings the {@link CanandmagSettings} to update the encoder with
@@ -494,6 +498,7 @@ public class Canandmag extends CanandDevice {
     }
 
     /// Applies the settings from a {@link CanandmagSettings} object to the Canandmag. 
+    /// 
     /// For more information, see the {@link CanandmagSettings} class documentation.
     /// @see CanandmagSettings
     /// @param settings the {@link CanandmagSettings} to update the encoder with
@@ -543,6 +548,7 @@ public class Canandmag extends CanandDevice {
     }
 
     /// Returns the current status frame, which includes CAN timestamp data.
+    /// 
     /// {@link FrameData} objects are immutable.
     /// @return the current status frame, as a {@link CanandmagStatus} record.
     public Frame<CanandmagStatus> getStatusFrame() {

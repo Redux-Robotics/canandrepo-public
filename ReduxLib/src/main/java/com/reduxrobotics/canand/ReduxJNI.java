@@ -136,11 +136,14 @@ public class ReduxJNI {
   private static native int initServer();
   private static native int stopServer();
 
-  /// <b>Don't use this function directly -- use {@link CanandDevice} with {@link CanandEventLoop} instead!!!</b> Blocks until a new CAN message is returned. 
+  /// ## Don't use this function directly -- use {@link CanandDevice} with {@link CanandEventLoop} instead!!!
+  ///
+  /// Blocks until a new CAN message is returned. 
   /// 
   /// Receives a CAN message direct into a byte buffer.
   /// All CAN messages returned will be those under the Redux vendor id.
-  /// Messages returned will not be repeated elsewhere -- do not directly use this function unless you have good
+  /// 
+  /// **Messages returned will not be repeated elsewhere** -- do not directly use this function unless you have good
   /// reasons for doing so!!!!
   /// 
   /// @param buf Buffer to fill in
@@ -172,8 +175,9 @@ public class ReduxJNI {
   private static native ByteBuffer allocateBuffer(int messageCount);
 
   /// Deallocates a {@link ByteBuffer} allocated by {@link #allocateBuffer}.
-  /// <h1>THIS IS INCREDIBLY UNSAFE TO USE!</h1>
-  /// Calling this twice on the same {@link ByteBuffer} <b>will</b> cause a double-free!
+  /// 
+  /// # THIS IS INCREDIBLY UNSAFE TO USE!
+  /// Calling this twice on the same {@link ByteBuffer} **will** cause a double-free!
   /// 
   /// @param buffer buffer to deallocate
   static native void deallocateBuffer(ByteBuffer buffer);

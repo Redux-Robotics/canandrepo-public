@@ -293,7 +293,8 @@ class DigoutSlotBuilder {
         return new DigoutChainBuilder(this.chain, this.slot);
     }
 
-    /// <b>Advanced</b> Directly accept a {@link DigoutSlot} object.
+    /// **Advanced** Directly accept a {@link DigoutSlot} object.
+    /// 
     /// Note that the chain/invert setting of the passed-in slot will be overwritten by the chain builder.
     /// 
     /// @param slot the DigoutSlot to write.

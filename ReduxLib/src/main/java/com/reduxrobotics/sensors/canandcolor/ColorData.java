@@ -35,6 +35,7 @@ public record ColorData(double red, double green, double blue) implements Struct
     }
 
     /// Returns value [0..1] inclusive in HSV color space.
+    /// 
     /// Not to be confused with the white value
     /// @return value
     public double value() {

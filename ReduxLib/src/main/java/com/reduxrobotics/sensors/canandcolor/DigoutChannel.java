@@ -10,7 +10,6 @@ import com.reduxrobotics.frames.Frame;
 
 /// Represents a digital output channel.
 /// 
-/// 
 /// The {@link Canandcolor} has two digital output channels: {@link Canandcolor#digout1() digout1} 
 /// and {@link Canandcolor#digout2() digout2}.
 /// 
@@ -25,7 +24,8 @@ import com.reduxrobotics.frames.Frame;
 /// while the behavior of the digout frame can be configured using {@link CanandcolorSettings#setDigoutFramePeriod(double)}
 /// to set the baseline frame period and {@link #configureFrameTrigger(DigoutFrameTrigger)} for behavior on state change.
 /// 
-/// <h2>Basic usage example</h2>
+/// ## Basic usage example
+/// 
 /// <pre>
 /// Canandcolor color = new Canandcolor(0);
 /// // Gets the digout1 channel
@@ -57,7 +57,6 @@ import com.reduxrobotics.frames.Frame;
 /// // Configure the DIG-2 GPIO pin to output proximity as a duty cycle
 /// color.digout2().configureOutputPin(DataSource.kProximity);
 /// </pre>
-/// 
 public class DigoutChannel {
     private Canandcolor parent;
     private DigoutChannel.Index channelIndex;
@@ -110,11 +109,12 @@ public class DigoutChannel {
     }
 
     /// Performs a low-level set on an indexed {@link DigoutSlot} on a Canandcolor digital output. 
-    /// <b>Most users should probably use {@link #configureSlots(DigoutConfig)} instead.</b>
+    /// 
+    /// **Most users should probably use {@link #configureSlots(DigoutConfig)} instead.**
     /// 
     /// For details about how digout slots work and how they can detect sensor conditions at high speed, see {@link DigoutSlot} 
     /// 
-    /// <b>These values persist on reboot!</b>
+    /// **These values persist on reboot!**
     /// 
     /// @param slotIndex The index of the slot to write to (0-15)
     /// @param slotConfig The actual slot data (see {@link DigoutSlot})
@@ -138,11 +138,12 @@ public class DigoutChannel {
     }
 
     /// Performs a low-level set on an indexed {@link DigoutSlot} on a Canandcolor digital output with a 20 ms timeout. 
-    /// <b>Most users should probably use {@link #configureSlots(DigoutConfig)}</b>
+    /// 
+    /// **Most users should probably use {@link #configureSlots(DigoutConfig)}**
     /// 
     /// For details about how digout slots work and how they can detect sensor conditions at high speed, see {@link DigoutSlot} 
     /// 
-    /// <b>These values persist on reboot!</b>
+    /// **These values persist on reboot!**
     /// 
     /// @param slotIndex The index of the slot to write to (0-15)
     /// @param slotConfig The actual slot data (see {@link DigoutSlot})
@@ -153,7 +154,7 @@ public class DigoutChannel {
 
     /// Configures all the digout slots for a particular digital output.
     /// 
-    /// <b>Most users should probably use {@link #configureSlots(DigoutConfig)}</b>
+    /// **Most users should probably use {@link #configureSlots(DigoutConfig)}**
     /// For details about how digout slots work and how they can detect sensor conditions at high speed, see {@link DigoutSlot} 
     /// 
     /// Note that if one particular slot write fails, 
@@ -203,7 +204,8 @@ public class DigoutChannel {
     }
 
     /// Configures all the digout slots for a particular digital output using {@link DigoutChain}s.
-    /// <b>Most users should probably use {@link #configureSlots(DigoutConfig)}</b>
+    /// 
+    /// **Most users should probably use {@link #configureSlots(DigoutConfig)}**
     /// 
     /// For details about how digout slots work and how they can detect sensor conditions at high speed, see {@link DigoutSlot} 
     /// 
@@ -282,7 +284,6 @@ public class DigoutChannel {
 
     /// Configures the physical GPIO pin associated with the digout channel.
     /// 
-    /// 
     /// Note that these pin outputs are independent of the actual digital output channel's value,
     /// which is always continuously calcuated from digout slots.
     /// 
@@ -351,6 +352,7 @@ public class DigoutChannel {
     }
 
     /// Configures the frame trigger settings for this digout channel.
+    /// 
     /// These determine if extra digout frames should get sent if the current digout channel
     /// changes state. These can be used with the {@link Frame} interface to run callbacks
     /// on state change, or simply ensure that {@link #getValue()} always has an up-to-date value.
@@ -368,6 +370,7 @@ public class DigoutChannel {
     }
 
     /// Configures the frame trigger settings for this digout channel.
+    /// 
     /// See {@link #configureFrameTrigger(DigoutFrameTrigger)} for usage information.
     /// @param trigger the {@link DigoutFrameTrigger} to set
     /// @param timeout maximum timeout for this operation (in seconds)
@@ -393,7 +396,8 @@ public class DigoutChannel {
     }
 
     /// Fetches a digout slot's configuration.
-    /// <b>Most users will not need to use this method.</b>
+    /// 
+    /// **Most users will not need to use this method.**
     /// For information about how these work, see {@link DigoutSlot}.
     /// 
     /// @param slotIndex The index of the slot to fetch from (0-15)
@@ -413,7 +417,8 @@ public class DigoutChannel {
         return Optional.of(DigoutSlot.fromSettingData(res.value()));
     }
     /// Fetches a digout slot's configuration with a default 20 ms timeout.
-    /// <b>Most users will not need to use this method.</b>
+    /// 
+    /// **Most users will not need to use this method.**
     /// For information about how these work, see {@link DigoutSlot}.
     /// 
     /// @param slotIndex The index of the slot to fetch from (0-15)

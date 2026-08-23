@@ -149,14 +149,14 @@ public class Canandgyro extends CanandDevice {
 
     // wpilib helper objects
     /// Gets a quaternion object of the gyro's 3d rotation from the zero point -- 
-    /// <b> Warning: this allocates objects! Limit the number of calls you make to this per robot loop!</b>
+    /// **Warning: this allocates objects! Limit the number of calls you make to this per robot loop!**
     /// @return a {@link Quaternion} of the current Canandgyro pose
     public Quaternion getQuaternion() {
         return quat.getValue();
     }
 
     /// Gets a {@link Rotation3d} object of the gyro's 3d rotation from the zero point -- 
-    /// <b> Warning: this allocates objects! Limit the number of calls you make to this per robot loop!</b>
+    /// **Warning: this allocates objects! Limit the number of calls you make to this per robot loop!**
     /// If you just want Z-axis rotation as a double, it's more performant to use {@link #getYaw()}.
     /// 
     /// @return a {@link Rotation3d} of the current Canandgyro pose
@@ -165,7 +165,7 @@ public class Canandgyro extends CanandDevice {
     }
 
     /// Gets a Rotation2d object representing the rotation around the yaw axis from the zero point -- 
-    /// <b> Warning: this allocates objects! Limit the number of calls you make to this per robot loop!</b>
+    /// **Warning: this allocates objects! Limit the number of calls you make to this per robot loop!**
     /// If you just want Z-axis rotation as a double, it's more performant to use {@link #getYaw()}.
     /// @return a {@link Rotation2d} of the current Canandgyro yaw
     public Rotation2d getRotation2d() {
@@ -368,6 +368,7 @@ public class Canandgyro extends CanandDevice {
     }
 
     /// Sets a new angular position pose without recalibrating with a given roll/pitch/yaw.
+    /// 
     /// If you just want to set yaw, use {@link #setYaw(double)}
     /// 
     /// @param newRoll new roll (x) pose in rotations
@@ -418,6 +419,7 @@ public class Canandgyro extends CanandDevice {
     }
 
     /// Sets a new yaw without recalibrating the Canandgyro.
+    /// 
     /// Blocks for up to 100 milliseconds across 5 tries to confirm the transaction.
     /// @param yaw new yaw angle in rotations
     /// @return true if a confirmation was received
@@ -451,6 +453,7 @@ public class Canandgyro extends CanandDevice {
     }
 
     /// Returns sticky faults.
+    /// 
     /// Sticky faults are the active faults, except once set they do not become unset until 
     /// {@link #clearStickyFaults()} is called.
     /// 
@@ -461,6 +464,7 @@ public class Canandgyro extends CanandDevice {
     }
 
     /// Returns an object representing currently active faults.
+    /// 
     /// Active faults are only active for as long as the error state exists.
     /// 
     /// @return {@link CanandgyroFaults} of the active faults
@@ -545,7 +549,7 @@ public class Canandgyro extends CanandDevice {
     /// stg.allSettingsReceived(); // far more likely to be true
     /// </pre>
     /// 
-    ///  <b>Note that this function may return incomplete settings!</b> 
+    ///  **Note that this function may return incomplete settings!** 
     /// Use {@link CanandgyroSettings#allSettingsReceived()} to verify all settings were received.
     /// 
     /// @param timeout maximum number of seconds to wait for settings before giving up.
@@ -555,15 +559,17 @@ public class Canandgyro extends CanandDevice {
     public CanandgyroSettings getSettings(double timeout, double missingTimeout, int attempts) {
         return stg.getSettings(timeout, missingTimeout, attempts);
     }
+
     /// Fetches the device's current configuration in a blocking manner.
+    /// 
     /// This function will block for up to the specified number of seconds waiting for the device to 
     /// reply, so it is best to put this in a teleop or autonomous init function, rather than the 
     /// main loop.
     /// 
     /// If settings time out, it will retry each missing setting once with a 20ms timeout, and if
-    ///  they still fail, a partial Settings will still be returned.
+    /// they still fail, a partial Settings will still be returned.
     /// 
-    ///  <b>Note that this function may return incomplete settings!</b> 
+    ///  **Note that this function may return incomplete settings!** 
     /// Use {@link CanandgyroSettings#allSettingsReceived()} to verify all settings were received.
     /// 
     /// @param timeout maximum number of seconds to wait for settings before giving up
@@ -573,10 +579,11 @@ public class Canandgyro extends CanandDevice {
     }
 
     /// Fetches the device's current configuration in a blocking manner.
+    /// 
     /// This function will block for up to 0.350 seconds waiting for the device to reply, so it is 
     /// best to put this in an init function rather than the main loop.
     /// 
-    ///  <b>Note that this function may return incomplete settings!</b> 
+    ///  **Note that this function may return incomplete settings!** 
     /// Use {@link CanandgyroSettings#allSettingsReceived()} to verify all settings were received.
     /// @return {@link CanandgyroSettings} representing the device's configuration
     public CanandgyroSettings getSettings() {
@@ -592,7 +599,7 @@ public class Canandgyro extends CanandDevice {
     /// Non-blockingly returns a {@link CanandgyroSettings} object of the most recent known 
     /// settings values received from the device.
     ///
-    /// <b>Most users will probably want to use {@link Canandgyro#getSettings()} instead. </b>
+    /// **Most users will probably want to use {@link Canandgyro#getSettings()} instead. **
     /// 
     /// One can call this after a {@link Canandgyro#startFetchSettings()} call, and use 
     /// {@link CanandgyroSettings#allSettingsReceived()} to check if/when all values have been 
@@ -657,6 +664,7 @@ public class Canandgyro extends CanandDevice {
     }
 
     /// Applies the settings from a {@link CanandgyroSettings} object to the device. 
+    /// 
     /// For more information, see the {@link CanandgyroSettings} class documentation.
     /// @see CanandgyroSettings
     /// @param settings the {@link CanandgyroSettings} to update the device with
@@ -668,6 +676,7 @@ public class Canandgyro extends CanandDevice {
     }
 
     /// Applies the settings from a {@link CanandgyroSettings} object to the device. 
+    /// 
     /// For more information, see the {@link CanandgyroSettings} class documentation.
     /// @see CanandgyroSettings
     /// @param settings the {@link CanandgyroSettings} to update the device with

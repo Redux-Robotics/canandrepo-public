@@ -122,6 +122,7 @@ public abstract class Frame<T> {
     }
 
     /// Add a callback that will be run whenever this Frame gets updated.
+    /// 
     /// Example application:
     /// <pre class="include-com_reduxrobotics_sensors_canandmag_Canandmag include-java_util_List include-java_util_ArrayList">
     /// // Log Canandmag position FrameData.
@@ -181,6 +182,7 @@ public abstract class Frame<T> {
     }
 
     /// Waits for all Frames to have transmitted a value. 
+    /// 
     /// Either returns an array of {@link FrameData} representing the data from corresponding frames 
     /// passed in (in the order they are passed in) or null if timeout or interrupt is hit.
     /// <pre class="include-com_reduxrobotics_sensors_canandmag_Canandmag">
@@ -244,6 +246,7 @@ public abstract class Frame<T> {
     }
 
     /// Returns the max timestamp from a tuple of {@link FrameData} objects.
+    /// 
     /// Most useful for getting the "latest" CAN timestamp from a result of {@link #waitForFrames}.
     /// @param data frame data array from {@link #waitForFrames}
     /// @return the maximum timestamp

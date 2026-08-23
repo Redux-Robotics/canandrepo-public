@@ -56,7 +56,7 @@ public class ColorFrame extends Frame<ColorData> {
 
     /// Computes the frame's HSV hue value [0..1] inclusive from the stored RGB data.
     /// 
-    /// This function <b>does not</b> allocate objects!
+    /// This function **does not** allocate objects!
     /// @return hue
     public synchronized double getHSVHue() {
         return ColorData.hsvHue(r, g, b);
@@ -65,7 +65,7 @@ public class ColorFrame extends Frame<ColorData> {
 
     /// Computes the frame's HSV saturation value [0..1] inclusive from the stored RGB data.
     /// 
-    /// This function <b>does not</b> allocate objects!
+    /// This function **does not** allocate objects!
     /// @return saturation 
     public synchronized double getHSVSaturation() {
         return ColorData.hsvSaturation(r, g, b);
@@ -74,7 +74,7 @@ public class ColorFrame extends Frame<ColorData> {
 
     /// Computes the frame's HSV value [0..1] inclusive from the stored RGB data.
     /// 
-    /// This function <b>does not</b> allocate objects!
+    /// This function **does not** allocate objects!
     /// @return value
     public synchronized double getHSVValue() {
         return ColorData.hsvValue(r, g, b);

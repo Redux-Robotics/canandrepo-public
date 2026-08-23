@@ -225,6 +225,7 @@ public class CanandSettingsManager<T extends CanandSettings> {
     }
 
     /// Tells the device to begin transmitting its settings. 
+    /// 
     /// Once they are all transmitted (typically after ~200-300ms),
     /// the values can be retrieved from {@link #getKnownSettings()}
     public synchronized void startFetchSettings() {
@@ -302,6 +303,7 @@ public class CanandSettingsManager<T extends CanandSettings> {
     }
 
     /// Return a CanandSettings of known settings.
+    /// 
     /// The object returned is a copy of this object's internal copy.
     /// @return known settings
     public synchronized T getKnownSettings() {
@@ -374,8 +376,8 @@ public class CanandSettingsManager<T extends CanandSettings> {
     }
 
     /// Directly sends a CAN message to the associated {@link CanandDevice} to set a setting by index.
-    /// This function does not block nor check if a report settings message is sent in response.
     /// 
+    /// This function does not block nor check if a report settings message is sent in response.
     /// 
     /// Device subclasses will usually have a more user-friendly settings interface, 
     /// eliminating the need to call this function directly in the vast majority of cases.
@@ -392,8 +394,8 @@ public class CanandSettingsManager<T extends CanandSettings> {
     }
 
     /// Directly sends a CAN message to the associated {@link CanandDevice} to set a setting by index. 
-    /// This function does not block nor check if a report settings message is sent in response.
     /// 
+    /// This function does not block nor check if a report settings message is sent in response.
     /// 
     /// Device subclasses will usually have a more user-friendly settings interface, 
     /// eliminating the need to call this function directly in the vast majority of cases.

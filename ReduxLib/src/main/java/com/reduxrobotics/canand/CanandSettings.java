@@ -122,6 +122,7 @@ public abstract class CanandSettings {
     }
 
     /// Returns if this CanandSettings has any set settings or not.
+    /// 
     /// Useful when a CanandSettings is returned as a result of setSettings to check if all settings 
     /// succeeded.
     /// @return true if empty

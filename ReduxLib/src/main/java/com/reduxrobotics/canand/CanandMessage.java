@@ -44,6 +44,7 @@ public class CanandMessage {
     }
 
     /// Updates a {@link CanandMessage} from a {@link ByteBuffer} returned from the JNI interface.
+    /// 
     /// The byte buffer must be little endian.
     /// 
     /// Used by the event loop to overwrite data with a new packet.
@@ -128,6 +129,7 @@ public class CanandMessage {
     }
 
     /// Gets the CAN message timestamp, in seconds.
+    /// 
     /// The time base is relative to the FPGA timestamp.
     /// @return timestamp in seconds.
     public double getTimestamp() {
@@ -144,6 +146,7 @@ public class CanandMessage {
     }
 
     /// Gets the CAN message payload as a long.
+    /// 
     /// The length of the array does not correspond to the actual length of valid data. 
     /// This will also not work for FD packets >8 bytes long.
     /// To fetch the associated data length code, use {@link #getLength()}

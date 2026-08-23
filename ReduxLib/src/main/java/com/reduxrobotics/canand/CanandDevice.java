@@ -17,7 +17,7 @@ import org.wpilib.driverstation.Alert;
 /// 
 /// * Implement {@link getAddress}, usually by instantiating a {@link CanandAddress} in the constructor and returning it
 /// * Implement {@link handleMessage} which will be called asynchronously whenever new CAN messages matching the object's
-///  {@link CanandAddress} get received by the robot 
+///   {@link CanandAddress} get received by the robot 
 /// * Run super() in the constructor so {@link handleMessage} actually gets called at runtime 
 public abstract class CanandDevice implements AutoCloseable {
 
@@ -38,6 +38,7 @@ public abstract class CanandDevice implements AutoCloseable {
     }
 
     /// A callback called when a Redux CAN message is received and should be parsed.
+    /// 
     /// Subclasses of {@link CanandDevice} should override this to update their internal state 
     /// accordingly.
     /// 

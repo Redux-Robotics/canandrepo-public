@@ -82,7 +82,7 @@ public final class HSVDigoutConfig extends DigoutConfig {
     /// 
     /// If not specified, this value is 0.0
     /// 
-    ///  If the min hue threshold is larger than the max hue threshold, the sensor will evaluate
+    /// If the min hue threshold is larger than the max hue threshold, the sensor will evaluate
     /// 
     /// <pre class="not-code">
     /// minHue &lt;= hue OR hue &lt;= maxHue 
@@ -106,7 +106,7 @@ public final class HSVDigoutConfig extends DigoutConfig {
     /// 
     /// If not specified, this value is 1.0
     /// 
-    ///  If the min hue threshold is larger than the max hue threshold, the sensor will evaluate
+    /// If the min hue threshold is larger than the max hue threshold, the sensor will evaluate
     /// 
     /// <pre class="not-code">
     /// minHue &lt;= hue OR hue &lt;= maxHue 

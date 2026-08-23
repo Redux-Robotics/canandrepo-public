@@ -136,6 +136,7 @@ public class Canandcolor extends CanandDevice {
     }
 
     /// Gets the currently sensed proximity normalized between [0..1] inclusive.
+    /// 
     /// The value decreases as an object gets closer to the sensor.
     /// 
     /// Note that proximity is not given a unit as different materials and sensor configurations can 
@@ -205,6 +206,7 @@ public class Canandcolor extends CanandDevice {
     }
 
     /// Returns sticky faults.
+    /// 
     /// Sticky faults are the active faults, except once set they do not become unset until 
     /// {@link #clearStickyFaults()} is called.
     /// 
@@ -215,6 +217,7 @@ public class Canandcolor extends CanandDevice {
     }
 
     /// Returns an object representing currently active faults.
+    /// 
     /// Active faults are only active for as long as the error state exists.
     /// 
     /// @return {@link CanandcolorFaults} of the active faults
@@ -295,7 +298,7 @@ public class Canandcolor extends CanandDevice {
     /// stg.allSettingsReceived(); // far more likely to be true
     /// </pre>
     /// 
-    ///  <b>Note that this function may return incomplete settings!</b> 
+    /// **Note that this function may return incomplete settings!** 
     /// Use {@link CanandcolorSettings#allSettingsReceived()} to verify all settings were received.
     /// 
     /// @param timeout maximum number of seconds to wait for settings before giving up.
@@ -305,15 +308,17 @@ public class Canandcolor extends CanandDevice {
     public CanandcolorSettings getSettings(double timeout, double missingTimeout, int attempts) {
         return stg.getSettings(timeout, missingTimeout, attempts);
     }
+
     /// Fetches the device's current configuration in a blocking manner.
+    /// 
     /// This function will block for up to the specified number of seconds waiting for the device to 
     /// reply, so it is best to put this in a teleop or autonomous init function, rather than the 
     /// main loop.
     /// 
     /// If settings time out, it will retry each missing setting once with a 20ms timeout, and if
-    ///  they still fail, a partial Settings will still be returned.
+    /// they still fail, a partial Settings will still be returned.
     /// 
-    ///  <b>Note that this function may return incomplete settings!</b> 
+    /// **Note that this function may return incomplete settings!** 
     /// Use {@link CanandcolorSettings#allSettingsReceived()} to verify all settings were received.
     /// 
     /// @param timeout maximum number of seconds to wait for settings before giving up
@@ -323,10 +328,11 @@ public class Canandcolor extends CanandDevice {
     }
 
     /// Fetches the Canandcolor's current configuration in a blocking manner.
+    /// 
     /// This function will block for up to 0.350 seconds waiting for the device to reply, so it is 
     /// best to put this in an init function rather than the main loop.
     /// 
-    ///  <b>Note that this function may return incomplete settings!</b> 
+    /// **Note that this function may return incomplete settings!** 
     /// Use {@link CanandcolorSettings#allSettingsReceived()} to verify all settings were received.
     /// @return {@link CanandcolorSettings} representing the device's configuration
     public CanandcolorSettings getSettings() {
@@ -335,7 +341,7 @@ public class Canandcolor extends CanandDevice {
 
     /// Sets the brightness of the onboard lamp LED.
     /// 
-    /// <b>This value does not persist on device reboot!</b> 
+    /// **This value does not persist on device reboot!** 
     /// Use {@link CanandcolorSettings#setLampLEDBrightness(double)} and {@link #setSettings(CanandcolorSettings)} to set this persistently.
     /// 
     /// The LED can also be physically turned off regardless of setting with the onboard switch.
@@ -358,7 +364,7 @@ public class Canandcolor extends CanandDevice {
     /// Non-blockingly returns a {@link CanandcolorSettings} object of the most recent known 
     /// settings values received from the device.
     /// 
-    /// <b>Most users will probably want to use {@link Canandcolor#getSettings()} instead. </b>
+    /// **Most users will probably want to use {@link Canandcolor#getSettings()} instead. **
     /// 
     /// One can call this after a {@link Canandcolor#startFetchSettings()} call, and use 
     /// {@link CanandcolorSettings#allSettingsReceived()} to check if/when all values have been 
@@ -423,6 +429,7 @@ public class Canandcolor extends CanandDevice {
     }
 
     /// Applies the settings from a {@link CanandcolorSettings} object to the device. 
+    /// 
     /// For more information, see the {@link CanandcolorSettings} class documentation.
     /// @see CanandcolorSettings
     /// @param settings the {@link CanandcolorSettings} to update the device with
@@ -434,6 +441,7 @@ public class Canandcolor extends CanandDevice {
     }
 
     /// Applies the settings from a {@link CanandcolorSettings} object to the device. 
+    /// 
     /// For more information, see the {@link CanandcolorSettings} class documentation.
     /// @see CanandcolorSettings
     /// @param settings the {@link CanandcolorSettings} to update the device with
@@ -500,6 +508,7 @@ public class Canandcolor extends CanandDevice {
     }
 
     /// Returns the current status frame, which includes CAN timestamp data.
+    /// 
     /// {@link FrameData} objects are immutable.
     /// @return the current status frame, as a {@link CanandcolorStatus} record.
     public LongFrame<CanandcolorStatus> getStatusFrame() {

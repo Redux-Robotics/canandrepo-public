@@ -67,7 +67,7 @@ public class QuaternionFrame extends Frame<Quaternion> {
     // these implementations are borrowed from WPILib's Rotation3d class.
     // range [-0.5..0.5) rotations
 
-    /// Gets the Euler roll value <b>in rotations</b> from [-0.5 inclusive..0.5 exclusive).
+    /// Gets the Euler roll value **in rotations** from [-0.5 inclusive..0.5 exclusive).
     /// @return roll value in rotations
     public synchronized double getRoll() {
         final var cxcy = 1.0 - 2.0 * (x * x + y * y);
@@ -79,7 +79,7 @@ public class QuaternionFrame extends Frame<Quaternion> {
         return 0.0;
     }
 
-    /// Gets the Euler pitch value <b>in rotations</b> from [-0.5 inclusive..0.5 exclusive).
+    /// Gets the Euler pitch value **in rotations** from [-0.5 inclusive..0.5 exclusive).
     /// @return pitch value in rotations
     public synchronized double getPitch() {
         double ratio = 2.0 * (w * y - z * x);
@@ -89,7 +89,7 @@ public class QuaternionFrame extends Frame<Quaternion> {
         return Math.asin(ratio) / TAU;
     }
 
-    /// Gets the Euler yaw value <b>in rotations</b> from [-0.5 inclusive..0.5 exclusive).
+    /// Gets the Euler yaw value **in rotations** from [-0.5 inclusive..0.5 exclusive).
     /// @return yaw value in rotations
     public synchronized double getYaw() {
         final var cycz = 1.0 - 2.0 * (y * y + z * z);

@@ -44,6 +44,7 @@ public class CanandgyroFaults implements StructSerializable {
     }
 
     /// Returns the CAN ID conflict flag, which is set to true if there is a CAN id conflict.
+    /// 
     /// In practice, you should physically inspect the device to ensure it's not flashing blue.
     /// @return fault state
     public boolean canIDConflict() {
@@ -51,6 +52,7 @@ public class CanandgyroFaults implements StructSerializable {
     }
 
     /// Returns the CAN general error flag, which will raise if the device has encountered a bus fault.
+    /// 
     /// This typically indicates a physical wiring issue on the robot, such as loose connections or 
     /// an intermittently shorting CAN bus
     /// @return fault state
@@ -68,6 +70,7 @@ public class CanandgyroFaults implements StructSerializable {
     }
 
     /// Returns the hardware fault flag, which will raise if a hardware issue is detected.
+    /// 
     /// Generally will raise if the device's controller cannot read the physical sensor itself.
     /// 
     /// @return fault state

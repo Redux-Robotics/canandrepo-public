@@ -123,7 +123,7 @@ package com.reduxrobotics.sensors.canandcolor;
 /// Each chain is comprised of adjacent slots that are joined together with {@link NextSlotAction#kAndWithNextSlot},
 /// {@link NextSlotAction#kOrWithNextSlot}, or {@link NextSlotAction#kXorWithNextSlot} until a slot specifies
 /// {@link NextSlotAction#kTerminateChain}. 
-/// <b>Each chain must be true for the overall digital output value to be true,</b> and this behavior can be used to gate
+/// **Each chain must be true for the overall digital output value to be true,** and this behavior can be used to gate
 /// entire expressions around time requirements (e.g. for debouncing reasons)
 /// 
 /// For example, to evaluate the condition
@@ -234,7 +234,9 @@ class DigoutSlot {
     }
     
     /// Returns a disabled digital output slot config.
+    /// 
     /// Disabled slots always get evaluated to true.
+    /// 
     /// To set all slots for a digout to be disabled, use {@link DigoutChannel#clearAllDigoutSlots()}
     /// 
     /// An instance of this object can be passed to {@link DigoutChannel#setRawDigoutSlot(int, DigoutSlot, double)} to apply it.

@@ -47,6 +47,7 @@ public class MessageBus {
     }
 
     /// Returns the descriptor ID associated with the CAN bus object. 
+    /// 
     /// Generally not needed to be used directly.
     /// @return the descriptor ID.
     public int getDescriptor() {

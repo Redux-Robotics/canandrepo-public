@@ -99,7 +99,7 @@ public class TransmitDeferrer {
 
     /// Batches Redux device messages writes in the passed Runnable into a single JNI-passing call.
     /// 
-    /// <b>Settings sets must have timeouts set to 0 to function correctly!</b> This is because since
+    /// **Settings sets must have timeouts set to 0 to function correctly!** This is because since
     /// message sending is deferred, no setting confirmation or fetch will return.
     /// 
     /// @param func Function to batch calls for

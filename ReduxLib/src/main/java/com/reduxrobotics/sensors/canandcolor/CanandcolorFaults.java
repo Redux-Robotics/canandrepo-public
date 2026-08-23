@@ -50,6 +50,7 @@ public class CanandcolorFaults implements StructSerializable {
     }
 
     /// Returns the CAN ID conflict flag, which is set to true if there is a CAN id conflict.
+    /// 
     /// In practice, you should physically inspect the device to ensure it's not flashing blue.
     /// @return fault state
     public boolean canIDConflict() {

@@ -34,7 +34,7 @@ import com.reduxrobotics.canand.CanandSettings;
 /// 
 /// To check if the settings fetch succeeded, one can use {@link #allSettingsReceived()} to check
 /// all fields are populated. If that flag is true, all {@link Optional} values returned by the getters
-/// can be assumed to <b>not</b> be {@link Optional#empty()}.
+/// can be assumed to **not** be {@link Optional#empty()}.
 /// 
 /// Example blocking fetch:
 /// <pre>
@@ -111,7 +111,7 @@ public class CanandcolorSettings extends CanandSettings {
     /// 
     /// By factory default, color frames are broadcast every 25 milliseconds (period=0.15). 
     /// If 0 is passed in, color frames will be disabled and {@link Canandcolor#getColor()} and
-    ///  other color-reading methods will not return new values.
+    /// other color-reading methods will not return new values.
     /// 
     /// Note that if {@link #setAlignColorFramesToIntegrationPeriod(boolean)} is enabled,
     /// then this becomes the <i>maximum</i> period between two proximity frames, as proximity frames

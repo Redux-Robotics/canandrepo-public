@@ -15,6 +15,7 @@ public class Repeater {
     }
 
     /// Updates the message repeater.
+    /// 
     /// This will also immediately send out the updated message.
     /// 
     /// @param busId the bus ID to send to

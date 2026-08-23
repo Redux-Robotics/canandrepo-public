@@ -34,6 +34,7 @@ public class CanandUtils {
     }
 
     /// Extracts the 8-bit API index from a full message id.
+    /// 
     /// Instead of doing a 6bit/4bit split for api class/api index, we use an even 5 bit split.
     /// 
     /// @param fullId the full 29-bit message id
@@ -140,6 +141,7 @@ public class CanandUtils {
     }
 
     /// More scope-limited long-extracting helper that only works on up to 8-length byte arrays.
+    /// 
     /// Use the BitSet version for values that are across 9 or more bytes.
     /// 
     /// @param v byte array that is 0-8 bytes long
