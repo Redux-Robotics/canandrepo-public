@@ -137,12 +137,12 @@ public class ReduxJNI {
   private static native int stopServer();
 
   /// <b>Don't use this function directly -- use {@link CanandDevice} with {@link CanandEventLoop} instead!!!</b> Blocks until a new CAN message is returned. 
-  /// <p>
+  /// 
   /// Receives a CAN message direct into a byte buffer.
   /// All CAN messages returned will be those under the Redux vendor id.
   /// Messages returned will not be repeated elsewhere -- do not directly use this function unless you have good
   /// reasons for doing so!!!!
-  /// </p>
+  /// 
   /// @param buf Buffer to fill in
   /// @return success or failure
   static native int waitForCANMessage(ByteBuffer buf);

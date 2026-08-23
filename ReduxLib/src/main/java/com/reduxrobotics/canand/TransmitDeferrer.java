@@ -88,7 +88,7 @@ public class TransmitDeferrer {
     /// avoid garbage collection as presumably {@link #deferTransmit(Runnable)} is used in a loop,
     /// with a similar number of CAN message sends each time. 
     /// 
-    /// <p>This method frees that memory, in the case that this somehow becomes an issue. If called
+    /// This method frees that memory, in the case that this somehow becomes an issue. If called
     /// inside the Runnable, no messages will be sent when it returns.
     public static void clearMessageBuffer() {
         TransmitDeferrer inst = instance.get();

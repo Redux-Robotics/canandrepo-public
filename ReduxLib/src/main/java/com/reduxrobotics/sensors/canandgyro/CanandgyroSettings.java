@@ -10,12 +10,11 @@ import com.reduxrobotics.canand.CanandSettings;
 
 /// The settings class for the {@link Canandgyro}.
 /// 
-/// <p>
 /// This class holds settings values that can be used to reconfigure Canandgyro via 
 /// {@link Canandgyro#setSettings}. 
 /// Additionally, objects of this class are returned from {@link Canandgyro#getSettings} and
 /// {@link Canandgyro#getSettingsAsync} which can be used to read the device's settings.
-/// </p>
+/// 
 /// 
 /// <pre>
 /// // Object initialization
@@ -35,7 +34,6 @@ import com.reduxrobotics.canand.CanandSettings;
 /// // canandgyro.setSettings will block by default for up to 350 ms to confirm all values were set.
 /// 
 /// </pre>
-/// 
 /// 
 /// Objects returned by the blocking {@link Canandgyro#getSettings} method may return {@link Optional#empty()} on its
 /// getters. This occurs when getSettings would've previously returned {@link Optional#empty()} -- however, this 
@@ -95,7 +93,7 @@ public class CanandgyroSettings extends CanandSettings {
     /// If 0 is passed in, angular position frames will be disabled and methods returning angular
     /// position data will not return new values.
     /// 
-    /// <p>The one exception is {@link Canandgyro#getYaw} which by default uses the yaw frame instead.</p>
+    /// The one exception is {@link Canandgyro#getYaw} which by default uses the yaw frame instead.
     /// 
     /// @param period the new frame period in seconds [0_s, 65.535_s] inclusive
     /// @return the calling object, so these calls can be chained

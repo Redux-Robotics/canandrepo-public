@@ -10,7 +10,7 @@ import com.reduxrobotics.frames.Frame;
 
 /// Represents a digital output channel.
 /// 
-/// <p>
+/// 
 /// The {@link Canandcolor} has two digital output channels: {@link Canandcolor#digout1() digout1} 
 /// and {@link Canandcolor#digout2() digout2}.
 /// 
@@ -18,16 +18,12 @@ import com.reduxrobotics.frames.Frame;
 /// {@link DigoutChannel#configureSlots(DigoutConfig)}.
 /// These "digout slots" can be configured to evaluate boolean conditions on sensor values
 /// to determine the overall channel's boolean value.
-/// </p>
 /// 
-/// 
-/// <p>
 /// The value of these digout channels can be configued to be broadcasted over CAN or the associated 
 /// physical 3.3v GPIO pins DIG-1 and DIG-2. 
 /// The behavior of these GPIO pins can be configured using {@link #configureOutputPin(DigoutPinConfig)},
 /// while the behavior of the digout frame can be configured using {@link CanandcolorSettings#setDigoutFramePeriod(double)}
 /// to set the baseline frame period and {@link #configureFrameTrigger(DigoutFrameTrigger)} for behavior on state change.
-/// </p>
 /// 
 /// <h2>Basic usage example</h2>
 /// <pre>
@@ -80,11 +76,11 @@ public class DigoutChannel {
     }
 
     /// Gets the current value of the digout channel, as reported over CAN.
-    /// <p>
+    /// 
     /// By default, the digout frame period is a relatively slow 100ms, so if the most up-to-date
     /// information is desired over CAN, changing this frame period via {@link CanandcolorSettings#setDigoutFramePeriod(double)}
     /// or configuring transmission on state change via {@link #configureFrameTrigger(DigoutFrameTrigger)} may be desired.
-    /// </p>
+    /// 
     /// @return digout channel value.
     public boolean getValue() {
         long data = parent.getDigoutFrame().getData();
@@ -96,13 +92,12 @@ public class DigoutChannel {
     }
 
     /// Gets the current "sticky" value of the digout channel as reported over CAN.
-    /// <p>
+    /// 
     /// This is similar to {@link #getValue()} except the "sticky" value will toggle to true
     /// and will indefinitely stay true until {@link Canandcolor#clearStickyDigoutFlags()} is called.
-    /// </p>
-    /// <p>
+    /// 
+    /// 
     /// This can be useful for catching when the digout channel goes to true, even if only for a few milliseconds.
-    /// </p>
     /// 
     /// @return sticky digout channel value.
     public boolean getStickyValue() {
@@ -115,11 +110,11 @@ public class DigoutChannel {
     }
 
     /// Performs a low-level set on an indexed {@link DigoutSlot} on a Canandcolor digital output. 
-    /// <p><b>Most users should probably use {@link #configureSlots(DigoutConfig)} instead.</b></p>
+    /// <b>Most users should probably use {@link #configureSlots(DigoutConfig)} instead.</b>
     /// 
-    /// <p>For details about how digout slots work and how they can detect sensor conditions at high speed, see {@link DigoutSlot} </p>
+    /// For details about how digout slots work and how they can detect sensor conditions at high speed, see {@link DigoutSlot} 
     /// 
-    /// <p><b>These values persist on reboot!</b></p>
+    /// <b>These values persist on reboot!</b>
     /// 
     /// @param slotIndex The index of the slot to write to (0-15)
     /// @param slotConfig The actual slot data (see {@link DigoutSlot})
@@ -143,11 +138,11 @@ public class DigoutChannel {
     }
 
     /// Performs a low-level set on an indexed {@link DigoutSlot} on a Canandcolor digital output with a 20 ms timeout. 
-    /// <p><b>Most users should probably use {@link #configureSlots(DigoutConfig)}</b></p>
+    /// <b>Most users should probably use {@link #configureSlots(DigoutConfig)}</b>
     /// 
-    /// <p>For details about how digout slots work and how they can detect sensor conditions at high speed, see {@link DigoutSlot} </p>
+    /// For details about how digout slots work and how they can detect sensor conditions at high speed, see {@link DigoutSlot} 
     /// 
-    /// <p><b>These values persist on reboot!</b></p>
+    /// <b>These values persist on reboot!</b>
     /// 
     /// @param slotIndex The index of the slot to write to (0-15)
     /// @param slotConfig The actual slot data (see {@link DigoutSlot})
@@ -158,13 +153,12 @@ public class DigoutChannel {
 
     /// Configures all the digout slots for a particular digital output.
     /// 
-    /// <p><b>Most users should probably use {@link #configureSlots(DigoutConfig)}</b></p>
-    /// <p>For details about how digout slots work and how they can detect sensor conditions at high speed, see {@link DigoutSlot} </p>
+    /// <b>Most users should probably use {@link #configureSlots(DigoutConfig)}</b>
+    /// For details about how digout slots work and how they can detect sensor conditions at high speed, see {@link DigoutSlot} 
     /// 
-    /// <p>Note that if one particular slot write fails, 
+    /// Note that if one particular slot write fails, 
     /// the rest of the slot operations will still be attempted anyway.
     /// This makes this method idempotent but not atomic.
-    /// </p>
     /// 
     /// @param triesPerSlot number of attempts to try to set each slot with
     /// @param timeoutPerTry time in seconds to wait for timeout per try
@@ -209,9 +203,9 @@ public class DigoutChannel {
     }
 
     /// Configures all the digout slots for a particular digital output using {@link DigoutChain}s.
-    /// <p><b>Most users should probably use {@link #configureSlots(DigoutConfig)}</b></p>
+    /// <b>Most users should probably use {@link #configureSlots(DigoutConfig)}</b>
     /// 
-    /// <p>For details about how digout slots work and how they can detect sensor conditions at high speed, see {@link DigoutSlot} </p>
+    /// For details about how digout slots work and how they can detect sensor conditions at high speed, see {@link DigoutSlot} 
     /// 
     /// <pre>
     /// // Instantiate object
@@ -229,10 +223,10 @@ public class DigoutChannel {
     /// color.digout1().getValue();
     /// </pre>
     /// 
-    /// <p>Note that if one particular slot write fails, 
+    /// Note that if one particular slot write fails, 
     /// the rest of the slot operations will still be attempted anyway.
     /// This makes this method idempotent but not atomic.
-    /// </p>
+    /// 
     /// 
     /// @param chains the {@link DigoutChain}s to attempt to set the configuration from.
     /// @return true on success, false on failure
@@ -243,11 +237,10 @@ public class DigoutChannel {
 
     /// Configures a digital output channel using the thresholds specified in a DigoutConfig.
     /// 
-    /// <p>Available DigoutConfigs include:</p>
-    /// <ul>
-    /// <li>{@link RGBDigoutConfig} for using RGB color thresholds</li>
-    /// <li>{@link HSVDigoutConfig} for using HSV color thresholds</li>
-    /// </ul>
+    /// Available DigoutConfigs include:
+    /// 
+    /// * {@link RGBDigoutConfig} for using RGB color thresholds
+    /// * {@link HSVDigoutConfig} for using HSV color thresholds
     /// 
     /// Basic usage example:
     /// <pre>
@@ -290,21 +283,16 @@ public class DigoutChannel {
     /// Configures the physical GPIO pin associated with the digout channel.
     /// 
     /// 
-    /// <p>Note that these pin outputs are independent of the actual digital output channel's value,
+    /// Note that these pin outputs are independent of the actual digital output channel's value,
     /// which is always continuously calcuated from digout slots.
-    /// </p>
     /// 
-    /// <p>
     /// These pins can be set into one of two or three modes:
-    /// </p>
     /// 
-    /// <ul>
-    /// <li>output disabled, by passing in {@link DigoutPinConfig#kDisabled}</li> 
-    /// <li>output the value from the digout channel by passing in {@link DigoutPinConfig#kDigoutLogicActiveHigh}
-    /// or {@link DigoutPinConfig#kDigoutLogicActiveLow} </li>
-    /// <li>(only supported on {@link DigoutChannel.Index#kDigout2 kDigout2}) a duty cycle (PWM) output of values 
-    /// from either the color or proximity sensor, by passing in a {@link DataSource}) object </li>
-    /// </ul>
+    /// * output disabled, by passing in {@link DigoutPinConfig#kDisabled} 
+    /// * output the value from the digout channel by passing in {@link DigoutPinConfig#kDigoutLogicActiveHigh}
+    ///   or {@link DigoutPinConfig#kDigoutLogicActiveLow}
+    /// * (only supported on {@link DigoutChannel.Index#kDigout2 kDigout2}) a duty cycle (PWM) output of values 
+    ///   from either the color or proximity sensor, by passing in a {@link DataSource}) object
     /// 
     /// Some usage examples:
     /// 
@@ -334,9 +322,9 @@ public class DigoutChannel {
     }
 
     /// Configures the associated physical GPIO pin associated with the digout channel.
-    /// <p>
+    /// 
     /// See {@link #configureOutputPin(DigoutPinConfig)} for usage information.
-    /// </p>
+    /// 
     /// @param config the {@link DigoutPinConfig} or {@link DataSource} to configure as output
     /// @param timeout maximum timeout for this operation (in seconds). Set to zero to not check.
     /// @param attempts the number of retry attempts to make the configuration succeed.
@@ -363,16 +351,14 @@ public class DigoutChannel {
     }
 
     /// Configures the frame trigger settings for this digout channel.
-    /// <p>These determine if extra digout frames should get sent if the current digout channel
+    /// These determine if extra digout frames should get sent if the current digout channel
     /// changes state. These can be used with the {@link Frame} interface to run callbacks
     /// on state change, or simply ensure that {@link #getValue()} always has an up-to-date value.
-    /// </p>
     /// 
-    /// <p>This will increase CAN usage -- potentially dramatically so if the digout slot conditions
+    /// This will increase CAN usage -- potentially dramatically so if the digout slot conditions
     /// have been misconfigured to toggle rapidly. Using time-based conditions such as
     /// {@link HSVDigoutConfig#setProximityInRangeFor(double)} or {@link DigoutSlotBuilder#trueFor(double)}
     /// can "debounce" digout conditions preventing this from happening.
-    /// </p>
     /// 
     /// @param trigger the {@link DigoutFrameTrigger} to set
     /// @return true on set success
@@ -382,7 +368,7 @@ public class DigoutChannel {
     }
 
     /// Configures the frame trigger settings for this digout channel.
-    /// <p>See {@link #configureFrameTrigger(DigoutFrameTrigger)} for usage information.</p>
+    /// See {@link #configureFrameTrigger(DigoutFrameTrigger)} for usage information.
     /// @param trigger the {@link DigoutFrameTrigger} to set
     /// @param timeout maximum timeout for this operation (in seconds)
     /// @param attempts the number of retry attempts to make the configuration succeed.
@@ -407,8 +393,8 @@ public class DigoutChannel {
     }
 
     /// Fetches a digout slot's configuration.
-    /// <p><b>Most users will not need to use this method.</b></p>
-    /// <p>For information about how these work, see {@link DigoutSlot}.</p>
+    /// <b>Most users will not need to use this method.</b>
+    /// For information about how these work, see {@link DigoutSlot}.
     /// 
     /// @param slotIndex The index of the slot to fetch from (0-15)
     /// @param timeout The timeout to wait for the slot to be retrieved (recommend 0.1)
@@ -427,8 +413,8 @@ public class DigoutChannel {
         return Optional.of(DigoutSlot.fromSettingData(res.value()));
     }
     /// Fetches a digout slot's configuration with a default 20 ms timeout.
-    /// <p><b>Most users will not need to use this method.</b></p>
-    /// <p>For information about how these work, see {@link DigoutSlot}.</p>
+    /// <b>Most users will not need to use this method.</b>
+    /// For information about how these work, see {@link DigoutSlot}.
     /// 
     /// @param slotIndex The index of the slot to fetch from (0-15)
     /// @return DigoutSlot object on success, {@link Optional#empty} on failure
@@ -438,7 +424,7 @@ public class DigoutChannel {
     
     /// Clears all configured "slots" on the specified digital output, setting them all to be disabled.
     /// 
-    /// <p>This clears any configuration previously set by {@link #configureSlots(DigoutConfig)}.
+    /// This clears any configuration previously set by {@link #configureSlots(DigoutConfig)}.
     public void clearAllDigoutSlots() {
         stg.sendSettingCommand(switch(channelIndex) {
             case kDigout1 -> CanandcolorDetails.Enums.SettingCommand.kClearDigout1;

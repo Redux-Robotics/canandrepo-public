@@ -7,18 +7,14 @@ package com.reduxrobotics.sensors.canandcolor;
 /// Passed to {@link CanandcolorSettings#setColorIntegrationPeriod(ColorPeriod)} which may be then used with 
 /// {@link Canandcolor#setSettings(CanandcolorSettings)} to configure the device.
 /// 
-/// <p>
 /// The color sensor IC supports a single parameter that serves as both the integration and 
 /// sampling period, which can be adjusted from 25 millisecondss to 400 milliseconds.
 /// This period functions as a kind of "exposure time" -- longer periods mean colors at lower 
 /// light can be read more accurately, but also mean they saturate faster in higher light 
 /// conditions and update less frequently, regardless of the device frame period.
-/// </p>
 /// 
-/// <p>
 /// The rate at which the color sensor produces new values once every integration period, so {@link #k400ms} will 
 /// produce a new color reading every 400 milliseconds, and {@link #k25ms} will produce a new reading every 25 milliseconds.
-/// </p>
 /// 
 /// The factory default is {@link #k25ms}.
 public enum ColorPeriod {

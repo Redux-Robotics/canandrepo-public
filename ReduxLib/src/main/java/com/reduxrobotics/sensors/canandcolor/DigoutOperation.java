@@ -4,7 +4,8 @@
 package com.reduxrobotics.sensors.canandcolor;
 
 /// Low-level enum corresponding to digout slot opcodes.
-/// <p>For more information see {@link DigoutSlot}</p>
+/// 
+/// For more information see {@link DigoutSlot}
 enum DigoutOperation {
 
     /// LHS equals RHS

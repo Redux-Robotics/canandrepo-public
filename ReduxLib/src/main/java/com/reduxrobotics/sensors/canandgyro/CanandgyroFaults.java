@@ -26,9 +26,9 @@ public class CanandgyroFaults implements StructSerializable {
     }
 
     /// Returns the faults bitfield as an integer.
-    /// <p>
+    /// 
     /// Which bits corresponds to which fault is documented in <a href="https://docs.reduxrobotics.com/canspec/Canandgyro#faults">the online message spec.</a>
-    /// </p>
+    /// 
     /// @return faults bitfield
     public int faultBitField() {
         return this.faultField;
@@ -100,10 +100,10 @@ public class CanandgyroFaults implements StructSerializable {
             
     /// Flag if any faults data has been received at all from the device.
     /// 
-    /// <p>
+    /// 
     /// This will be faults until the first status frame arrives either
     /// after the start of robot code or after sticky faults have been cleared.
-    /// </p>
+    /// 
     /// @return if fault data has actually been received (and thus if the other fields are valid)
     public boolean faultsValid() {
         return faultsValid;

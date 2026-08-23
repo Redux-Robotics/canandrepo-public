@@ -4,9 +4,10 @@
 package com.reduxrobotics.sensors.canandcolor;
 
 /// Abstract base class for simple configuration of digout slot logic.
+/// 
 /// <h2>Running into errors trying to touch this class? </h2>
-/// <p><b>Go look at the Javadoc for {@link RGBDigoutConfig} and {@link HSVDigoutConfig} for usage examples
-/// with {@link DigoutChannel#configureSlots(DigoutConfig)}!</b></p>
+/// <b>Go look at the Javadoc for {@link RGBDigoutConfig} and {@link HSVDigoutConfig} for usage examples
+/// with {@link DigoutChannel#configureSlots(DigoutConfig)}!</b>
 public sealed abstract class DigoutConfig permits HSVDigoutConfig, RGBDigoutConfig {
     DigoutConfig() {}
 

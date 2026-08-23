@@ -4,9 +4,9 @@
 package com.reduxrobotics.sensors.canandcolor;
 
 /// A digital output configuration that uses RGB thresholds.
-/// <p>
+/// 
 /// Basic usage example:
-/// </p>
+/// 
 /// <pre>
 /// Canandcolor color = new Canandcolor(0);
 /// // Check if the an object is close and the color sensor is seeing red for at least 10 milliseconds,
@@ -29,7 +29,8 @@ public final class RGBDigoutConfig extends DigoutConfig {
     /// Default constructor.
     public RGBDigoutConfig() {}
     /// Sets the value that the proximity reading has to be greater than or equal to for the digout channel to be true.
-    /// <p>If not specified, this value is 0.0</p>
+    /// 
+    /// If not specified, this value is 0.0
     /// @param thresh proximity threshold
     /// @return calling object
     public RGBDigoutConfig setMinProximity(double thresh) { 
@@ -38,7 +39,8 @@ public final class RGBDigoutConfig extends DigoutConfig {
     }
 
     /// Sets the value that the proximity reading has to be less than or equal to for the digout channel to be true.
-    /// <p>If not specified, this value is 1.0</p>
+    /// 
+    /// If not specified, this value is 1.0
     /// @param thresh proximity threshold
     /// @return calling object
     public RGBDigoutConfig setMaxProximity(double thresh) { 
@@ -48,9 +50,10 @@ public final class RGBDigoutConfig extends DigoutConfig {
 
     /// Sets the minimum time that the proximity reading has to match the upper and lower thresholds 
     /// in order for the digout channel to be true.
-    /// <p>This can be used to "debounce" readings by requiring the proximity to match the thresholds for multiple readings.</p>
     /// 
-    /// <p>This threshold has millisecond resolution, but the units are still seconds.</p>
+    /// This can be used to "debounce" readings by requiring the proximity to match the thresholds for multiple readings.
+    /// 
+    /// This threshold has millisecond resolution, but the units are still seconds.
     /// @param seconds The minimum number of seconds. The default value is 0 (zero time required)
     /// @return calling object
     public RGBDigoutConfig setProximityInRangeFor(double seconds) {
@@ -59,7 +62,8 @@ public final class RGBDigoutConfig extends DigoutConfig {
     }
 
     /// Sets the value that the red color reading has to be greater than or equal to for the digout channel to be true.
-    /// <p>If not specified, this value is 0.0</p>
+    /// 
+    /// If not specified, this value is 0.0
     /// @param thresh color value threshold
     /// @return calling object
     public RGBDigoutConfig setMinRed(double thresh) { 
@@ -68,7 +72,8 @@ public final class RGBDigoutConfig extends DigoutConfig {
     }
 
     /// Sets the value that the red color reading has to be greater than or equal to for the digout channel to be true.
-    /// <p>If not specified, this value is 1.0</p>
+    /// 
+    /// If not specified, this value is 1.0
     /// @param thresh color value threshold
     /// @return calling object
     public RGBDigoutConfig setMaxRed(double thresh) { 
@@ -77,7 +82,8 @@ public final class RGBDigoutConfig extends DigoutConfig {
     }
 
     /// Sets the value that the green color reading has to be greater than or equal to for the digout channel to be true.
-    /// <p>If not specified, this value is 0.0</p>
+    /// 
+    /// If not specified, this value is 0.0
     /// @param thresh color value threshold
     /// @return calling object
     public RGBDigoutConfig setMinGreen(double thresh) { 
@@ -86,7 +92,8 @@ public final class RGBDigoutConfig extends DigoutConfig {
     }
 
     /// Sets the value that the green color reading has to be greater than or equal to for the digout channel to be true.
-    /// <p>If not specified, this value is 1.0</p>
+    /// 
+    /// If not specified, this value is 1.0
     /// @param thresh color value threshold
     /// @return calling object
     public RGBDigoutConfig setMaxGreen(double thresh) { 
@@ -95,7 +102,8 @@ public final class RGBDigoutConfig extends DigoutConfig {
     }
 
     /// Sets the value that the blue color reading has to be greater than or equal to for the digout channel to be true.
-    /// <p>If not specified, this value is 0.0</p>
+    /// 
+    /// If not specified, this value is 0.0
     /// @param thresh color value threshold
     /// @return calling object
     public RGBDigoutConfig setMinBlue(double thresh) { 
@@ -104,7 +112,8 @@ public final class RGBDigoutConfig extends DigoutConfig {
     }
 
     /// Sets the value that the blue color reading has to be greater than or equal to for the digout channel to be true.
-    /// <p>If not specified, this value is 1.0</p>
+    /// 
+    /// If not specified, this value is 1.0
     /// @param thresh color value threshold
     /// @return calling object
     public RGBDigoutConfig setMaxBlue(double thresh) { 
@@ -114,9 +123,10 @@ public final class RGBDigoutConfig extends DigoutConfig {
 
     /// Sets the minimum time that the color readings have to match the upper and lower RGB thresholds 
     /// in order for the digout channel to be true.
-    /// <p>This can be used to "debounce" readings by requiring the color to match the thresholds for multiple readings.</p>
     /// 
-    /// <p>This threshold has millisecond resolution, but the units are still seconds.</p>
+    /// This can be used to "debounce" readings by requiring the color to match the thresholds for multiple readings.
+    /// 
+    /// This threshold has millisecond resolution, but the units are still seconds.
     /// @param seconds The minimum number of seconds. The default value is 0 (zero time required)
     /// @return calling object
     public RGBDigoutConfig setColorInRangeFor(double seconds) {

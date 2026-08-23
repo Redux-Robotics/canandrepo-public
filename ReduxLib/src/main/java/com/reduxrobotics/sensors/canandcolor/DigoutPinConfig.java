@@ -5,16 +5,14 @@ package com.reduxrobotics.sensors.canandcolor;
 
 /// Interface that holds the output configuration for a physical digital output pin (digout)
 /// 
-/// <p>Digout pins can be set into one of three modes:</p>
-/// <ul>
-/// <li>disabled (via {@link #kDisabled}) </li> 
-/// <li>outputting high or low depending on the values of digout slots that combine to form a boolean expression 
-/// (via {@link #kDigoutLogicActiveLow} and {@link #kDigoutLogicActiveHigh} -- for more information, see {@link DigoutChannel})  </li>
-/// <li>a duty cycle/PWM output of values from either the color or proximity sensor via {@link DataSource} (only works on digout 2) </li>
-/// </ul>
+/// Digout pins can be set into one of three modes:
+/// 
+/// * disabled (via {@link #kDisabled})  
+/// * outputting high or low depending on the values of digout slots that combine to form a boolean expression 
+///   (via {@link #kDigoutLogicActiveLow} and {@link #kDigoutLogicActiveHigh} -- for more information, see {@link DigoutChannel})
+/// * a duty cycle/PWM output of values from either the color or proximity sensor via {@link DataSource} (only works on digout 2) 
 /// 
 /// See {@link DigoutChannel#configureOutputPin(DigoutPinConfig)} for example usage.
-/// 
 public sealed interface DigoutPinConfig permits DataSource, DigoutPinConfig.RawConfigValue {
 
     /// Disables all output on this digout GPIO pin.

@@ -10,12 +10,11 @@ import com.reduxrobotics.canand.CanandSettings;
 
 /// The settings class for the {@link Canandmag}.
 /// 
-/// <p>
+/// 
 /// This class holds settings values that can be used to reconfigure Canandmag via 
 /// {@link Canandmag#setSettings}. 
 /// Additionally, objects of this class are returned from {@link Canandmag#getSettings} and
 /// {@link Canandmag#getSettingsAsync} which can be used to read the devices's settings.
-/// </p>
 /// 
 /// <pre>
 /// // Object initialization
@@ -170,7 +169,7 @@ public class CanandmagSettings extends CanandSettings {
     /// Sets the zero offset of the encoder directly, rather than adjusting the zero offset 
     /// relative to the currently read position.
     /// 
-    /// <p>The zero offset is subtracted from the raw reading of the encoder's magnetic sensor to
+    /// The zero offset is subtracted from the raw reading of the encoder's magnetic sensor to
     /// get the adjusted absolute position as returned by {@link Canandmag#getAbsPosition()}.
     /// 
     /// Users are encouraged to use {@link Canandmag#setAbsPosition} instead.

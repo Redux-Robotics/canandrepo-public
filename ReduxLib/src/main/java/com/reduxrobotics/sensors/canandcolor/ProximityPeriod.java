@@ -5,10 +5,9 @@ package com.reduxrobotics.sensors.canandcolor;
 
 /// Enum representing the integration period of the Canandcolor's proximity sensor IC.
 /// 
-/// <p>This determines how long the proximity sensor spends collecting reflected IR light to determine a proximity reading,
+/// This determines how long the proximity sensor spends collecting reflected IR light to determine a proximity reading,
 /// which also determines the sample rate. 
-/// Longer integration periods increase sensitivity but shorter integration periods have faster sample rates.</p>
-/// 
+/// Longer integration periods increase sensitivity but shorter integration periods have faster sample rates.
 public enum ProximityPeriod {
     /// 5 millisecond update period.
     k5ms(CanandcolorDetails.Enums.DistanceIntegrationPeriod.kPeriod5Ms),

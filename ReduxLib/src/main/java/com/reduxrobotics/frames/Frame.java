@@ -11,7 +11,6 @@ import java.util.HashSet;
 
 /// Class representing periodic timestamped data received from CAN or other sources.
 /// 
-/// <p>
 /// For applications like latency compensation, we often need both sensor/device data and a timestamp
 /// of when the data was received. 
 /// 
@@ -19,16 +18,14 @@ import java.util.HashSet;
 /// and the timestamps they were received at and allowing retrieval of both data and timestamps
 /// in one {@link FrameData} object via {@link Frame#getFrameData()}, avoiding race conditions 
 /// involving reading data and timestamp separately.
-/// </p>
-/// <p> Additionally, they allow for:
-/// <ul>
-/// <li> synchronous reads through {@link Frame#waitForFrames(double, Frame...)} by notifying when 
-/// new data has been received. </li>
-/// <li> asynchronous callbacks through {@link Frame#addCallback(FrameCallback)} that give 
-/// {@link FrameData} directly to callback functions. </li>
-/// </ul>
 /// 
-/// <p>
+/// Additionally, they allow for:
+/// 
+/// * synchronous reads through {@link Frame#waitForFrames(double, Frame...)} by notifying when 
+///   new data has been received.
+/// * asynchronous callbacks through {@link Frame#addCallback(FrameCallback)} that give 
+///   {@link FrameData} directly to callback functions.
+/// 
 /// In Java, non-primitive data types cannot be easily passed by value -- instead the language 
 /// prefers immutable record type objects for compound data structures.
 /// 
@@ -44,8 +41,8 @@ import java.util.HashSet;
 /// constructor-supplied raw-to-finished data conversion function. 
 /// 
 /// Often, the conversion function is simply the constructor of the final object.
-/// </p>
-/// @param <T>the type of object the frame holds.
+/// 
+/// @param <T> the type of object the frame holds.
 public abstract class Frame<T> {
 
     private static class FrameListener {

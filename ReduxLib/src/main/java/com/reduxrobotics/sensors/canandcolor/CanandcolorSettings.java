@@ -10,12 +10,10 @@ import com.reduxrobotics.canand.CanandSettings;
 
 /// The settings class for the {@link Canandcolor}.
 /// 
-/// <p>
 /// This class holds settings values that can be used to reconfigure Canandcolor via 
 /// {@link Canandcolor#setSettings(CanandcolorSettings)}. 
 /// Additionally, objects of this class are returned from {@link Canandcolor#getSettings()} and
 /// {@link Canandcolor#getSettingsAsync()} which can be used to read the device's settings.
-/// </p>
 /// 
 /// <pre>
 /// // Object initialization
@@ -34,11 +32,9 @@ import com.reduxrobotics.canand.CanandSettings;
 /// 
 /// </pre>
 /// 
-/// <p>
 /// To check if the settings fetch succeeded, one can use {@link #allSettingsReceived()} to check
 /// all fields are populated. If that flag is true, all {@link Optional} values returned by the getters
 /// can be assumed to <b>not</b> be {@link Optional#empty()}.
-/// </p>
 /// 
 /// Example blocking fetch:
 /// <pre>
@@ -94,17 +90,14 @@ public class CanandcolorSettings extends CanandSettings {
 
     /// Sets the proximity frame period in seconds. 
     /// 
-    /// <p>
     /// By factory default, proximity frames are broadcast every 20 milliseconds (period=0.1). 
     /// If 0 is passed in, proximity frames will be disabled and {@link Canandcolor#getProximity()}
     /// will not return new values.
-    /// </p>
     /// 
-    /// <p>Note that if {@link #setAlignProximityFramesToIntegrationPeriod(boolean)} is enabled,
+    /// Note that if {@link #setAlignProximityFramesToIntegrationPeriod(boolean)} is enabled,
     /// then this becomes the <i>maximum</i> period between two proximity frames, as proximity frames
     /// may get scheduled to broadcast early at the rate of the {@link ProximityPeriod proximity integration period}
     /// instead to minimize latency; but setting this option to zero still disables all proximity frames.
-    /// </p>
     /// 
     /// @param period the new period for proximity frames in seconds in range [0_s, 65.535_s].
     /// @return the calling object, so these calls can be chained
@@ -116,17 +109,14 @@ public class CanandcolorSettings extends CanandSettings {
 
     /// Sets the color frame period in seconds. 
     /// 
-    /// <p>
     /// By factory default, color frames are broadcast every 25 milliseconds (period=0.15). 
     /// If 0 is passed in, color frames will be disabled and {@link Canandcolor#getColor()} and
     ///  other color-reading methods will not return new values.
-    /// </p>
     /// 
-    /// <p>Note that if {@link #setAlignColorFramesToIntegrationPeriod(boolean)} is enabled,
+    /// Note that if {@link #setAlignColorFramesToIntegrationPeriod(boolean)} is enabled,
     /// then this becomes the <i>maximum</i> period between two proximity frames, as proximity frames
     /// may get scheduled to broadcast early at the rate of the {@link ColorPeriod color integration period}
     /// instead to minimize latency; but setting this option to zero still disables all color frames.
-    /// </p>
     /// 
     /// @param period the new period for color frames in seconds in range [0_s, 65.535_s].
     /// @return the calling object, so these calls can be chained
@@ -138,12 +128,10 @@ public class CanandcolorSettings extends CanandSettings {
 
     /// Sets the digital output (digout) frame period in seconds. 
     /// 
-    /// <p>
     /// By factory default, digout frames are broadcast every 100 milliseconds (period=0.10). 
     /// If 0 is passed in, digout frames will be disabled and {@link Canandcolor#getDigoutState()} 
     /// and {@link DigoutChannel#getValue()}/{@link DigoutChannel#getStickyValue()} will not 
     /// return new values.
-    /// </p>
     /// 
     /// @param period the new period for digout frames in seconds in range [0_s, 65.535_s].
     /// @return the calling object, so these calls can be chained
@@ -155,9 +143,8 @@ public class CanandcolorSettings extends CanandSettings {
 
     /// Sets the brightness of the onboard lamp LED.
     /// 
-    /// <p>
     /// The LED can also be physically turned off regardless of setting with the onboard switch.
-    /// </p>
+    /// 
     /// By factory default this setting is set to max brightness (1.0)
     /// @param brightness scaled brightness from 0.0 (off) to 1.0 (max brightness)
     /// @return the calling object, so these calls can be chained
@@ -169,10 +156,8 @@ public class CanandcolorSettings extends CanandSettings {
 
     /// Sets the sampling/integration period for the color sensor.
     /// 
-    /// <p>
     /// If {@link #setAlignColorFramesToIntegrationPeriod(boolean)} is set, this also effectively
     /// determines the frame period of the color frame as well.
-    /// </p>
     /// 
     /// @param period the {@link ColorPeriod} to apply
     /// @return the calling object, so these calls can be chained
@@ -183,10 +168,10 @@ public class CanandcolorSettings extends CanandSettings {
     }
 
     /// Sets the integration period/multipulse configuration for the proximity sensor.
-    /// <p>
+    /// 
     /// If {@link #setAlignProximityFramesToIntegrationPeriod(boolean)} is set, this also effectively
     /// determines the frame period of the proximity frame as well.
-    /// </p>
+    /// 
     /// @param period the {@link ProximityPeriod} to apply
     /// @return the calling object, so these calls can be chained
     /// @see ProximityPeriod
@@ -197,21 +182,17 @@ public class CanandcolorSettings extends CanandSettings {
 
     /// Configures the physical GPIO pin associated with a given digital output channel.
     /// 
-    /// <p>Note that these pin outputs are independent of the actual digital output channel's value,
+    /// Note that these pin outputs are independent of the actual digital output channel's value,
     /// which is always continuously calcuated from digout slots.
-    /// </p>
     /// 
-    /// <p>
     /// These pins can be set into one of two or three modes:
-    /// </p>
     /// 
-    /// <ul>
-    /// <li>output disabled, by passing in {@link DigoutPinConfig#kDisabled}</li> 
-    /// <li>output the value from the digout channel by passing in {@link DigoutPinConfig#kDigoutLogicActiveHigh}
-    /// or {@link DigoutPinConfig#kDigoutLogicActiveLow} </li>
-    /// <li>(only supported on {@link DigoutChannel.Index#kDigout2 kDigout2}) a duty cycle (PWM) output of values 
-    /// from either the color or proximity sensor, by passing in a {@link DataSource}) object </li>
-    /// </ul>
+    /// * output disabled, by passing in {@link DigoutPinConfig#kDisabled} 
+    /// * output the value from the digout channel by passing in {@link DigoutPinConfig#kDigoutLogicActiveHigh}
+    /// or {@link DigoutPinConfig#kDigoutLogicActiveLow}
+    /// * (only supported on {@link DigoutChannel.Index#kDigout2 kDigout2}) a duty cycle (PWM) output of values 
+    /// from either the color or proximity sensor, by passing in a {@link DataSource}) object
+    /// 
     /// See {@link DigoutChannel#configureOutputPin(DigoutPinConfig)} for how to pass in a {@link DigoutPinConfig}.
     /// 
     /// @param digout the channel to configure (either {@link DigoutChannel.Index#kDigout1} or 
@@ -231,10 +212,9 @@ public class CanandcolorSettings extends CanandSettings {
 
     /// Sets digout message triggers which control if the Canandcolor should send digout messages on state change.
     /// 
-    /// <p>These triggers can function even if digout output for the corresponding {@link DigoutChannel.Index} via 
+    /// These triggers can function even if digout output for the corresponding {@link DigoutChannel.Index} via 
     /// {@link #setDigoutPinConfig(DigoutChannel.Index, DigoutPinConfig)} is disabled or set to duty cycle output.
     /// This allows user code to quickly react to digout logic purely over CAN without needing direct GPIO digital I/O connections.
-    /// </p>
     /// 
     /// @param digout the digout to configure (either {@link DigoutChannel.Index#kDigout1} or 
     ///     {@link DigoutChannel.Index#kDigout2})
@@ -250,13 +230,10 @@ public class CanandcolorSettings extends CanandSettings {
 
     /// Sets whether or not to align the transmission of proximity frames to the integration period of the proximity sensor.
     /// 
-    /// <p>
     /// This setting makes the Cannadcolor transmit proximity frames whenever it finishes processing new proximity data. 
-    /// </p>
-    /// <p>
+    /// 
     /// For example, if the proximity frame period is normally set to 200 ms, and the configured {@link ProximityPeriod} is 10 ms, 
     /// passing true to this method would make the sensor emit a new proximity frame every 10 ms when the proximity sensor updates.
-    /// </p>
     /// 
     /// 
     /// @param align true if to enable this feature
@@ -268,13 +245,12 @@ public class CanandcolorSettings extends CanandSettings {
 
     /// Sets whether or not to align the transmission of color frames to the integration period of the color sensor.
     /// 
-    /// <p>
+    /// 
     /// This setting makes the Cannadcolor transmit color frames whenever it finishes processing new color data. 
-    /// </p>
-    /// <p>
+    /// 
+    /// 
     /// For example, if the color frame period is normally set to 200 ms, and the configured {@link ColorPeriod} is 25ms, 
     /// passing true to this method would make the sensor emit a new color frame every 25ms when the color sensor updates.
-    /// </p>
     /// 
     /// @param align true if to enable this feature
     /// @return the calling object, so these calls can be chained

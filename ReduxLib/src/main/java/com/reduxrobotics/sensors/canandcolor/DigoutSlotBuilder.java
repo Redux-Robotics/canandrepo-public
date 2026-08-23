@@ -5,7 +5,7 @@ package com.reduxrobotics.sensors.canandcolor;
 
 /// Digout slot builder class.
 /// 
-/// <p>To use this class, see {@link DigoutSlot} and {@link DigoutChannel#configureSlotsAdvanced}</p>
+/// To use this class, see {@link DigoutSlot} and {@link DigoutChannel#configureSlotsAdvanced}
 class DigoutSlotBuilder {
     DigoutSlot slot;
     DigoutChain chain;
@@ -23,10 +23,9 @@ class DigoutSlotBuilder {
     }
 
     /// Digout chain builder class.
-    /// <p>
+    /// 
     /// This class is returned as the intermediary between two slots to determine 
     /// if and how they should join as a chain.
-    /// </p>
     public static class DigoutChainBuilder {
         private DigoutSlot slot;
         private DigoutChain chain;

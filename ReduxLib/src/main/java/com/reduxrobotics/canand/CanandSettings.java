@@ -90,7 +90,7 @@ public abstract class CanandSettings {
 
     /// Returns whether or not all settings fields have been written into the object. 
     /// 
-    /// <p>May return false if the a getSettings call did not succeed in fetching every setting.
+    /// May return false if the a getSettings call did not succeed in fetching every setting.
     /// 
     /// @return whether the settings object has been filled
     public boolean allSettingsReceived() {

@@ -12,30 +12,25 @@ import com.reduxrobotics.frames.FrameData;
 /// Class for the CAN interface of the 
 /// <a href="https://docs.reduxrobotics.com/canandmag/index.html">Canandmag.</a>
 /// 
-/// <p>
 /// If you are using a Canandmag with Spark Max or Talon with the PWM output, see 
 /// <a href="https://docs.reduxrobotics.com/canandmag/spark-max.html">our Spark Max docs</a>
 /// or
 /// <a href="https://docs.reduxrobotics.com/canandmag/talon-srx.html">our Talon SRX docs</a>
 /// for information on how to use the encoder with the Rev and CTRE APIs.
-/// </p>
 /// 
-/// <p>
 /// In general, the Java API will use SI units (seconds, meters, deg Celsius), with the
 /// exception of rotation being expressed in turns (+1 rotation == 1.0) 
-/// </p>
 /// 
-/// <p>
 /// Operations that receive data from the device (position, velocity, faults, temperature) generally 
 /// do not block. 
 /// The object receives data asynchronously from the CAN packet receive thread and reads thus return 
 /// the last data received.
-/// </p>
-/// <p>
+/// 
+/// 
 /// Operations that set settings or change offsets will generally wait for up to 20ms by default as 
 /// they will by default wait for a confirmation packet to be received in response -- unless the 
 /// blocking timeout is set to zero, in which case the operation swill not block.
-/// </p>
+/// 
 /// 
 /// Example code:
 /// <pre class="include-com_reduxrobotics_frames_FrameData">
@@ -139,13 +134,13 @@ public class Canandmag extends CanandDevice {
 
     /// Gets the current integrated relative position in rotations. 
     /// 
-    /// <p> This value does not wrap around, so turning a sensed axle multiple rotations will return 
+    /// This value does not wrap around, so turning a sensed axle multiple rotations will return 
     /// multiple sensed rotations of position. 
     /// 
-    /// <p> By default, positive is in the counter-clockwise direction from the sensor face, and also
+    /// By default, positive is in the counter-clockwise direction from the sensor face, and also
     /// counter-clockwise looking at the LED side of the throughbore.
     /// 
-    /// <p> On encoder power-on, unlike the absolute value, this value will always initialize to zero.
+    /// On encoder power-on, unlike the absolute value, this value will always initialize to zero.
     /// @return signed relative position in rotations (range [-131072.0..131071.999938396484])
     public double getPosition() {
         return position.getData();
@@ -153,9 +148,9 @@ public class Canandmag extends CanandDevice {
 
     /// Gets the current absolute position of the encoder, scaled from 0 inclusive to 1 exclusive.
     /// 
-    /// <p> By default, higher values are in the counter-clockwise direction from the sensor face, 
+    /// By default, higher values are in the counter-clockwise direction from the sensor face, 
     /// and also counter-clockwise looking at the LED side of the throughbore.
-    /// <p> This value will persist across encoder power cycles making it appropriate for swerves/arms/etc. </p>
+    /// This value will persist across encoder power cycles making it appropriate for swerves/arms/etc. 
     /// @return absolute position in fraction of a rotation [0..1)
     public double getAbsPosition() {
         return absPosition.getData();
@@ -163,10 +158,9 @@ public class Canandmag extends CanandDevice {
 
     /// Sets the new relative (multi-turn) position of the encoder to the given value.
     /// 
-    /// <p>
+    /// 
     /// Note that this does not update the absolute position, and this value is lost on a power cycle.
     /// To update the absolute position, use {@link #setAbsPosition(double, double)}
-    /// </p>
     /// 
     /// @param newPosition new relative position in rotations (acceptable range [-131072.0..131071.99993896484])
     /// @param timeout maximum time in seconds to wait for a setting to be confirmed. Set to 0 to not
@@ -182,10 +176,9 @@ public class Canandmag extends CanandDevice {
     /// Sets the new relative (multi-turn) position of the encoder to the given value, with a 
     /// confirmation timeout of 20 ms.
     /// 
-    /// <p>
+    /// 
     /// Note that this does not update the absolute position, and this value is lost on power cycle. 
     /// To update the absolute position, use {@link #setAbsPosition(double)}
-    /// </p>
     /// 
     /// @param newPosition new relative position in rotations (acceptable range [-131072.0..131071.99993896484])
     /// @return true on success, false on setting failure
@@ -252,8 +245,8 @@ public class Canandmag extends CanandDevice {
     /// Sets both the current absolute and relative encoder position to 0 -- generally equivalent to 
     /// pressing the physical zeroing button on the encoder.
     /// 
-    /// <p>This will wait up to 20 ms to each of the absolute and relative positions, so up to 100 ms
-    /// total (realistically less)</p>
+    /// This will wait up to 20 ms to each of the absolute and relative positions, so up to 100 ms
+    /// total (realistically less)
     /// @return true on success, false on timeout
     public boolean zeroAll() {
         return zeroAll(0.10);
@@ -307,10 +300,10 @@ public class Canandmag extends CanandDevice {
 
     /// Clears sticky faults. 
     /// 
-    /// <p>It is recommended to clear this during initialization, so one can check if the encoder 
+    /// It is recommended to clear this during initialization, so one can check if the encoder 
     /// loses power during operation later.
     /// 
-    /// <p>This call does not block, so it may take up to the next status frame (default every 
+    /// This call does not block, so it may take up to the next status frame (default every 
     /// 1000 ms) for the sticky faults to be updated. To check for validity, use 
     /// {@link CanandmagFaults#faultsValid()} for faults returned by {@link #getStickyFaults()}
     public void clearStickyFaults() {
@@ -342,19 +335,19 @@ public class Canandmag extends CanandDevice {
     /// Fetches the device's current configuration in a blocking manner, with control over failure
     /// handling.
     /// 
-    /// <p>This method works by requesting the device first send back all settings, and then waiting
+    /// This method works by requesting the device first send back all settings, and then waiting
     /// for up to a specified timeout for all settings to be received by the robot controller. 
     /// If the timeout is zero, this step is skipped. 
     /// 
-    /// <p>If there are settings that were not received by the timeout, then this function will 
+    /// If there are settings that were not received by the timeout, then this function will 
     /// attempt to individually fetched each setting for up to a specified number of attempts. 
     /// If the fresh argument is true and the timeout argument is 0, then only this latter step runs,
     /// which can be used to only fetch settings that are missing from the known settings cache 
     /// returned by {@link #getSettingsAsync()}. 
     /// 
-    /// <p>The resulting set of known (received) settings is then returned, complete or not.
+    /// The resulting set of known (received) settings is then returned, complete or not.
     /// 
-    /// <p>This function blocks, so it is best to put this in init routines rather than a main loop.
+    /// This function blocks, so it is best to put this in init routines rather than a main loop.
     /// 
     /// <pre>
     /// Canandmag enc = new Canandmag(0); 
@@ -374,7 +367,7 @@ public class Canandmag extends CanandDevice {
     /// stg.allSettingsReceived(); // far more likely to be true
     /// </pre>
     /// 
-    /// <p> <b>Note that this function may return incomplete settings!</b> 
+    /// <b>Note that this function may return incomplete settings!</b> 
     /// Use {@link CanandmagSettings#allSettingsReceived()} to verify all settings were received.
     /// 
     /// @param timeout maximum number of seconds to wait for settings before giving up.
@@ -391,10 +384,10 @@ public class Canandmag extends CanandDevice {
     /// reply, so it is best to put this in a teleop or autonomous init function, rather than the 
     /// main loop.
     /// 
-    /// <p>If settings time out, it will retry each missing setting once with a 20ms timeout, and if
+    /// If settings time out, it will retry each missing setting once with a 20ms timeout, and if
     ///  they still fail, a partial Settings will still be returned.
     /// 
-    /// <p> <b>Note that this function may return incomplete settings!</b> 
+    /// <b>Note that this function may return incomplete settings!</b> 
     /// Use {@link CanandmagSettings#allSettingsReceived()} to verify all settings were received.
     /// 
     /// @param timeout maximum number of seconds to wait for settings before giving up
@@ -405,10 +398,10 @@ public class Canandmag extends CanandDevice {
 
     /// Fetches the Canandmag's current configuration in a blocking manner.
     /// 
-    /// <p> This function will block for up to 0.350 seconds waiting for the encoder to reply, so it 
+    /// This function will block for up to 0.350 seconds waiting for the encoder to reply, so it 
     /// is best to put this in a teleop or autonomous init function, rather than the main loop.
     /// 
-    /// <p> <b>Note that this function may return incomplete settings!</b> 
+    /// <b>Note that this function may return incomplete settings!</b> 
     /// Use {@link CanandmagSettings#allSettingsReceived()} to verify all settings were received.
     /// 
     /// @return {@link CanandmagSettings} representing the device's configuration
@@ -427,7 +420,7 @@ public class Canandmag extends CanandDevice {
     /// Non-blockingly returns a {@link CanandmagSettings} object of the most recent known 
     /// settings values received from the encoder.
     ///
-    /// <p> <b>Most users will probably want to use {@link Canandmag#getSettings()} instead. </b>
+    /// <b>Most users will probably want to use {@link Canandmag#getSettings()} instead. </b>
     /// 
     /// One can call this after a {@link Canandmag#startFetchSettings()} call, and use 
     /// {@link CanandmagSettings#allSettingsReceived()} to check if/when all values have been 
@@ -448,7 +441,6 @@ public class Canandmag extends CanandDevice {
     ///       enc.getSettingsAsync().getVelocityFramePeriod());
     /// }
     /// </pre>
-    /// 
     /// 
     /// If this is called after {@link Canandmag#setSettings(Canandmag.CanandmagSettings)}, this method 
     /// will return a settings object where only the fields where the encoder has echoed the new 

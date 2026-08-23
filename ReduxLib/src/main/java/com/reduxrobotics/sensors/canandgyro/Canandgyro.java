@@ -22,22 +22,18 @@ import org.wpilib.math.geometry.Rotation3d;
 /// Class for the CAN interface of the 
 /// <a href="https://docs.reduxrobotics.com/canandgyro/index.html">Canandgyro.</a>
 /// 
-/// <p>
 /// In general, the Java API will use SI units (seconds, meters, deg Celsius), with the
 /// exception of rotation being expressed in turns (+1 rotation == 1.0) 
-/// </p>
 /// 
-/// <p>
 /// Operations that receive data from the device (heading, velocity, faults, temperature) generally 
 /// do not block. 
 /// The object receives data asynchronously from the CAN packet receive thread and reads thus return 
 /// the last data received.
-/// </p>
-/// <p>
+/// 
 /// Operations that set settings or change offsets will generally wait for up to 20ms by default as 
 /// they will by default wait for a confirmation packet to be received in response -- unless the 
 /// blocking timeout is set to zero, in which case the operation swill not block.
-/// </p>
+/// 
 /// 
 /// Example code:
 /// <pre class="include-com_reduxrobotics_frames_FrameData">
@@ -53,7 +49,6 @@ import org.wpilib.math.geometry.Rotation3d;
 /// canandgyro.getRotation3d(); // Full 3d rotation object
 /// canandgyro.getQuaternion(); // Raw rotation quaternion object
 ///                             // getQuaternion{X, Y, Z, W}() methods also exist to avoid allocation.
-/// 
 /// 
 /// // Reading angular velocity (all in rotations per second)
 /// canandgyro.getAngularVelocityYaw();
@@ -219,10 +214,11 @@ public class Canandgyro extends CanandDevice {
     /// 
     /// This is probably the function you want to use for applications like field-centric control, although 
     /// some libraries may want the value from {@link #getRotation2d()} instead.
-    /// <p>Multiplying by <code>(2 * Math.PI)</code> will give you radians, while 
-    /// multiplying by 360 will give you degrees. </p>
     /// 
-    /// <p>If you want a multi-turn yaw that does not wrap around, consider {@link #getMultiturnYaw()}
+    /// Multiplying by <code>(2 * Math.PI)</code> will give you radians, while 
+    /// multiplying by 360 will give you degrees. 
+    /// 
+    /// If you want a multi-turn yaw that does not wrap around, consider {@link #getMultiturnYaw()}
     /// 
     /// @return yaw in rotations.
     public double getYaw() {
@@ -486,11 +482,12 @@ public class Canandgyro extends CanandDevice {
 
     /// Clears sticky faults. 
     /// 
-    /// <p>It is recommended to clear this during initialization, so one can check if the device
-    /// loses power during operation later. </p>
-    /// <p>This call does not block, so it may take up to the next status frame (default every 1000 
+    /// It is recommended to clear this during initialization, so one can check if the device
+    /// loses power during operation later. 
+    /// 
+    /// This call does not block, so it may take up to the next status frame (default every 1000 
     /// ms) for the sticky faults to be updated. To check for validity, use 
-    /// {@link CanandgyroFaults#faultsValid()} for faults returned by {@link #getStickyFaults()}</p>
+    /// {@link CanandgyroFaults#faultsValid()} for faults returned by {@link #getStickyFaults()}
     public void clearStickyFaults() {
         synchronized(status) {
             sendCANMessage(CanandgyroDetails.Msg.kClearStickyFaults, 0, 1);
@@ -516,19 +513,19 @@ public class Canandgyro extends CanandDevice {
     /// Fetches the device's current configuration in a blocking manner, with control over failure
     /// handling.
     /// 
-    /// <p>This method works by requesting the device first send back all settings, and then waiting
+    /// This method works by requesting the device first send back all settings, and then waiting
     /// for up to a specified timeout for all settings to be received by the robot controller. 
     /// If the timeout is zero, this step is skipped. 
     /// 
-    /// <p>If there are settings that were not received by the timeout, then this function will 
+    /// If there are settings that were not received by the timeout, then this function will 
     /// attempt to individually fetched each setting for up to a specified number of attempts. 
     /// If the fresh argument is true and the timeout argument is 0, then only this latter step runs,
     /// which can be used to only fetch settings that are missing from the known settings cache 
     /// returned by {@link #getSettingsAsync()}. 
     /// 
-    /// <p>The resulting set of known (received) settings is then returned, complete or not.
+    /// The resulting set of known (received) settings is then returned, complete or not.
     /// 
-    /// <p>This function blocks, so it is best to put this in init routines rather than a main loop.
+    /// This function blocks, so it is best to put this in init routines rather than a main loop.
     /// 
     /// <pre>
     /// Canandgyro gyro = new Canandgyro(0); 
@@ -548,7 +545,7 @@ public class Canandgyro extends CanandDevice {
     /// stg.allSettingsReceived(); // far more likely to be true
     /// </pre>
     /// 
-    /// <p> <b>Note that this function may return incomplete settings!</b> 
+    ///  <b>Note that this function may return incomplete settings!</b> 
     /// Use {@link CanandgyroSettings#allSettingsReceived()} to verify all settings were received.
     /// 
     /// @param timeout maximum number of seconds to wait for settings before giving up.
@@ -563,10 +560,10 @@ public class Canandgyro extends CanandDevice {
     /// reply, so it is best to put this in a teleop or autonomous init function, rather than the 
     /// main loop.
     /// 
-    /// <p>If settings time out, it will retry each missing setting once with a 20ms timeout, and if
+    /// If settings time out, it will retry each missing setting once with a 20ms timeout, and if
     ///  they still fail, a partial Settings will still be returned.
     /// 
-    /// <p> <b>Note that this function may return incomplete settings!</b> 
+    ///  <b>Note that this function may return incomplete settings!</b> 
     /// Use {@link CanandgyroSettings#allSettingsReceived()} to verify all settings were received.
     /// 
     /// @param timeout maximum number of seconds to wait for settings before giving up
@@ -579,7 +576,7 @@ public class Canandgyro extends CanandDevice {
     /// This function will block for up to 0.350 seconds waiting for the device to reply, so it is 
     /// best to put this in an init function rather than the main loop.
     /// 
-    /// <p> <b>Note that this function may return incomplete settings!</b> 
+    ///  <b>Note that this function may return incomplete settings!</b> 
     /// Use {@link CanandgyroSettings#allSettingsReceived()} to verify all settings were received.
     /// @return {@link CanandgyroSettings} representing the device's configuration
     public CanandgyroSettings getSettings() {
@@ -595,7 +592,7 @@ public class Canandgyro extends CanandDevice {
     /// Non-blockingly returns a {@link CanandgyroSettings} object of the most recent known 
     /// settings values received from the device.
     ///
-    /// <p><b>Most users will probably want to use {@link Canandgyro#getSettings()} instead. </b></p>
+    /// <b>Most users will probably want to use {@link Canandgyro#getSettings()} instead. </b>
     /// 
     /// One can call this after a {@link Canandgyro#startFetchSettings()} call, and use 
     /// {@link CanandgyroSettings#allSettingsReceived()} to check if/when all values have been 

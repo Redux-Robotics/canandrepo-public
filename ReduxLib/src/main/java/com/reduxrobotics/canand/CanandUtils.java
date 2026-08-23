@@ -89,11 +89,10 @@ public class CanandUtils {
     }
 
 
-    /// Sign extends a {@link BitSet} to 64 bits by copying the bit from index {@code s-1} to 
-    /// {@code [s..64)}.
+    /// Sign extends a {@link BitSet} to 64 bits by copying the bit from index `s-1` to `[s..64)`.
     /// 
     /// @param v the BitSet to sign extend.
-    /// @param s the index of the first bit to apply sign extension to. Bit {@code s-1} will be 
+    /// @param s the index of the first bit to apply sign extension to. Bit `s-1` will be 
     ///     sampled to determine the sign value.
     /// @return v, the input BitSet
     public static BitSet signExtend(BitSet v, int s) {
@@ -101,7 +100,7 @@ public class CanandUtils {
         return v;
     }
 
-    /// Shorthand for {@code BitSet.toLongArray()[0]}, except zero length bitsets return 0.
+    /// Shorthand for `BitSet.toLongArray()[0]`, except zero length bitsets return 0.
     /// 
     /// @param v the input {@link BitSet}
     /// @return v interpreted as a long
@@ -220,11 +219,11 @@ public class CanandUtils {
 
     /// Always returns the hardware FPGA timestamp.
     /// 
-    /// <p> <i>Certain</i> popular libraries think it is really funny to replace 
+    /// _Certain_ popular libraries think it is really funny to replace 
     /// {@link org.wpilib.system.Timer#getMonotonicTimestamp} with a version that only updates 
     /// every 20 milliseconds.
     /// 
-    /// <p> Unfortunately for us, this makes ReduxLib internals not function correctly, so this calls 
+    /// Unfortunately for us, this makes ReduxLib internals not function correctly, so this calls 
     /// the JNI function directly to sidestep that shim.
     /// 
     /// @return the current time in seconds according to the FPGA

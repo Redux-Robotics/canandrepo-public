@@ -32,9 +32,9 @@ public class CanandcolorFaults implements StructSerializable {
     }
 
     /// Returns the faults bitfield as an integer.
-    /// <p>
+    /// 
     /// Which bits corresponds to which fault is documented in <a href="https://docs.reduxrobotics.com/canspec/Canandcolor#faults">the online message spec.</a>
-    /// </p>
+    /// 
     /// @return faults bitfield
     public int faultBitField() {
         return this.faultField;
@@ -93,10 +93,10 @@ public class CanandcolorFaults implements StructSerializable {
     /// Returns the I²C bus recovery fault flag, which will raise if the color sensor is resetting
     /// its internal I²C bus.
     /// 
-    /// <p>
+    /// 
     /// This fault is of no concern as long as it is not continuously active for long.
     /// If the device is stuck in bus recovery, that may indicate a hardware defect.
-    /// </p>
+    /// 
     /// 
     /// @return fault state
     public boolean i2cBusRecovery() {
@@ -105,10 +105,10 @@ public class CanandcolorFaults implements StructSerializable {
 
     
     /// Flag if any faults data has been received at all from the device.
-    /// <p>
+    /// 
     /// This will be faults until the first status frame arrives either
     /// after the start of robot code or after sticky faults have been cleared.
-    /// </p>
+    /// 
     /// @return if fault data has actually been received (and thus if the other fields are valid)
     public boolean faultsValid() {
         return faultsValid;

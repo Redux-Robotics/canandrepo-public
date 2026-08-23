@@ -7,24 +7,18 @@ import com.reduxrobotics.frames.Frame;
 
 /// Enum representing whether to transmit a digout message when the overall value of a {@link DigoutChannel} changes state.
 /// 
-/// <p>Digout frames are by default transmitted every 100 ms on the CAN bus but using this enum
-/// can cause the frame to be sent immidiately once the a digout channel's logic slots make its state change.</p>
+/// Digout frames are by default transmitted every 100 ms on the CAN bus but using this enum
+/// can cause the frame to be sent immidiately once the a digout channel's logic slots make its state change.
 /// 
-/// <p>This can be used even if outputting digout state via the physical outputs is disabled and can be used to asynchronously
+/// This can be used even if outputting digout state via the physical outputs is disabled and can be used to asynchronously
 /// alert user code to some event via the {@link Frame} API, with the overarching goal of enabling robot code to react quickly 
-/// to events.</p>
+/// to events.
 /// 
-/// <p>
 /// This enum can be passed to:
-/// <ul>
-/// <li>
-/// {@link CanandcolorSettings#setDigoutFrameTrigger(DigoutChannel.Index, DigoutFrameTrigger)} which may be then used with 
-/// {@link Canandcolor#setSettings(CanandcolorSettings)} to configure the device,
-/// </li>
-/// <li>
-/// or to {@link DigoutChannel#configureFrameTrigger(DigoutFrameTrigger)}, which will directly configure the associated channel.
-/// </li>
-/// </ul>
+/// 
+/// * {@link CanandcolorSettings#setDigoutFrameTrigger(DigoutChannel.Index, DigoutFrameTrigger)} which may be then used with 
+///   {@link Canandcolor#setSettings(CanandcolorSettings)} to configure the device,
+/// * or to {@link DigoutChannel#configureFrameTrigger(DigoutFrameTrigger)}, which will directly configure the associated channel.
 /// 
 /// As an applied example, consider the following code snippet:
 /// 
@@ -59,7 +53,6 @@ import com.reduxrobotics.frames.Frame;
 /// });
 /// 
 /// </pre>
-/// 
 public enum DigoutFrameTrigger {
 
     /// Disable all extra digout logic-triggered frame packets for the digout channel.

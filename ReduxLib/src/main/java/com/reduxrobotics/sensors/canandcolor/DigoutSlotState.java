@@ -8,15 +8,12 @@ import com.reduxrobotics.sensors.canandcolor.wpistruct.DigoutSlotStateStruct;
 import org.wpilib.util.struct.StructSerializable;
 
 /// Class representing the state of the Canandcolor digout channels and slots.
-/// <p>
+/// 
 /// This includes the overall value of both {@link DigoutChannel channels} and their 
 /// sticky values, as well as the states of all 32 individual digout logic slots 
 /// (mostly available for debugging purposes).
-/// </p>
-/// <p>
-/// See {@link DigoutChannel} on how to configure digout logic.
-/// </p>
 /// 
+/// See {@link DigoutChannel} on how to configure digout logic.
 public class DigoutSlotState implements StructSerializable {
     /// This field is necessary for WPILib structs to work around Java type erasure.
     public static final DigoutSlotStateStruct struct = new DigoutSlotStateStruct();
@@ -45,8 +42,8 @@ public class DigoutSlotState implements StructSerializable {
     }
 
     /// Gets the sticky flag of either digital output channel, which corresponds to whether the Canandcolor has flagged the digout for ever being true.
-    /// <p>Note that this ignores normally open/normally connected, so even if the board output is high electrically, the digital output state may be false.</p>
-    /// <p>These sticky flags can be cleared with {@link Canandcolor#clearStickyDigoutFlags} </p>
+    /// Note that this ignores normally open/normally connected, so even if the board output is high electrically, the digital output state may be false.
+    /// These sticky flags can be cleared with {@link Canandcolor#clearStickyDigoutFlags} 
     /// @param digout The digital output whose value is to be returned
     /// @return the boolean state of that digital output
     public boolean getStickyDigoutValue(DigoutChannel.Index digout) {

@@ -6,13 +6,10 @@ package com.reduxrobotics.sensors.canandcolor;
 /// Data sources that digout channels can use to perform comparisons or output data directly as a 
 /// duty cycle on GPIO pin DIG-2.
 /// 
-/// <p>
 /// All values are typically considered to be scaled between 0.0 and 1.0. For proximity, red, 
 /// green, blue, white, and HSV, the values that digout slots consider (and what the Rio would 
 /// read if it read the PWM outputs), they are generally equivalent to the values read through 
 /// functions like {@link Canandcolor#getProximity()} or {@link Canandcolor#getColor()}.
-/// </p>
-/// 
 public enum DataSource implements DigoutPinConfig {
     /// Zero value (always reads zero)
     kZero(0),

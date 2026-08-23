@@ -3,31 +3,27 @@
 
 package com.reduxrobotics.sensors.canandcolor;
 
-/// 
 /// Represents a digital output slot -- programmable digital logic updated at 1000 Hz to evaluate sensor conditions fast.
 /// 
-/// <h2>Introduction</h2>
-/// <p>
+/// ## Introduction<
+/// 
 /// The basic concept of digital output slots are that they let the Canandcolor detect and analyze things independent of and faster
 /// than the typical core robot control loop, as well as give signals to other control electronics (e.g. motor limit switch inputs).
-/// </p>
-/// <p>
+/// 
 /// For example, a game element moving through a robot's indexer really fast may need a fast reaction from control electronics
 /// in order for an internal mechanical handoff to work. Digout slots can be used to detect when an element passes by and have
 /// the Canandcolor immidiately output a digital signal and/or a CAN message indicating that it has seen an element.
 /// 
-/// <p>
 /// Each "slot" evaluates individual conditions about the current sensor readings e.g. comparing red and blue channels or
 /// or comparing the proximity sensor against a known constant proximity.
-/// </p>
 /// 
-/// <h2>Simple configuration</h2>
+/// ## Simple configuration
 /// For simple configuration, see {@link DigoutChannel#configureSlots} and {@link RGBDigoutConfig} and {@link HSVDigoutConfig}.
 /// 
-/// <h2>Advanced quickstart</h2>
-/// <p>
+/// ## Advanced quickstart
+/// 
 /// If simple configuration doesn't cut it, {@link DigoutChain} can be used to configure digouts via the builder, 
-/// </p>
+/// 
 /// For example:
 /// <pre>
 /// // Instantiate object
@@ -72,40 +68,34 @@ package com.reduxrobotics.sensors.canandcolor;
 /// 
 /// </pre>
 /// 
-/// <p>While the boolean outputs can be configured to be outputted on the physical the digital output pins, 
+/// While the boolean outputs can be configured to be outputted on the physical the digital output pins, 
 /// the boolean state of each slot (and the overall channel outputs) is also always available over CAN.
 /// This {@link DigoutSlotState} can be retreived using {@link Canandcolor#getDigoutState}, and further behavior can be configured 
 /// using {@link CanandcolorSettings} or {@link DigoutChannel} to allow for interrupt-driven operation over CAN.
-/// </p>
 /// 
+/// ## The more technical guts
 /// 
-/// <h2>The more technical guts</h2>
-/// <h3>Digout layout</h3>
-/// <p>
+/// ### Digout layout
+/// 
 /// Individual digout slots (numbered 0 to 15 inclusive) are composed of the following components:
-/// </p>
-/// <ol>
-/// <li>A boolean enabled field; if disabled, the slot always evaluates to true</li>
-/// <li>How the slot "chains" with the {@link NextSlotAction next slot}</li>
-/// <li>A boolean indicating whether the slot should invert its currently evaluated condition</li>
-/// <li> {@link DigoutOperation The comparison operation} to execute</li>
-/// <li>A "left hand side" or LHS {@link DataSource data source}</li>
-/// <li>A "right hand side" or RHS {@link DataSource data source} that can be scaled or added to before comparing with the LHS value.</li>
-/// <li>An 8-bit unsigned "scaling immidiate" used to scale the RHS data source</li>
-/// <li>A 21-bit signed "additive immidiate" added to the scaled RHS data source</li>
-/// </ol>
-/// <p>
+/// 
+/// 1. A boolean enabled field; if disabled, the slot always evaluates to true
+/// 2. How the slot "chains" with the {@link NextSlotAction next slot}
+/// 3. A boolean indicating whether the slot should invert its currently evaluated condition
+/// 4.  {@link DigoutOperation The comparison operation} to execute
+/// 5. A "left hand side" or LHS {@link DataSource data source}
+/// 6. A "right hand side" or RHS {@link DataSource data source} that can be scaled or added to before comparing with the LHS value.
+/// 7. An 8-bit unsigned "scaling immidiate" used to scale the RHS data source
+/// 8. A 21-bit signed "additive immidiate" added to the scaled RHS data source
+/// 
 /// Digout slots are stored as settings in the Canandcolor's firmware. Each slot has an addressible setting index.
 /// Both {@link DigoutChannel.Index#kDigout1} and {@link DigoutChannel.Index#kDigout1} have their own independent set of digout slots.
-/// </p>
 /// 
-/// <p>
 /// The integer immidiates can be computed from scaled [0..1] magnitudes (as they are used in this vendor library) via
 /// the {@link #computeAdditiveImmidiate(double)}, {@link #computeMultiplicativeImmidiate(double)}, and {@link #computeTimingImmidiate(double)}
 /// methods. 
-/// </p>
 /// 
-/// <h3>Digout evaluation</h3>
+/// ### Digout evaluation
 /// Under the hood, the true or false value of each slot is computed by taking
 /// 
 /// <pre class="not-code">
@@ -116,8 +106,8 @@ package com.reduxrobotics.sensors.canandcolor;
 /// 
 /// If the RHS could go negative, it saturates at 0.
 /// 
-/// <p>For operations that concern the period of time the previous slot or chain has been true for, the threshold value 
-/// in milliseconds is computed by:</p>
+/// For operations that concern the period of time the previous slot or chain has been true for, the threshold value 
+/// in milliseconds is computed by:
 /// 
 /// <pre class="not-code">
 /// milliseconds = (scalingImmidiate + 1) / 256 * rhsDataSource + additiveImmidiate
@@ -125,20 +115,19 @@ package com.reduxrobotics.sensors.canandcolor;
 /// 
 /// and the rhsDataSource should be set to {@link DataSource#kZero}.
 /// 
-/// <p>If the invert flag is set, then the above conditions have their output run through a NOT operation.</p>
-/// <h3>Digout chains </h3>
-/// <p>
+/// If the invert flag is set, then the above conditions have their output run through a NOT operation.
+/// 
+/// ### Digout chains
+/// 
 /// Digout slots can be grouped into "chains" by specifying their {@link NextSlotAction next slot action} field.
 /// Each chain is comprised of adjacent slots that are joined together with {@link NextSlotAction#kAndWithNextSlot},
 /// {@link NextSlotAction#kOrWithNextSlot}, or {@link NextSlotAction#kXorWithNextSlot} until a slot specifies
 /// {@link NextSlotAction#kTerminateChain}. 
 /// <b>Each chain must be true for the overall digital output value to be true,</b> and this behavior can be used to gate
 /// entire expressions around time requirements (e.g. for debouncing reasons)
-/// </p>
 /// 
-/// <p>
 /// For example, to evaluate the condition
-/// </p>
+/// 
 /// <pre class="not-code">
 /// red &gt; 0.2 for 0.01 sec AND ((blue &gt; 0.2 OR green &gt; 0.2) for 0.1 sec) AND (proximity &lt; 0.1 for 0.03 sec)
 /// </pre>
@@ -169,11 +158,8 @@ package com.reduxrobotics.sensors.canandcolor;
 /// );
 /// </pre>
 /// 
-/// <p>
 /// Each chain represents a self-contained unit that gets ANDed into the greater evaluated expression.
 /// All chains thus must be true for the overall channel output to be true.
-/// </p>
-/// 
 class DigoutSlot {
 
     /// Whether the digout slot is enabled
@@ -196,7 +182,7 @@ class DigoutSlot {
 
     /// Constructor.
     /// 
-    /// <p>Truthiness is evaluated as:</p>
+    /// Truthiness is evaluated as:
     /// 
     /// <pre class="not-code">
     /// DataSource[lhsDataSource] [operation] (scalingImmidiate + 1) / 256 * DataSource[rhsDataSource] + ((additiveImmidiate &lt;&lt; 11) &gt;&gt; 11)
@@ -233,7 +219,8 @@ class DigoutSlot {
     }
 
     /// Clone constructor.
-    /// <p>For more information, see the class-level doc comment.</p>
+    /// 
+    /// For more information, see the class-level doc comment.
     /// @param other other slot.
     public DigoutSlot(DigoutSlot other) {
         this.enabled = other.enabled;
@@ -249,9 +236,9 @@ class DigoutSlot {
     /// Returns a disabled digital output slot config.
     /// Disabled slots always get evaluated to true.
     /// To set all slots for a digout to be disabled, use {@link DigoutChannel#clearAllDigoutSlots()}
-    /// <p>
+    /// 
     /// An instance of this object can be passed to {@link DigoutChannel#setRawDigoutSlot(int, DigoutSlot, double)} to apply it.
-    /// </p>
+    /// 
     /// @return a disabled slot
     public static DigoutSlot disabled() {
         return new DigoutSlot(

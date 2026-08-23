@@ -12,18 +12,14 @@ import com.reduxrobotics.frames.LongFrame;
 /// Class for the CAN interface of the 
 /// <a href="https://docs.reduxrobotics.com/canandcolor/index.html">Canandcolor.</a>
 /// 
-/// 
-/// <p>
 /// Operations that receive data from the device (proximity, color, faults, temperature) generally do
 /// not block. 
 /// The object receives data asynchronously from the CAN packet receive thread and reads thus return 
 /// the last data received.
-/// </p>
-/// <p>
+/// 
 /// Operations that set settings or change offsets will generally wait for up to 20ms by default as 
 /// they will usually wait for a confirmation packet to be received in response -- unless the 
 /// blocking timeout is set to zero, in which case the operations will not block.
-/// </p>
 /// 
 /// Example code:
 /// <pre class="include-com_reduxrobotics_frames_FrameData">
@@ -140,14 +136,12 @@ public class Canandcolor extends CanandDevice {
     }
 
     /// Gets the currently sensed proximity normalized between [0..1] inclusive.
-    /// <p> The value decreases as an object gets closer to the sensor.</p>
+    /// The value decreases as an object gets closer to the sensor.
     /// 
-    /// <p>
     /// Note that proximity is not given a unit as different materials and sensor configurations can 
     /// greatly vary how the proximity value translates to actual real-world units.
     /// It is generally presumed that users will have to finetune specific thresholds for 
     /// applications anyway and units may not be meaningful or accurate.
-    /// </p>
     /// 
     /// @return proximity value (range [0..1] inclusive)
     public double getProximity() {
@@ -176,7 +170,7 @@ public class Canandcolor extends CanandDevice {
 
     /// HSV colorspace hue, normalized [0 inclusive ..1.0 exclusive)
     /// 
-    /// <p>This can be used to more accurately determine the color of a sensed object.</p>
+    /// This can be used to more accurately determine the color of a sensed object.
     /// @return hue [0..1)
     public double getHSVHue() {
         return color.getHSVHue();
@@ -190,7 +184,7 @@ public class Canandcolor extends CanandDevice {
 
     /// HSV colorspace value, normalized [0..1] inclusive.
     /// 
-    /// <p>This is the maximum value out of the red/green/blue values.</p>
+    /// This is the maximum value out of the red/green/blue values.
     /// @return value [0..1]
     public double getHSVValue() {
         return color.getHSVValue();
@@ -231,11 +225,11 @@ public class Canandcolor extends CanandDevice {
 
     /// Clears sticky faults. 
     /// 
-    /// <p>It is recommended to clear this during initialization, so one can check if the device
-    /// loses power during operation later. </p>
-    /// <p>This call does not block, so it may take up to the next status frame (default every 1000 
+    /// It is recommended to clear this during initialization, so one can check if the device
+    /// loses power during operation later. 
+    /// This call does not block, so it may take up to the next status frame (default every 1000 
     /// ms) for the sticky faults to be updated. To check for validity, use 
-    /// {@link CanandcolorFaults#faultsValid()} for faults returned by {@link #getStickyFaults()}</p>
+    /// {@link CanandcolorFaults#faultsValid()} for faults returned by {@link #getStickyFaults()}
     public void clearStickyFaults() {
         synchronized(status) {
             sendCANMessage(CanandcolorDetails.Msg.kClearStickyFaults, 0, CanandcolorDetails.Msg.kDlcMin_ClearStickyFaults);
@@ -269,19 +263,19 @@ public class Canandcolor extends CanandDevice {
     /// Fetches the device's current configuration in a blocking manner, with control over failure
     /// handling.
     /// 
-    /// <p>This method works by requesting the device first send back all settings, and then waiting
+    /// This method works by requesting the device first send back all settings, and then waiting
     /// for up to a specified timeout for all settings to be received by the robot controller. 
     /// If the timeout is zero, this step is skipped. 
     /// 
-    /// <p>If there are settings that were not received by the timeout, then this function will 
+    /// If there are settings that were not received by the timeout, then this function will 
     /// attempt to individually fetched each setting for up to a specified number of attempts. 
     /// If the fresh argument is true and the timeout argument is 0, then only this latter step runs,
     /// which can be used to only fetch settings that are missing from the known settings cache 
     /// returned by {@link #getSettingsAsync}. 
     /// 
-    /// <p>The resulting set of known (received) settings is then returned, complete or not.
+    /// The resulting set of known (received) settings is then returned, complete or not.
     /// 
-    /// <p>This function blocks, so it is best to put this in init routines rather than a main loop.
+    /// This function blocks, so it is best to put this in init routines rather than a main loop.
     /// 
     /// <pre>
     /// Canandcolor color = new Canandcolor(0); 
@@ -301,7 +295,7 @@ public class Canandcolor extends CanandDevice {
     /// stg.allSettingsReceived(); // far more likely to be true
     /// </pre>
     /// 
-    /// <p> <b>Note that this function may return incomplete settings!</b> 
+    ///  <b>Note that this function may return incomplete settings!</b> 
     /// Use {@link CanandcolorSettings#allSettingsReceived()} to verify all settings were received.
     /// 
     /// @param timeout maximum number of seconds to wait for settings before giving up.
@@ -316,10 +310,10 @@ public class Canandcolor extends CanandDevice {
     /// reply, so it is best to put this in a teleop or autonomous init function, rather than the 
     /// main loop.
     /// 
-    /// <p>If settings time out, it will retry each missing setting once with a 20ms timeout, and if
+    /// If settings time out, it will retry each missing setting once with a 20ms timeout, and if
     ///  they still fail, a partial Settings will still be returned.
     /// 
-    /// <p> <b>Note that this function may return incomplete settings!</b> 
+    ///  <b>Note that this function may return incomplete settings!</b> 
     /// Use {@link CanandcolorSettings#allSettingsReceived()} to verify all settings were received.
     /// 
     /// @param timeout maximum number of seconds to wait for settings before giving up
@@ -332,7 +326,7 @@ public class Canandcolor extends CanandDevice {
     /// This function will block for up to 0.350 seconds waiting for the device to reply, so it is 
     /// best to put this in an init function rather than the main loop.
     /// 
-    /// <p> <b>Note that this function may return incomplete settings!</b> 
+    ///  <b>Note that this function may return incomplete settings!</b> 
     /// Use {@link CanandcolorSettings#allSettingsReceived()} to verify all settings were received.
     /// @return {@link CanandcolorSettings} representing the device's configuration
     public CanandcolorSettings getSettings() {
@@ -341,11 +335,11 @@ public class Canandcolor extends CanandDevice {
 
     /// Sets the brightness of the onboard lamp LED.
     /// 
-    /// <p><b>This value does not persist on device reboot!</b> 
+    /// <b>This value does not persist on device reboot!</b> 
     /// Use {@link CanandcolorSettings#setLampLEDBrightness(double)} and {@link #setSettings(CanandcolorSettings)} to set this persistently.
-    /// <p>
+    /// 
     /// The LED can also be physically turned off regardless of setting with the onboard switch.
-    /// </p>
+    /// 
     /// By factory default this setting is set to max brightness (1.0)
     /// @param brightness scaled brightness from 0.0 (off) to 1.0 (max brightness)
     public void setLampLEDBrightness(double brightness) {
@@ -364,7 +358,7 @@ public class Canandcolor extends CanandDevice {
     /// Non-blockingly returns a {@link CanandcolorSettings} object of the most recent known 
     /// settings values received from the device.
     /// 
-    /// <p><b>Most users will probably want to use {@link Canandcolor#getSettings()} instead. </b></p>
+    /// <b>Most users will probably want to use {@link Canandcolor#getSettings()} instead. </b>
     /// 
     /// One can call this after a {@link Canandcolor#startFetchSettings()} call, and use 
     /// {@link CanandcolorSettings#allSettingsReceived()} to check if/when all values have been 

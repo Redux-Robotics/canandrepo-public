@@ -43,7 +43,7 @@ public class CanandSettingsManager<T extends CanandSettings> {
     /// Functional interface for a CanandSettings constructor.
     /// 
     /// This interface exists as a workaround for Java's type erasure.
-    /// @param <T>the specialized settings object type that this manages
+    /// @param <T> the specialized settings object type that this manages
     public static interface CanandSettingsCtor<T extends CanandSettings> { 
         /// Constructor function.
         /// @return new CanandSettings subclass
@@ -376,10 +376,9 @@ public class CanandSettingsManager<T extends CanandSettings> {
     /// Directly sends a CAN message to the associated {@link CanandDevice} to set a setting by index.
     /// This function does not block nor check if a report settings message is sent in response.
     /// 
-    /// <p>
+    /// 
     /// Device subclasses will usually have a more user-friendly settings interface, 
     /// eliminating the need to call this function directly in the vast majority of cases.
-    /// </p>
     /// 
     /// @param settingId the setting id
     /// @param value the raw numerical value. Only the lower 48 bits will be used.
@@ -395,10 +394,9 @@ public class CanandSettingsManager<T extends CanandSettings> {
     /// Directly sends a CAN message to the associated {@link CanandDevice} to set a setting by index. 
     /// This function does not block nor check if a report settings message is sent in response.
     /// 
-    /// <p>
+    /// 
     /// Device subclasses will usually have a more user-friendly settings interface, 
     /// eliminating the need to call this function directly in the vast majority of cases.
-    /// </p>
     /// 
     /// @param settingId the setting id
     /// @param value a value byte array. Up to the first 6 bytes will be used.

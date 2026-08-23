@@ -4,12 +4,11 @@
 package com.reduxrobotics.sensors.canandcolor;
 
 /// Builder class for digout slot chains.
-/// <p>
-/// <b>Most users will probably want to look at {@link RGBDigoutConfig} or {@link HSVDigoutConfig} instead.</b>
-/// </p>
 /// 
-/// <p>These get passed to {@link DigoutChannel#configureSlotsAdvanced(DigoutChain...)} to configure digout slots.</p>
-/// <p>For more information on advanced digout slot configuration, see {@link DigoutSlot}.</p>
+/// <b>Most users will probably want to look at {@link RGBDigoutConfig} or {@link HSVDigoutConfig} instead.</b>
+/// 
+/// These get passed to {@link DigoutChannel#configureSlotsAdvanced(DigoutChain...)} to configure digout slots.
+/// For more information on advanced digout slot configuration, see {@link DigoutSlot}.
 class DigoutChain {
     DigoutSlotBuilder[] slots = new DigoutSlotBuilder[16];
     int i = 0;
@@ -21,7 +20,7 @@ class DigoutChain {
     }
 
     /// Starts a digout slot chain.
-    /// <p> This is the method you want to use to configure digouts with.</p>
+    /// This is the method you want to use to configure digouts with.
     /// @return a builder object for the first slot in the chain.
     /// @see DigoutSlot
     public static DigoutSlotBuilder start() {
