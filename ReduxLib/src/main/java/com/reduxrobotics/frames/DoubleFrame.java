@@ -10,6 +10,7 @@ package com.reduxrobotics.frames;
 public class DoubleFrame<T> extends Frame<T> {
 
     /// Functional interface for a function mapping a double data value to the final frame type.
+    /// 
     /// @param <T> the type of object the frame holds.
     public static interface DoubleToType<T> {
         /// Conversion function from double to the type parameter.

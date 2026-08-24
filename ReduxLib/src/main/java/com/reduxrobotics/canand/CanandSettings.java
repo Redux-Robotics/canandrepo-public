@@ -30,6 +30,7 @@ public abstract class CanandSettings {
     protected Map<Integer, Long> values = new HashMap<>();
 
     /// Gets the list of settings addresses this settings class records.
+    /// 
     /// This is typically a static list of constants from a Details class.
     /// 
     /// @return settings addresses.

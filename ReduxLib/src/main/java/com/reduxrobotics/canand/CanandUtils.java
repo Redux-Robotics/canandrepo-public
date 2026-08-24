@@ -44,6 +44,7 @@ public class CanandUtils {
     }
 
     /// Extracts 6-bit device id from a full message id
+    /// 
     /// This is the "CAN id" that end users will see and care about.
     /// 
     /// @param fullId the full 29-bit message id
@@ -52,7 +53,8 @@ public class CanandUtils {
         return fullId & 0x3f;
     }
 
-    /// Checks if a full CAN id will match against device type and device id
+    /// Checks if a full CAN id will match against device type and device id.
+    /// 
     /// We use this to determine if a message is intended for a specific device.
     /// 
     /// @param idToCompare full 29-bit id

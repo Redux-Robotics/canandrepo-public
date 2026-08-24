@@ -4,7 +4,7 @@
 package com.reduxrobotics.frames;
 
 /// Immutable container class for timestamped values.
-/// @param <T>the type of the contained value.
+/// @param <T> the type of the contained value.
 public class FrameData<T> {
     private double ts; 
     private T value;
@@ -30,7 +30,7 @@ public class FrameData<T> {
         return ts;
     }
 
-    /// Fetches the maximum CAN timestamp out of an array of FrameData objects
+    /// Fetches the maximum CAN timestamp out of an array of FrameData objects.
     /// @param dataArray array value likely begotten from {@link Frame#waitForFrames}
     /// @return the max timestamp value
     public static double maxTimestamp(FrameData<?>[] dataArray) {

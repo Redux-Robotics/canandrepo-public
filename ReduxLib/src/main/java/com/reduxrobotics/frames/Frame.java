@@ -80,6 +80,7 @@ public abstract class Frame<T> {
     }
 
     /// Functional interface for Frame callbacks.
+    /// 
     /// @param <FC> the type of the frame's contained value.
     public static interface FrameCallback<FC> {
         /// The callback called.

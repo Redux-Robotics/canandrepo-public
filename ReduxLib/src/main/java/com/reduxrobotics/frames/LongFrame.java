@@ -6,13 +6,14 @@ package com.reduxrobotics.frames;
 /// Implements an object-holding Frame backed by a Long.
 /// 
 /// This avoids creation of new objects by only converting to objects when the value is requested.
-/// @param <T>the type of object the frame holds.
+/// @param <T> the type of object the frame holds.
 public class LongFrame<T> extends Frame<T> {
 
     /// Functional interface for a function mapping a primitive data value to the final frame type.
-    /// @param <T>the type of object to convert to
+    /// 
+    /// @param <T >the type of object to convert to
     public static interface LongToType<T> {
-        /// Converison function from long to the type parameter.
+        /// Conversion function from long to the type parameter.
         /// @param data The long data.
         /// @return a new object.
         T convert(long data);

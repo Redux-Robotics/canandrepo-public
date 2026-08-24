@@ -183,6 +183,7 @@ public class ReduxJNI {
   static native void deallocateBuffer(ByteBuffer buffer);
 
   /// Opens or gets a bus by string index.
+  /// 
   /// Will throw an exception if the bus string is invalid.
   /// 
   /// @param busAddress bus address.

@@ -92,7 +92,6 @@ public abstract class CanandDevice implements AutoCloseable {
 
     /// Checks the received firmware version.
     /// 
-    ///
     /// If no firmware version has been received, complain to the driver station about potentially 
     /// missing devices from the bus.
     ///

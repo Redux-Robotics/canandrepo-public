@@ -6,15 +6,16 @@ package com.reduxrobotics.frames;
 /// Implements an object-holding Frame backed by a byte array.
 /// 
 /// This avoids creation of new objects by only converting to objects when the value is requested.
-/// @param <T>the type of the contained value.
+/// @param <T> the type of the contained value.
 public class ShortArrayFrame<T> extends Frame<T> {
 
     /// Functional interface for a function mapping a double data value to the final frame type.
+    /// 
     /// For byte arrays this should probably ensure no references to the original array are present 
     /// (as they update)
-    /// @param <T>the type of object the to convert to
+    /// @param <T> the type of object the to convert to
     public static interface ShortArrayToType<T> {
-        /// Converison function from byte[] to the type parameter.
+        /// Conversion function from byte[] to the type parameter.
         /// @param data The byte array data. If preserved in an output object, it should be cloned 
         ///    first to avoid data getting overwritten on next update.
         /// @return a new object.
