@@ -11,7 +11,7 @@ public class LongFrame<T> extends Frame<T> {
 
     /// Functional interface for a function mapping a primitive data value to the final frame type.
     /// 
-    /// @param <T >the type of object to convert to
+    /// @param <T> the type of object to convert to
     public static interface LongToType<T> {
         /// Conversion function from long to the type parameter.
         /// @param data The long data.
