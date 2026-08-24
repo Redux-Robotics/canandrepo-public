@@ -8,45 +8,36 @@ import com.reduxrobotics.sensors.canandcolor.wpistruct.CanandcolorColorDataStruc
 import org.wpilib.util.struct.StructSerializable;
 import org.wpilib.util.Color;
 
-/**
- * Record class to hold detected color values.
- * 
- * @param red the amount of red detected between 0 to 1
- * @param green the amount of green detected between 0 to 1
- * @param blue the amount of blue detected between 0 to 1
- */
+/// Record class to hold detected color values.
+/// 
+/// @param red the amount of red detected between 0 to 1
+/// @param green the amount of green detected between 0 to 1
+/// @param blue the amount of blue detected between 0 to 1
 public record ColorData(double red, double green, double blue) implements StructSerializable {
-    /** This field is necessary for WPILib structs to work around Java type erasure. */
+    /// This field is necessary for WPILib structs to work around Java type erasure.
     public static final CanandcolorColorDataStruct struct = new CanandcolorColorDataStruct();
-    /**
-     * Converts to a WPILib {@link Color} object.
-     * @return a Color with the rgb value.
-     */
+    /// Converts to a WPILib {@link Color} object.
+    /// @return a Color with the rgb value.
     public Color toWpilibColor() {
         return new Color(red, green, blue);
     }
 
-    /**
-     * Returns hue [0..1] inclusive in HSV colorspace.
-     * @return hue
-     */
+    /// Returns hue [0..1] inclusive in HSV colorspace.
+    /// @return hue
     public double hue() {
         return hsvHue(red, green, blue);
     }
 
-    /**
-     * Returns saturation [0..1] in HSV colorspace.
-     * @return sat
-     */
+    /// Returns saturation [0..1] in HSV colorspace.
+    /// @return sat
     public double saturation() {
         return hsvSaturation(red, green, blue);
     }
 
-    /**
-     * Returns value [0..1] inclusive in HSV color space.
-     * Not to be confused with the white value
-     * @return value
-     */
+    /// Returns value [0..1] inclusive in HSV color space.
+    /// 
+    /// Not to be confused with the white value
+    /// @return value
     public double value() {
         return hsvValue(red, green, blue);
     }
@@ -77,11 +68,9 @@ public record ColorData(double red, double green, double blue) implements Struct
         return Math.max(red, Math.max(green, blue));
     }
 
-    /**
-     * Extracts a new ColorData object from a 64-bit data field.
-     * @param data data to extraact from
-     * @return new color data
-     */
+    /// Extracts a new ColorData object from a 64-bit data field.
+    /// @param data data to extraact from
+    /// @return new color data
     public static ColorData fromColorMessage(long data) {
         int rawRed = CanandcolorDetails.Msg.extractColorOutput_Red(data);
         int rawGreen = CanandcolorDetails.Msg.extractColorOutput_Green(data);

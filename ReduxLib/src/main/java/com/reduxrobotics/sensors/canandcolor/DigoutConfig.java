@@ -3,12 +3,12 @@
 
 package com.reduxrobotics.sensors.canandcolor;
 
-/**
- * Abstract base class for simple configuration of digout slot logic.
- * <h2>Running into errors trying to touch this class? </h2>
- * <p><b>Go look at the Javadoc for {@link RGBDigoutConfig} and {@link HSVDigoutConfig} for usage examples
- * with {@link DigoutChannel#configureSlots(DigoutConfig)}!</b></p>
- */
+/// Abstract base class for simple configuration of digout slot logic.
+/// 
+/// ## Running into errors trying to touch this class? 
+/// 
+/// Go look at the Javadoc for {@link RGBDigoutConfig} and {@link HSVDigoutConfig} for usage examples
+/// with {@link DigoutChannel#configureSlots(DigoutConfig)}
 public sealed abstract class DigoutConfig permits HSVDigoutConfig, RGBDigoutConfig {
     DigoutConfig() {}
 
@@ -23,10 +23,8 @@ public sealed abstract class DigoutConfig permits HSVDigoutConfig, RGBDigoutConf
     double blueOrValueLow = 0;
     double colorDebounce = 0;
 
-    /**
-     * Returns the digout chains used in {@link DigoutChannel#configureSlotsAdvanced(DigoutChain... chains)}
-     * @return digout chain array
-     */
+    /// Returns the digout chains used in {@link DigoutChannel#configureSlotsAdvanced(DigoutChain... chains)}
+    /// @return digout chain array
     DigoutChain[] getDigoutChains() {
         DataSource redOrHue = isHSV() ? DataSource.kHue : DataSource.kRed;
         DataSource greenOrSat = isHSV() ? DataSource.kGreen : DataSource.kGreen;

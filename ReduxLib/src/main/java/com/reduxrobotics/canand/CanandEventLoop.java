@@ -11,18 +11,15 @@ import java.util.List;
 import org.wpilib.driverstation.Alert;
 import org.wpilib.system.Notifier;
 
-/**
- * Class that runs the CAN packet ingest loop, and starts the CANLink interface.
- * 
- * <p>In order to start the Redux CANLink server, either instantiate any Redux device
- * in your robot code or call</p>
- * 
- * <pre>
- * CanandEventLoop.getInstance();
- * </pre>
- * somewhere in an init function
- * 
- */
+/// Class that runs the CAN packet ingest loop, and starts the CANLink interface.
+/// 
+/// In order to start the Redux CANLink server, either instantiate any Redux device
+/// in your robot code or call
+/// 
+/// ```
+/// CanandEventLoop.getInstance();
+/// ```
+/// somewhere in an init function
 public class CanandEventLoop implements Runnable {
     private static CanandEventLoop instance = null;
     private static Thread runner = null;
@@ -70,10 +67,8 @@ public class CanandEventLoop implements Runnable {
     }
 
 
-    /**
-     * Returns a handle to the event loop. Starts it if not started.
-     * @return the singleton instance
-     */
+    /// Returns a handle to the event loop. Starts it if not started.
+    /// @return the singleton instance
     public synchronized static CanandEventLoop getInstance() {
         if (instance == null) instance = new CanandEventLoop();
         if (runner == null) {
@@ -85,23 +80,19 @@ public class CanandEventLoop implements Runnable {
         return instance;
     }
 
-    /**
-     * Set whether to enable device presence warnings to the driver station globally 
-     * (defaults to true).
-     * 
-     * @param enabled true to enable, false to suppress
-     */
+    /// Set whether to enable device presence warnings to the driver station globally 
+    /// (defaults to true).
+    /// 
+    /// @param enabled true to enable, false to suppress
     public synchronized void setGlobalDevicePresenceWarnings(boolean enabled) {
         enableDevicePresenceWarnings = enabled;
     }
 
-    /**
-     * Set whether to enable device presence warnings to the driver station for a single device 
-     * (defaults to true).
-     * 
-     * @param device the CanandDevice to consider
-     * @param enabled true to enable, false to suppress
-     */
+    /// Set whether to enable device presence warnings to the driver station for a single device 
+    /// (defaults to true).
+    /// 
+    /// @param device the CanandDevice to consider
+    /// @param enabled true to enable, false to suppress
     public synchronized void setDevicePresenceWarnings(CanandDevice device, boolean enabled) {
         DeviceEntry ent = getDeviceEntryIfExists(device);
         if (ent == null) return;
@@ -112,22 +103,18 @@ public class CanandEventLoop implements Runnable {
         }
     }
 
-    /**
-     * Sets the device presence threshold of how many seconds must pass without a message for the
-     * device checker to consider them disconnected from bus.
-     * 
-     * @param device the CanandDevice to act on
-     * @param threshold the new threshold, in seconds. 
-     */
+    /// Sets the device presence threshold of how many seconds must pass without a message for the
+    /// device checker to consider them disconnected from bus.
+    /// 
+    /// @param device the CanandDevice to act on
+    /// @param threshold the new threshold, in seconds. 
     public synchronized void setDevicePresenceThreshold(CanandDevice device, double threshold) {
         DeviceEntry ent = getDeviceEntryIfExists(device);
         if (ent == null) return;
         ent.presenceThreshold = threshold;
     }
 
-    /**
-     * Periodic function that checks to ensure devices actually exist on bus.
-     */
+    /// Periodic function that checks to ensure devices actually exist on bus.
     private synchronized void deviceCheckerTask() {
         if (CanandUtils.getFPGATimestamp() < 0.5) { return; }
         for (DeviceEntry ent: listeners) {
@@ -195,18 +182,14 @@ public class CanandEventLoop implements Runnable {
         }
     }
 
-    /**
-     * Adds a listener for CAN messages to the event loop.
-     * @param listener a {@link CanandDevice}
-     */
+    /// Adds a listener for CAN messages to the event loop.
+    /// @param listener a {@link CanandDevice}
     public synchronized void addListener(CanandDevice listener) {
         listeners.add(new DeviceEntry(listener));
     }
 
-    /**
-     * Removes a listener for CAN messages, if it is in fact listening.
-     * @param listener the {@link CanandDevice} to remove
-     */
+    /// Removes a listener for CAN messages, if it is in fact listening.
+    /// @param listener the {@link CanandDevice} to remove
     public synchronized void removeListener(CanandDevice listener) {
         DeviceEntry entToRemove = null;
         for (DeviceEntry ent : listeners) {

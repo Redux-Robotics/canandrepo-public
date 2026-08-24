@@ -10,10 +10,11 @@ import com.reduxrobotics.sensors.canandgyro.CanandgyroStatus;
 
 import org.wpilib.util.struct.Struct;
 
-/**
- * WPILib struct implementation for {@link CanandgyroStatus}
- */
+/// WPILib struct implementation for {@link CanandgyroStatus}
 public class CanandgyroStatusStruct implements Struct<CanandgyroStatus> {
+
+    /// Default-constructor.
+    public CanandgyroStatusStruct() {}
 
     @Override
     public Class<CanandgyroStatus> getTypeClass() {

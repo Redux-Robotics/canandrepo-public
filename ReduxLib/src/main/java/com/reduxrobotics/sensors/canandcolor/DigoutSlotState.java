@@ -7,43 +7,32 @@ import com.reduxrobotics.sensors.canandcolor.wpistruct.DigoutSlotStateStruct;
 
 import org.wpilib.util.struct.StructSerializable;
 
-/**
- * Class representing the state of the Canandcolor digout channels and slots.
- * <p>
- * This includes the overall value of both {@link DigoutChannel channels} and their 
- * sticky values, as well as the states of all 32 individual digout logic slots 
- * (mostly available for debugging purposes).
- * </p>
- * <p>
- * See {@link DigoutChannel} on how to configure digout logic.
- * </p>
- * 
- */
+/// Class representing the state of the Canandcolor digout channels and slots.
+/// 
+/// This includes the overall value of both {@link DigoutChannel channels} and their 
+/// sticky values, as well as the states of all 32 individual digout logic slots 
+/// (mostly available for debugging purposes).
+/// 
+/// See {@link DigoutChannel} on how to configure digout logic.
 public class DigoutSlotState implements StructSerializable {
-    /** This field is necessary for WPILib structs to work around Java type erasure. */
+    /// This field is necessary for WPILib structs to work around Java type erasure.
     public static final DigoutSlotStateStruct struct = new DigoutSlotStateStruct();
     private long field;
-    /**
-     * Constructor -- used by the {@link Canandcolor} class to populate this object.
-     * @param field Digital output bitset from the CAN message
-     */
+    /// Constructor -- used by the {@link Canandcolor} class to populate this object.
+    /// @param field Digital output bitset from the CAN message
     public DigoutSlotState(long field) {
         this.field = field;
     }
 
-    /**
-     * Instatiate with blank (all zeros) digout state.
-     */
+    /// Instatiate with blank (all zeros) digout state.
     public DigoutSlotState() {
         this.field = 0;
     }
 
-    /**
-     * Gets the output value of either digital output channel, which corresponds to what the Canandcolor is outputting on those pins (assuming digout slot mode rather than duty cycle)
-     * Note that this ignores normally open/normally connected, so even if the board output is high electrically, the digital output state may be false.
-     * @param digout The digital output whose value is to be returned
-     * @return the boolean state of that digital output
-     */
+    /// Gets the output value of either digital output channel, which corresponds to what the Canandcolor is outputting on those pins (assuming digout slot mode rather than duty cycle)
+    /// Note that this ignores normally open/normally connected, so even if the board output is high electrically, the digital output state may be false.
+    /// @param digout The digital output whose value is to be returned
+    /// @return the boolean state of that digital output
     public boolean getDigoutChannelValue(DigoutChannel.Index digout) {
         if (digout == DigoutChannel.Index.kDigout1) {
             return CanandcolorDetails.Msg.extractDigitalOutput_Digout1State(field);
@@ -52,13 +41,12 @@ public class DigoutSlotState implements StructSerializable {
         }
     }
 
-    /**
-     * Gets the sticky flag of either digital output channel, which corresponds to whether the Canandcolor has flagged the digout for ever being true.
-     * <p>Note that this ignores normally open/normally connected, so even if the board output is high electrically, the digital output state may be false.</p>
-     * <p>These sticky flags can be cleared with {@link Canandcolor#clearStickyDigoutFlags} </p>
-     * @param digout The digital output whose value is to be returned
-     * @return the boolean state of that digital output
-     */
+    /// Gets the sticky flag of either digital output channel, which corresponds to whether the Canandcolor has flagged the digout for ever being true.
+    /// 
+    /// Note that this ignores normally open/normally connected, so even if the board output is high electrically, the digital output state may be false.
+    /// These sticky flags can be cleared with {@link Canandcolor#clearStickyDigoutFlags} 
+    /// @param digout The digital output whose value is to be returned
+    /// @return the boolean state of that digital output
     public boolean getStickyDigoutValue(DigoutChannel.Index digout) {
         if (digout == DigoutChannel.Index.kDigout1) {
             return CanandcolorDetails.Msg.extractDigitalOutput_Digout1Sticky(field);
@@ -68,13 +56,11 @@ public class DigoutSlotState implements StructSerializable {
     }
 
 
-    /**
-     * Gets the boolean value of a specific digout slot contributing to a digital output.
-     * 
-     * @param digout the digital output associated with the slot
-     * @param slot the slot index
-     * @return Whether or not that specific slot is returning true or not.
-     */
+    /// Gets the boolean value of a specific digout slot contributing to a digital output.
+    /// 
+    /// @param digout the digital output associated with the slot
+    /// @param slot the slot index
+    /// @return Whether or not that specific slot is returning true or not.
     public boolean getDigoutSlotValue(DigoutChannel.Index digout, int slot) {
         if (slot < 0 || slot > 15) throw new IllegalArgumentException("Condition slot index must be between 0-15 inclusive!");
         // this is the byte of the digout field
@@ -85,11 +71,9 @@ public class DigoutSlotState implements StructSerializable {
         return (subfield & (1 << slot)) > 0;
     }
 
-    /**
-     * Gets a little endian 16-bit bitfield of individual digout slot values.
-     * @param digout the digital output associated with the slots
-     * @return slot bitfield
-     */
+    /// Gets a little endian 16-bit bitfield of individual digout slot values.
+    /// @param digout the digital output associated with the slots
+    /// @return slot bitfield
     public int getDigoutSlotBitfield(DigoutChannel.Index digout) {
         if (digout == DigoutChannel.Index.kDigout1) {
             return CanandcolorDetails.Msg.extractDigitalOutput_Digout1Cond(field);

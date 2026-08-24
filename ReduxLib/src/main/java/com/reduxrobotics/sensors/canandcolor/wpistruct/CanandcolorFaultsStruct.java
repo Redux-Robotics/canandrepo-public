@@ -9,8 +9,11 @@ import com.reduxrobotics.sensors.canandcolor.CanandcolorFaults;
 
 import org.wpilib.util.struct.Struct;
 
-/** WPILib struct implementation for {@link CanandcolorFaults} */
+/// WPILib struct implementation for {@link CanandcolorFaults}
 public class CanandcolorFaultsStruct implements Struct<CanandcolorFaults> {
+
+    /// Default-constructor.
+    public CanandcolorFaultsStruct() {}
 
     @Override
     public Class<CanandcolorFaults> getTypeClass() {

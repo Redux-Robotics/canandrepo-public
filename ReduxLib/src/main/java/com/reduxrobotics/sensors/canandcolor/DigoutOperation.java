@@ -3,40 +3,35 @@
 
 package com.reduxrobotics.sensors.canandcolor;
 
-/**
- * Low-level enum corresponding to digout slot opcodes.
- * <p>For more information see {@link DigoutSlot}</p>
- */
+/// Low-level enum corresponding to digout slot opcodes.
+/// 
+/// For more information see {@link DigoutSlot}
 enum DigoutOperation {
 
-    /** LHS equals RHS */
+    /// LHS equals RHS
     kEquals(CanandcolorDetails.Enums.SlotOpcode.kEquals),
-    /** LHS less than RHS */
+    /// LHS less than RHS
     kLessThan(CanandcolorDetails.Enums.SlotOpcode.kLessThan),
-    /** LHS greater than RHS */
+    /// LHS greater than RHS
     kGreaterThan(CanandcolorDetails.Enums.SlotOpcode.kGreaterThan),
-    /** LHS less than or equals RHS */
+    /// LHS less than or equals RHS
     kLessThanOrEquals(CanandcolorDetails.Enums.SlotOpcode.kLessThanOrEquals),
-    /** LHS greater than or equals RHS */
+    /// LHS greater than or equals RHS
     kGreaterThanOrEquals(CanandcolorDetails.Enums.SlotOpcode.kGreaterThanOrEquals),
-    /** previous slot true for RHS milliseconds */
+    /// previous slot true for RHS milliseconds
     kPrevSlotTrue(CanandcolorDetails.Enums.SlotOpcode.kPrevSlotTrue),
-    /** previous slot chain true for RHS milliseconds */
+    /// previous slot chain true for RHS milliseconds
     kPrevSlotChainTrue(CanandcolorDetails.Enums.SlotOpcode.kPrevClauseTrue) ;
     private int index;
     DigoutOperation(int index) { this.index = index; } 
 
-    /**
-     * Gets the corresponding index for the value in question.
-     * @return the index for the opcode (used in serialization)
-     */
+    /// Gets the corresponding index for the value in question.
+    /// @return the index for the opcode (used in serialization)
     public int getIndex() { return index; }
 
-    /**
-     * Returns a corresponding opcode from the given index.
-     * @param idx the index to fetch.
-     * @return a valid opcode. If invalid, returns equals immidiate.
-     */
+    /// Returns a corresponding opcode from the given index.
+    /// @param idx the index to fetch.
+    /// @return a valid opcode. If invalid, returns equals immidiate.
     public static DigoutOperation fromIndex(int idx) {
         return switch (idx) {
             case CanandcolorDetails.Enums.SlotOpcode.kEquals -> kEquals;
