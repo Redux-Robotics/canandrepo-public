@@ -71,11 +71,11 @@ public class CanandAddress {
         this.baseMsgId = CanandUtils.constructMessageId(devType, devId, 0, 0);
     }
 
-    /// Construct new address with a bus string.
+    /// Construct a new address with a bus string.
     /// 
     /// @param busString bus string
-    /// @param devType device type
-    /// @param devId device id
+    /// @param devType device type (0..=31)
+    /// @param devId device id (0..=63)
     public CanandAddress(String busString, int devType, int devId) {
         this.bus = MessageBus.byBusString(busString);
         this.devType = devType;

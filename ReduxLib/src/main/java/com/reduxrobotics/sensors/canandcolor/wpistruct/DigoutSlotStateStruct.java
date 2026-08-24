@@ -14,6 +14,9 @@ import org.wpilib.util.struct.Struct;
 /// WPILib struct implementation for {@link DigoutSlotState}
 public class DigoutSlotStateStruct implements Struct<DigoutSlotState> {
 
+    /// Default-constructor
+    public DigoutSlotStateStruct() {}
+
     @Override
     public Class<DigoutSlotState> getTypeClass() {
         return DigoutSlotState.class;

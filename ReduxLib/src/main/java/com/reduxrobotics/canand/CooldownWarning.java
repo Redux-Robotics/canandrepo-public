@@ -22,7 +22,7 @@ public class CooldownWarning {
     /// @param thresholdCount Number of calls that must pass within thresholdSeconds to trigger the warning
     public CooldownWarning(String warning, double thresholdSeconds, int thresholdCount) {
         this.thresholdSeconds = thresholdSeconds;
-        this.alert =  CanandUtils.canandAlert(Alert.Level.HIGH);
+        this.alert = CanandUtils.canandAlert(warning, Alert.Level.HIGH);
         count = new double[thresholdCount];
         for (int i = 0; i < count.length; i++) {
             count[i] = 0; 

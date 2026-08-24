@@ -2,6 +2,8 @@ package com.reduxrobotics.canand;
 
 /// Logs Redux CAN messages that are sent and received.
 public class MessageLogger {
+    private MessageLogger() {}
+
     /// Opens a new log file.
     /// If a previous log file was open, it is closed and replaced with this one.
     /// 

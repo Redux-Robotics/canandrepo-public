@@ -234,6 +234,10 @@ public class CanandUtils {
     }
 
     /// Report usage.
+    /// 
+    /// @param resource the base resource name (typically the device CamelName)
+    /// @param bus the bus identifier the device was used with
+    /// @param id the device ID the device used
     public static void reportUsage(String resource, String bus, int id) {
         HAL.reportUsage(
             String.format("Redux/%s[%s][%d]", resource, bus, id),
@@ -242,11 +246,18 @@ public class CanandUtils {
     }
 
     /// Make a new [Alert] with the vendor-specific group.
+    /// 
+    /// @param level the severity of the Alert
+    /// @return Alert with no message.
     public static Alert canandAlert(Alert.Level level) {
         return new Alert("CanandAlerts", "", level);
     }
 
     /// Make a new [Alert] with the vendor-specific group and pre-baked message.
+    /// 
+    /// @param message the alert message
+    /// @param level the severity of the Alert
+    /// @return Alert
     public static Alert canandAlert(String message, Alert.Level level) {
         return new Alert("CanandAlerts", message, level);
     }

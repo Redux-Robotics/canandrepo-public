@@ -59,9 +59,9 @@ public class CanandSettingsManager<T extends CanandSettings> {
         kInvalid(-1),
         /// Operation timeout
         kTimeout(-2),
-        /// Success
-        kError(0),
         /// General error
+        kError(0),
+        /// Success
         kOk(1);
         private int index;
         private ResultCode(int index) {

@@ -29,7 +29,9 @@ public abstract class CanandDevice implements AutoCloseable {
     /// gets called in {@link #preHandleMessage}.
     protected double lastMessageTs = Double.NEGATIVE_INFINITY;
 
+    /// Device reachability alert storage.
     protected Alert reachabilityAlert = CanandUtils.canandAlert(Alert.Level.MEDIUM);
+    /// Firmware age alert storage.
     protected Alert firmwareAgeAlert = CanandUtils.canandAlert(Alert.Level.HIGH);
 
     /// Default constructor that just adds the device to the incoming CAN message listener. 

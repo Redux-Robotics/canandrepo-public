@@ -12,6 +12,9 @@ import org.wpilib.util.struct.Struct;
 /// WPILib struct implementation for {@link CanandmagFaults}
 public class CanandmagFaultsStruct implements Struct<CanandmagFaults> {
 
+    /// Default-constructor.
+    public CanandmagFaultsStruct() {}
+
     @Override
     public Class<CanandmagFaults> getTypeClass() {
         return CanandmagFaults.class;

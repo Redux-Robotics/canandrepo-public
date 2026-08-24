@@ -13,6 +13,9 @@ import org.wpilib.util.struct.Struct;
 /// WPILib struct implementation for {@link CanandcolorStatus}
 public class CanandcolorStatusStruct implements Struct<CanandcolorStatus> {
 
+    /// Default-constructor.
+    public CanandcolorStatusStruct() {}
+
     @Override
     public Class<CanandcolorStatus> getTypeClass() {
         return CanandcolorStatus.class;
