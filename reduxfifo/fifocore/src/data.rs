@@ -102,6 +102,20 @@ impl ReduxFIFOMessage {
         }
     }
 
+    /// Construct an RTR frame.
+    pub const fn new_rtr(bus_id: u16, message_id: u32, dlc: u8, flags: u8) -> Self {
+        let dlc = if dlc > 64 { 64 } else { dlc };
+        let message_id = message_id | MessageIdBuilder::ID_FLAG_RTR;
+        Self {
+            message_id,
+            bus_id,
+            data_size: dlc,
+            flags,
+            timestamp: 0u64,
+            data: [0_u8; _],
+        }
+    }
+
     pub const fn id(&self) -> u32 {
         self.message_id & 0x1fff_ffff
     }

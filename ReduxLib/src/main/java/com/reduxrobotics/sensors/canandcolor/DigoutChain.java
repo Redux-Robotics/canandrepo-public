@@ -11,7 +11,7 @@ package com.reduxrobotics.sensors.canandcolor;
 /// For more information on advanced digout slot configuration, see {@link DigoutSlot}.
 class DigoutChain {
     DigoutSlotBuilder[] slots = new DigoutSlotBuilder[16];
-    int i = 0;
+    int len = 0;
 
     DigoutChain() {
         for (int j = 0; j < slots.length; j++) {
@@ -29,27 +29,30 @@ class DigoutChain {
         for (int j = 0; j < inst.slots.length; j++) {
             inst.slots[j] = new DigoutSlotBuilder(inst);
         }
-        inst.i = 0;
+        inst.len = 1;
         return inst.slots[0];
     }
 
     DigoutSlotBuilder increment() {
-        i += 1;
-        return slots[i];
+        if (len >= slots.length) {
+            throw new IllegalArgumentException("digout chains must be 16 slots or less");
+        }
+        len += 1;
+        return slots[len];
     }
 
     DigoutChain finish() {
-        if (i >= slots.length) {
+        if (len >= slots.length) {
             throw new IllegalArgumentException("digout chains must be 16 slots or less");
         }
-        i += 1;
+        len += 1;
         return this;
     }
 
     /// Gets the length of the digout chain.
     /// @return digout chain length.
     public int length() {
-        return i;
+        return len;
     }
 
     /// Fetches the {@link DigoutSlot} configuration at the current index of the chain.

@@ -51,7 +51,7 @@ public abstract class CanandSettings {
     /// @return A scaled integer (long) value mapped from the input raw value.
     protected static long checkBounds(String flavor, double rawVal, int min, int max, double scale) {
         long val = (long) (rawVal * scale);
-        if (val < min || val > max) {
+        if (val < min || val > max || !Double.isFinite(val)) {
             throw new IllegalArgumentException(
                 String.format("value %.3f is not in the valid %s range [%.3f..%.3f]", 
                 rawVal, flavor, min / scale, max / scale));
@@ -84,7 +84,7 @@ public abstract class CanandSettings {
     /// @param idx the setting index to pull
     /// @return a boolean if the setting exists else null
     protected Optional<Boolean> getBool(int idx) {
-        if (!values.containsKey(idx)) return null;
+        if (!values.containsKey(idx)) return Optional.empty();
         return Optional.of(values.get(idx) == 1L);
     }
 

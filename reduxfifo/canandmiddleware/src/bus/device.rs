@@ -310,7 +310,7 @@ mod test {
 
     #[test]
     fn test_device_type() {
-        let s = serde_json::to_string(&DeviceType::InConflict(InConflict {
+        serde_json::to_string(&DeviceType::InConflict(InConflict {
             dev_id: DeviceKey {
                 dev_type: ReduxDeviceType::ColorDistanceSensor,
                 dev_id: 15,
@@ -319,6 +319,5 @@ mod test {
             authorized: None,
         }))
         .unwrap();
-        panic!("{s}");
     }
 }

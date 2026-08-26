@@ -89,7 +89,7 @@ public class CanandgyroSettings extends CanandSettings {
 
     /// Sets the angular position frame period in seconds.
     /// 
-    /// By factory default, angular position frames are sent every 20 milliseconds (period = 0.10).
+    /// By factory default, angular position frames are sent every 20 milliseconds (period = 0.02).
     /// If 0 is passed in, angular position frames will be disabled and methods returning angular
     /// position data will not return new values.
     /// 

@@ -55,11 +55,12 @@ defn_error!(
     (BusBufferFull,    REDUXFIFO_BUS_BUFFER_FULL,    -108, "Bus write buffer is full; retry later"),
     (BusDeviceBusy,    REDUXFIFO_BUS_DEVICE_BUSY,    -109, "Bus device is claimed by another backend (e.g. another USB backend)."),
 
-    (InvalidSessionID,       REDUXFIFO_INVALID_SESSION_ID,        -200, "Invalid session ID"),
-    (SessionAlreadyOpened,   REDUXFIFO_SESSION_ALREADY_OPENED,    -201, "Session ID already opened"),
-    (MaxSessionsOpened,      REDUXFIFO_MAX_SESSIONS_OPENED,       -202, "Maximum number of sessions opened"),
-    (SessionClosed,          REDUXFIFO_SESSION_CLOSED,            -203, "Session closed duriong operation"),
-    (MessageReceiveTimeout,  REDUXFIFO_MESSAGE_RECEIVE_TIMEOUT,   -204, "Message receive timeout"),
+    (InvalidSessionID,         REDUXFIFO_INVALID_SESSION_ID,          -200, "Invalid session ID"),
+    (SessionAlreadyOpened,     REDUXFIFO_SESSION_ALREADY_OPENED,      -201, "Session ID already opened"),
+    (MaxSessionsOpened,        REDUXFIFO_MAX_SESSIONS_OPENED,         -202, "Maximum number of sessions opened"),
+    (SessionClosed,            REDUXFIFO_SESSION_CLOSED,              -203, "Session closed duriong operation"),
+    (MessageReceiveTimeout,    REDUXFIFO_MESSAGE_RECEIVE_TIMEOUT,     -204, "Message receive timeout"),
+    (InvalidSessionBufferSize, REDUXFIFO_INVALID_SESSION_BUFFER_SIZE, -205, "Invalid session buffer size (not greater than 0)"),
 
     (HalCanOpenSessionFail,  REDUXFIFO_HAL_CAN_OPEN_SESSION_FAIL, -301, "HAL_CAN_OpenStreamSession() failed"),
     (UsbClosed,              REDUXFIFO_USB_CLOSED,                -302, "USB transport has closed"),

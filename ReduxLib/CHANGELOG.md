@@ -1,5 +1,22 @@
 # 2027.0.0-alpha-7
 
+## Bug fixes
+
+* [Java] Add `MessageBus.hashCode` to match `MessageBus.equals`
+* [Java] Apply warning text to `CooldownWarning`
+* [Java] Fix a bunch of incorrect doc comments all over the codebase
+* [Java] Disabling presence alerts on a device via CanandEventLoop now also silences the Alert
+* [Java/Canandcolor] Fix DigoutChain length 
+* [Java/Canandcolor] Fix hsvHue calcuations
+* [Java/Canandgyro] Fix setting the quaternion directly
+* [Java] Fix `CanandcolorStatus.fromByteArray` via the power of delegation to known good impls
+* [Java] Fix `CanandSettingsManager.getSettingSubset` timeout usage
+* [Java] Fix `SettingResult.toByteArray` shifts
+* [Java/CanandSettings] Reject NaN/infinite float inputs
+* [Java/CanandSettings] Make boolean fetches return Optional.empty() instead of null
+* [C++] Fix DigoutChain constructor
+* [C++] Fix Canandgyro acceleration readings
+
 # 2027.0.0-alpha-6
 
 ## New features

@@ -112,7 +112,7 @@ public class DigoutChannel {
     /// 
     /// **Most users should probably use {@link #configureSlots(DigoutConfig)} instead.**
     /// 
-    /// For details about how digout slots work and how they can detect sensor conditions at high speed, see {@link DigoutSlot} 
+    /// For details about how digout slots work and how they can detect sensor conditions at high speed, see {@link DigoutSlot}.
     /// 
     /// **These values persist on reboot!**
     /// 
@@ -137,7 +137,7 @@ public class DigoutChannel {
         ).isValid();
     }
 
-    /// Performs a low-level set on an indexed {@link DigoutSlot} on a Canandcolor digital output with a 20 ms timeout. 
+    /// Performs a low-level set on an indexed {@link DigoutSlot} on a Canandcolor digital output with a 100 ms timeout. 
     /// 
     /// **Most users should probably use {@link #configureSlots(DigoutConfig)}**
     /// 
@@ -416,7 +416,7 @@ public class DigoutChannel {
         if (!res.isValid()) return Optional.empty();
         return Optional.of(DigoutSlot.fromSettingData(res.value()));
     }
-    /// Fetches a digout slot's configuration with a default 20 ms timeout.
+    /// Fetches a digout slot's configuration with a default 100 ms timeout.
     /// 
     /// **Most users will not need to use this method.**
     /// For information about how these work, see {@link DigoutSlot}.

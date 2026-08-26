@@ -155,7 +155,7 @@ public final class HSVDigoutConfig extends DigoutConfig {
     /// @param thresh color value threshold
     /// @return calling object
     public HSVDigoutConfig setMinValue(double thresh) { 
-        this.redOrHueLow = thresh;
+        this.blueOrValueLow = thresh;
         return this; 
     }
 
@@ -166,7 +166,7 @@ public final class HSVDigoutConfig extends DigoutConfig {
     /// @param thresh color value threshold
     /// @return calling object
     public HSVDigoutConfig setMaxValue(double thresh) { 
-        this.redOrHueHigh = thresh;
+        this.blueOrValueHigh = thresh;
         return this; 
     }
 
@@ -180,7 +180,7 @@ public final class HSVDigoutConfig extends DigoutConfig {
     /// @param seconds The minimum number of seconds. The default value is 0 (zero time required)
     /// @return calling object
     public HSVDigoutConfig setColorInRangeFor(double seconds) {
-        this.proximityDebounce = seconds;
+        this.colorDebounce = seconds;
         return this;
     }
     

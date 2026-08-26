@@ -4,7 +4,7 @@ package com.reduxrobotics.frames;
 public class BooleanFrame extends Frame<Boolean> {
   private boolean data;
   private final boolean defaultData;
-  private final boolean dataValid = false;
+  private boolean dataValid = false;
 
   /// Instantiates a new frame.
   /// @param defaultData default data to store.
@@ -31,6 +31,7 @@ public class BooleanFrame extends Frame<Boolean> {
   /// @param timestamp timestamp to update with
   public synchronized void updateData(boolean data, double timestamp) {
     this.data = data;
+    this.dataValid = true;
     update(timestamp);
   }
   

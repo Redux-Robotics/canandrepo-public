@@ -21,6 +21,9 @@ public class CooldownWarning {
     /// @param thresholdSeconds Maximum number of seconds that need to pass between the first and last calls
     /// @param thresholdCount Number of calls that must pass within thresholdSeconds to trigger the warning
     public CooldownWarning(String warning, double thresholdSeconds, int thresholdCount) {
+        if (thresholdCount == 0) {
+            throw new IllegalArgumentException("BUG: CooldownWarning should be called with nonzero thresholdCount");
+        }
         this.thresholdSeconds = thresholdSeconds;
         this.alert = CanandUtils.canandAlert(warning, Alert.Level.HIGH);
         count = new double[thresholdCount];

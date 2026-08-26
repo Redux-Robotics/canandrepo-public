@@ -2,6 +2,7 @@ use anyhow::anyhow;
 use sha1::Digest;
 use std::{
     ffi::OsString,
+    fs::File,
     io::Write,
     path::{Path, PathBuf},
     process::Command,
@@ -561,7 +562,7 @@ fn build_maven_binary_zip(
     debug: bool,
 ) -> anyhow::Result<()> {
     let target_info = target.info();
-    let zipf = std::fs::File::create(fname)?;
+    let zipf = File::create(fname)?;
     let mut zip = zip::ZipWriter::new(zipf);
 
     zip.start_file("LICENSE.txt", zip_options())?;
@@ -587,7 +588,7 @@ fn build_maven_binary_zip(
         let artifact_dest = artifact_bin.dest_name(lib_name);
 
         zip.start_file_from_path(format!("{}/{}", &base_path, &artifact_dest), zip_options())?;
-        zip.write_all(&std::fs::read(build_dir.join(artifact_name))?)?;
+        std::io::copy(&mut File::open(build_dir.join(artifact_name))?, &mut zip)?;
     }
     zip.finish()?;
     calc_hashes(&fname)?;
@@ -613,10 +614,10 @@ pub fn build_maven_zip(
         .join(&version.to_string());
     std::fs::create_dir_all(&maven).ok();
     let zipfname = &maven.join(format!("{artifact_id}-{version}-{artifact_name}.zip"));
-    let zipf = std::fs::File::create(zipfname)?;
+    let zipf = File::create(zipfname)?;
     let mut zip = zip::ZipWriter::new(zipf);
     zip.start_file("LICENSE.txt", zip_options())?;
-    zip.write_all(std::fs::read(crate_info.workspace_root.join("LICENSE.txt"))?.as_slice())?;
+    std::io::copy(&mut File::open(crate_info.workspace_root.join("LICENSE.txt"))?, &mut zip)?;
 
     for entry in walkdir::WalkDir::new(root_path).into_iter() {
         let ent = entry?;
@@ -629,7 +630,7 @@ pub fn build_maven_zip(
 
         if ent.file_type().is_file() {
             zip.start_file_from_path(relpath, zip_options())?;
-            zip.write_all(std::fs::read(ent.path())?.as_slice())?;
+            std::io::copy(&mut File::open(ent.path())?, &mut zip)?;
         } else if ent.file_type().is_dir() {
             zip.add_directory_from_path(ent.path(), zip_options())?;
         }

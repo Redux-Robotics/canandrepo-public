@@ -56,7 +56,7 @@ import com.reduxrobotics.frames.FrameData;
 ///                                    // sensor face
 /// settings.setPositionFramePeriod(0.010); // set the position frame period to be sent every 10 ms
 /// canandmag.setSettings(settings, 0.10); // apply the new settings to the device, with maximum 
-///                                           // 20 ms timeout per settings operation
+///                                        // 100 ms timeout per settings operation
 /// 
 /// // Faults
 /// canandmag.clearStickyFaults(); // clears all sticky faults (including the power cycle flag). 
@@ -174,7 +174,7 @@ public class Canandmag extends CanandDevice {
     }
 
     /// Sets the new relative (multi-turn) position of the encoder to the given value, with a 
-    /// confirmation timeout of 20 ms.
+    /// confirmation timeout of 100 ms.
     /// 
     /// 
     /// Note that this does not update the absolute position, and this value is lost on power cycle. 
@@ -226,7 +226,7 @@ public class Canandmag extends CanandDevice {
     }
 
     /// Sets the new absolute position value for the encoder which will persist across reboots with 
-    /// default timeout of 20 ms.
+    /// default timeout of 100 ms.
     /// 
     /// @param newPosition new absolute position in fraction of a rotation (acceptable range [0..1))
     /// @return true on success, false on timeout
@@ -245,8 +245,8 @@ public class Canandmag extends CanandDevice {
     /// Sets both the current absolute and relative encoder position to 0 -- generally equivalent to 
     /// pressing the physical zeroing button on the encoder.
     /// 
-    /// This will wait up to 20 ms to each of the absolute and relative positions, so up to 100 ms
-    /// total (realistically less)
+    /// This will wait up to 100 ms to each of the absolute and relative positions total.
+    // (realistically less)
     /// @return true on success, false on timeout
     public boolean zeroAll() {
         return zeroAll(0.10);

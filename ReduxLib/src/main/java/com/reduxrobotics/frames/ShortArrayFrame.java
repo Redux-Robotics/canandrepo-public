@@ -71,7 +71,7 @@ public class ShortArrayFrame<T> extends Frame<T> {
     public synchronized void updateData(byte[] data, double timestamp) {
         int lim = Math.min(data.length, this.data.length * 2);
         for (int i = 0; i < lim; i += 2)  {
-            this.data[i >> 1] = (short) ((data[0] & 0xFF) | ((data[1] & 0xFF) << 8));
+            this.data[i >> 1] = (short) ((data[i] & 0xFF) | ((data[i + 1] & 0xFF) << 8));
         }
         this.dataValid = true;
         this.cache = null;

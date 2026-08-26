@@ -340,7 +340,7 @@ public class CanandcolorDetails {
         public static long constructStatus(int faults, int stickyFaults, int temperature) {
             return ((long) faults) | 
                 (((long) stickyFaults) << 8) | 
-                (((long) temperature) << 16);
+                ((((long) temperature) & 0xffffL) << 16);
         }
 
         /// Constructs a CLEAR_STICKY_FAULTS message.
@@ -3007,7 +3007,7 @@ public class CanandcolorDetails {
                 (((long) nextSlotAction) << 1) | 
                 ((invertValue ? 1L : 0L) << 3) | 
                 (((long) opcode) << 4) | 
-                (((long) immidiateAdditive) << 11) | 
+                ((((long) immidiateAdditive) & 0x1fffffL) << 11) | 
                 (((long) immidiateScaling) << 32) | 
                 (((long) dataSourceA) << 40) | 
                 (((long) dataSourceB) << 44);
@@ -3031,7 +3031,7 @@ public class CanandcolorDetails {
                 (((long) nextSlotAction) << 1) | 
                 ((invertValue ? 1L : 0L) << 3) | 
                 (((long) opcode) << 4) | 
-                (((long) immidiateAdditive) << 11) | 
+                ((((long) immidiateAdditive) & 0x1fffffL) << 11) | 
                 (((long) immidiateScaling) << 32) | 
                 (((long) dataSourceA) << 40) | 
                 (((long) dataSourceB) << 44);
@@ -3055,7 +3055,7 @@ public class CanandcolorDetails {
                 (((long) nextSlotAction) << 1) | 
                 ((invertValue ? 1L : 0L) << 3) | 
                 (((long) opcode) << 4) | 
-                (((long) immidiateAdditive) << 11) | 
+                ((((long) immidiateAdditive) & 0x1fffffL) << 11) | 
                 (((long) immidiateScaling) << 32) | 
                 (((long) dataSourceA) << 40) | 
                 (((long) dataSourceB) << 44);
@@ -3079,7 +3079,7 @@ public class CanandcolorDetails {
                 (((long) nextSlotAction) << 1) | 
                 ((invertValue ? 1L : 0L) << 3) | 
                 (((long) opcode) << 4) | 
-                (((long) immidiateAdditive) << 11) | 
+                ((((long) immidiateAdditive) & 0x1fffffL) << 11) | 
                 (((long) immidiateScaling) << 32) | 
                 (((long) dataSourceA) << 40) | 
                 (((long) dataSourceB) << 44);
@@ -3103,7 +3103,7 @@ public class CanandcolorDetails {
                 (((long) nextSlotAction) << 1) | 
                 ((invertValue ? 1L : 0L) << 3) | 
                 (((long) opcode) << 4) | 
-                (((long) immidiateAdditive) << 11) | 
+                ((((long) immidiateAdditive) & 0x1fffffL) << 11) | 
                 (((long) immidiateScaling) << 32) | 
                 (((long) dataSourceA) << 40) | 
                 (((long) dataSourceB) << 44);
@@ -3127,7 +3127,7 @@ public class CanandcolorDetails {
                 (((long) nextSlotAction) << 1) | 
                 ((invertValue ? 1L : 0L) << 3) | 
                 (((long) opcode) << 4) | 
-                (((long) immidiateAdditive) << 11) | 
+                ((((long) immidiateAdditive) & 0x1fffffL) << 11) | 
                 (((long) immidiateScaling) << 32) | 
                 (((long) dataSourceA) << 40) | 
                 (((long) dataSourceB) << 44);
@@ -3151,7 +3151,7 @@ public class CanandcolorDetails {
                 (((long) nextSlotAction) << 1) | 
                 ((invertValue ? 1L : 0L) << 3) | 
                 (((long) opcode) << 4) | 
-                (((long) immidiateAdditive) << 11) | 
+                ((((long) immidiateAdditive) & 0x1fffffL) << 11) | 
                 (((long) immidiateScaling) << 32) | 
                 (((long) dataSourceA) << 40) | 
                 (((long) dataSourceB) << 44);
@@ -3175,7 +3175,7 @@ public class CanandcolorDetails {
                 (((long) nextSlotAction) << 1) | 
                 ((invertValue ? 1L : 0L) << 3) | 
                 (((long) opcode) << 4) | 
-                (((long) immidiateAdditive) << 11) | 
+                ((((long) immidiateAdditive) & 0x1fffffL) << 11) | 
                 (((long) immidiateScaling) << 32) | 
                 (((long) dataSourceA) << 40) | 
                 (((long) dataSourceB) << 44);
@@ -3199,7 +3199,7 @@ public class CanandcolorDetails {
                 (((long) nextSlotAction) << 1) | 
                 ((invertValue ? 1L : 0L) << 3) | 
                 (((long) opcode) << 4) | 
-                (((long) immidiateAdditive) << 11) | 
+                ((((long) immidiateAdditive) & 0x1fffffL) << 11) | 
                 (((long) immidiateScaling) << 32) | 
                 (((long) dataSourceA) << 40) | 
                 (((long) dataSourceB) << 44);
@@ -3223,7 +3223,7 @@ public class CanandcolorDetails {
                 (((long) nextSlotAction) << 1) | 
                 ((invertValue ? 1L : 0L) << 3) | 
                 (((long) opcode) << 4) | 
-                (((long) immidiateAdditive) << 11) | 
+                ((((long) immidiateAdditive) & 0x1fffffL) << 11) | 
                 (((long) immidiateScaling) << 32) | 
                 (((long) dataSourceA) << 40) | 
                 (((long) dataSourceB) << 44);
@@ -3247,7 +3247,7 @@ public class CanandcolorDetails {
                 (((long) nextSlotAction) << 1) | 
                 ((invertValue ? 1L : 0L) << 3) | 
                 (((long) opcode) << 4) | 
-                (((long) immidiateAdditive) << 11) | 
+                ((((long) immidiateAdditive) & 0x1fffffL) << 11) | 
                 (((long) immidiateScaling) << 32) | 
                 (((long) dataSourceA) << 40) | 
                 (((long) dataSourceB) << 44);
@@ -3271,7 +3271,7 @@ public class CanandcolorDetails {
                 (((long) nextSlotAction) << 1) | 
                 ((invertValue ? 1L : 0L) << 3) | 
                 (((long) opcode) << 4) | 
-                (((long) immidiateAdditive) << 11) | 
+                ((((long) immidiateAdditive) & 0x1fffffL) << 11) | 
                 (((long) immidiateScaling) << 32) | 
                 (((long) dataSourceA) << 40) | 
                 (((long) dataSourceB) << 44);
@@ -3295,7 +3295,7 @@ public class CanandcolorDetails {
                 (((long) nextSlotAction) << 1) | 
                 ((invertValue ? 1L : 0L) << 3) | 
                 (((long) opcode) << 4) | 
-                (((long) immidiateAdditive) << 11) | 
+                ((((long) immidiateAdditive) & 0x1fffffL) << 11) | 
                 (((long) immidiateScaling) << 32) | 
                 (((long) dataSourceA) << 40) | 
                 (((long) dataSourceB) << 44);
@@ -3319,7 +3319,7 @@ public class CanandcolorDetails {
                 (((long) nextSlotAction) << 1) | 
                 ((invertValue ? 1L : 0L) << 3) | 
                 (((long) opcode) << 4) | 
-                (((long) immidiateAdditive) << 11) | 
+                ((((long) immidiateAdditive) & 0x1fffffL) << 11) | 
                 (((long) immidiateScaling) << 32) | 
                 (((long) dataSourceA) << 40) | 
                 (((long) dataSourceB) << 44);
@@ -3343,7 +3343,7 @@ public class CanandcolorDetails {
                 (((long) nextSlotAction) << 1) | 
                 ((invertValue ? 1L : 0L) << 3) | 
                 (((long) opcode) << 4) | 
-                (((long) immidiateAdditive) << 11) | 
+                ((((long) immidiateAdditive) & 0x1fffffL) << 11) | 
                 (((long) immidiateScaling) << 32) | 
                 (((long) dataSourceA) << 40) | 
                 (((long) dataSourceB) << 44);
@@ -3367,7 +3367,7 @@ public class CanandcolorDetails {
                 (((long) nextSlotAction) << 1) | 
                 ((invertValue ? 1L : 0L) << 3) | 
                 (((long) opcode) << 4) | 
-                (((long) immidiateAdditive) << 11) | 
+                ((((long) immidiateAdditive) & 0x1fffffL) << 11) | 
                 (((long) immidiateScaling) << 32) | 
                 (((long) dataSourceA) << 40) | 
                 (((long) dataSourceB) << 44);
@@ -3391,7 +3391,7 @@ public class CanandcolorDetails {
                 (((long) nextSlotAction) << 1) | 
                 ((invertValue ? 1L : 0L) << 3) | 
                 (((long) opcode) << 4) | 
-                (((long) immidiateAdditive) << 11) | 
+                ((((long) immidiateAdditive) & 0x1fffffL) << 11) | 
                 (((long) immidiateScaling) << 32) | 
                 (((long) dataSourceA) << 40) | 
                 (((long) dataSourceB) << 44);
@@ -3415,7 +3415,7 @@ public class CanandcolorDetails {
                 (((long) nextSlotAction) << 1) | 
                 ((invertValue ? 1L : 0L) << 3) | 
                 (((long) opcode) << 4) | 
-                (((long) immidiateAdditive) << 11) | 
+                ((((long) immidiateAdditive) & 0x1fffffL) << 11) | 
                 (((long) immidiateScaling) << 32) | 
                 (((long) dataSourceA) << 40) | 
                 (((long) dataSourceB) << 44);
@@ -3439,7 +3439,7 @@ public class CanandcolorDetails {
                 (((long) nextSlotAction) << 1) | 
                 ((invertValue ? 1L : 0L) << 3) | 
                 (((long) opcode) << 4) | 
-                (((long) immidiateAdditive) << 11) | 
+                ((((long) immidiateAdditive) & 0x1fffffL) << 11) | 
                 (((long) immidiateScaling) << 32) | 
                 (((long) dataSourceA) << 40) | 
                 (((long) dataSourceB) << 44);
@@ -3463,7 +3463,7 @@ public class CanandcolorDetails {
                 (((long) nextSlotAction) << 1) | 
                 ((invertValue ? 1L : 0L) << 3) | 
                 (((long) opcode) << 4) | 
-                (((long) immidiateAdditive) << 11) | 
+                ((((long) immidiateAdditive) & 0x1fffffL) << 11) | 
                 (((long) immidiateScaling) << 32) | 
                 (((long) dataSourceA) << 40) | 
                 (((long) dataSourceB) << 44);
@@ -3487,7 +3487,7 @@ public class CanandcolorDetails {
                 (((long) nextSlotAction) << 1) | 
                 ((invertValue ? 1L : 0L) << 3) | 
                 (((long) opcode) << 4) | 
-                (((long) immidiateAdditive) << 11) | 
+                ((((long) immidiateAdditive) & 0x1fffffL) << 11) | 
                 (((long) immidiateScaling) << 32) | 
                 (((long) dataSourceA) << 40) | 
                 (((long) dataSourceB) << 44);
@@ -3511,7 +3511,7 @@ public class CanandcolorDetails {
                 (((long) nextSlotAction) << 1) | 
                 ((invertValue ? 1L : 0L) << 3) | 
                 (((long) opcode) << 4) | 
-                (((long) immidiateAdditive) << 11) | 
+                ((((long) immidiateAdditive) & 0x1fffffL) << 11) | 
                 (((long) immidiateScaling) << 32) | 
                 (((long) dataSourceA) << 40) | 
                 (((long) dataSourceB) << 44);
@@ -3535,7 +3535,7 @@ public class CanandcolorDetails {
                 (((long) nextSlotAction) << 1) | 
                 ((invertValue ? 1L : 0L) << 3) | 
                 (((long) opcode) << 4) | 
-                (((long) immidiateAdditive) << 11) | 
+                ((((long) immidiateAdditive) & 0x1fffffL) << 11) | 
                 (((long) immidiateScaling) << 32) | 
                 (((long) dataSourceA) << 40) | 
                 (((long) dataSourceB) << 44);
@@ -3559,7 +3559,7 @@ public class CanandcolorDetails {
                 (((long) nextSlotAction) << 1) | 
                 ((invertValue ? 1L : 0L) << 3) | 
                 (((long) opcode) << 4) | 
-                (((long) immidiateAdditive) << 11) | 
+                ((((long) immidiateAdditive) & 0x1fffffL) << 11) | 
                 (((long) immidiateScaling) << 32) | 
                 (((long) dataSourceA) << 40) | 
                 (((long) dataSourceB) << 44);
@@ -3583,7 +3583,7 @@ public class CanandcolorDetails {
                 (((long) nextSlotAction) << 1) | 
                 ((invertValue ? 1L : 0L) << 3) | 
                 (((long) opcode) << 4) | 
-                (((long) immidiateAdditive) << 11) | 
+                ((((long) immidiateAdditive) & 0x1fffffL) << 11) | 
                 (((long) immidiateScaling) << 32) | 
                 (((long) dataSourceA) << 40) | 
                 (((long) dataSourceB) << 44);
@@ -3607,7 +3607,7 @@ public class CanandcolorDetails {
                 (((long) nextSlotAction) << 1) | 
                 ((invertValue ? 1L : 0L) << 3) | 
                 (((long) opcode) << 4) | 
-                (((long) immidiateAdditive) << 11) | 
+                ((((long) immidiateAdditive) & 0x1fffffL) << 11) | 
                 (((long) immidiateScaling) << 32) | 
                 (((long) dataSourceA) << 40) | 
                 (((long) dataSourceB) << 44);
@@ -3631,7 +3631,7 @@ public class CanandcolorDetails {
                 (((long) nextSlotAction) << 1) | 
                 ((invertValue ? 1L : 0L) << 3) | 
                 (((long) opcode) << 4) | 
-                (((long) immidiateAdditive) << 11) | 
+                ((((long) immidiateAdditive) & 0x1fffffL) << 11) | 
                 (((long) immidiateScaling) << 32) | 
                 (((long) dataSourceA) << 40) | 
                 (((long) dataSourceB) << 44);
@@ -3655,7 +3655,7 @@ public class CanandcolorDetails {
                 (((long) nextSlotAction) << 1) | 
                 ((invertValue ? 1L : 0L) << 3) | 
                 (((long) opcode) << 4) | 
-                (((long) immidiateAdditive) << 11) | 
+                ((((long) immidiateAdditive) & 0x1fffffL) << 11) | 
                 (((long) immidiateScaling) << 32) | 
                 (((long) dataSourceA) << 40) | 
                 (((long) dataSourceB) << 44);
@@ -3679,7 +3679,7 @@ public class CanandcolorDetails {
                 (((long) nextSlotAction) << 1) | 
                 ((invertValue ? 1L : 0L) << 3) | 
                 (((long) opcode) << 4) | 
-                (((long) immidiateAdditive) << 11) | 
+                ((((long) immidiateAdditive) & 0x1fffffL) << 11) | 
                 (((long) immidiateScaling) << 32) | 
                 (((long) dataSourceA) << 40) | 
                 (((long) dataSourceB) << 44);
@@ -3703,7 +3703,7 @@ public class CanandcolorDetails {
                 (((long) nextSlotAction) << 1) | 
                 ((invertValue ? 1L : 0L) << 3) | 
                 (((long) opcode) << 4) | 
-                (((long) immidiateAdditive) << 11) | 
+                ((((long) immidiateAdditive) & 0x1fffffL) << 11) | 
                 (((long) immidiateScaling) << 32) | 
                 (((long) dataSourceA) << 40) | 
                 (((long) dataSourceB) << 44);
@@ -3727,7 +3727,7 @@ public class CanandcolorDetails {
                 (((long) nextSlotAction) << 1) | 
                 ((invertValue ? 1L : 0L) << 3) | 
                 (((long) opcode) << 4) | 
-                (((long) immidiateAdditive) << 11) | 
+                ((((long) immidiateAdditive) & 0x1fffffL) << 11) | 
                 (((long) immidiateScaling) << 32) | 
                 (((long) dataSourceA) << 40) | 
                 (((long) dataSourceB) << 44);
@@ -3751,7 +3751,7 @@ public class CanandcolorDetails {
                 (((long) nextSlotAction) << 1) | 
                 ((invertValue ? 1L : 0L) << 3) | 
                 (((long) opcode) << 4) | 
-                (((long) immidiateAdditive) << 11) | 
+                ((((long) immidiateAdditive) & 0x1fffffL) << 11) | 
                 (((long) immidiateScaling) << 32) | 
                 (((long) dataSourceA) << 40) | 
                 (((long) dataSourceB) << 44);

@@ -1,13 +1,10 @@
-use std::{collections::VecDeque, sync::Arc, time::Duration};
+use std::{sync::Arc, time::Duration};
 
 use parking_lot::Mutex;
 use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
 
 use crate::{
-    MessageIdBuilder, ReduxFIFOMessage,
-    backends::{Backend, BackendOpen, SessionTable},
-    error::Error,
-    log_debug, log_error, log_trace,
+    MessageIdBuilder, ReduxFIFOMessage, backends::{Backend, BackendOpen, SessionTable}, error::Error, log_debug, log_error, log_trace,
 };
 
 #[derive(Debug)]
@@ -146,8 +143,8 @@ async fn run_backend(
 ) -> Result<(), anyhow::Error> {
     log_trace!("slcan: start backend for {bus_id}");
     let mut buf = bytes::BytesMut::with_capacity(1024);
-    let mut state = RxStateMachine::new(bus_id);
-    let mut tx_buf: Vec<u8> = Vec::with_capacity(32);
+    let mut state = RxState2 { state: RxState::PendStart, bus_id };//RxStateMachine::new(bus_id);
+    let mut tx_buf = std::io::Cursor::new([0_u8; 32]);
     stream.write_all(b"\r\r\rC\r\r\r").await?;
     tokio::time::sleep(Duration::from_millis(20)).await;
     stream.try_read(&mut buf).ok();
@@ -169,158 +166,178 @@ async fn run_backend(
         };
         match next_op {
             NextOperation::RxData(read_len) => {
-                state.ingest(&buf[..read_len]);
-                let mut ses_lock = sessions.lock();
-                while let Some(mut msg) = state.drain() {
-                    msg.timestamp = crate::timebase::now_us() as u64;
-                    ses_lock.ingest_message(msg);
+                let (mut already_read, mut maybe_msg) = state.ingest(&buf[..read_len]);
+
+                if maybe_msg.is_some() {
+                    let mut ses_lock = sessions.lock();
+                    while let Some(mut msg) = maybe_msg.take() {
+                        msg.timestamp = crate::timebase::now_us() as u64;
+                        ses_lock.ingest_message(msg);
+                        let (read, maybe_msg2) = state.ingest(&buf[already_read..read_len]);
+                        maybe_msg = maybe_msg2;
+                        already_read += read;
+                    }
                 }
-                drop(ses_lock);
             }
             NextOperation::TxMessage(msg) => {
                 serialize_into(&mut tx_buf, &msg)?;
-                stream.write_all(&tx_buf).await?;
+                stream.write_all(&tx_buf.get_ref()[..tx_buf.position() as usize]).await?;
             }
         }
     }
 }
 
-fn serialize_into(tx_buf: &mut Vec<u8>, msg: &crate::ReduxFIFOMessage) -> anyhow::Result<()> {
-    let len = msg.data_slice().len().min(8);
-    tx_buf.clear();
-    tx_buf.extend_from_slice(format!("T{:08X}{len}", msg.message_id).as_bytes());
-    for byte in &msg.data_slice()[..len] {
-        tx_buf.extend_from_slice(format!("{byte:02X}").as_bytes());
+fn serialize_into(tx_buf: &mut std::io::Cursor<[u8; 32]>, msg: &crate::ReduxFIFOMessage) -> anyhow::Result<()> {
+    use std::io::Write as _;
+    let tx = match (msg.rtr(), msg.short_id()) {
+        (false, false) => b'T',
+        (false, true) => b't',
+        (true, false) => b'R',
+        (true, true) => b'r',
+    };
+    tx_buf.set_position(0);
+    tx_buf.write_all(&[tx])?;
+    if msg.short_id() {
+        write!(tx_buf, "{:03X}", msg.message_id)?;
+    } else {
+        write!(tx_buf, "{:08X}", msg.message_id)?;
     }
-    tx_buf.push(b'\r');
+
+    if !msg.rtr() {
+        let len = msg.data_slice().len().min(8);
+        write!(tx_buf, "{len}")?;
+        for byte in &msg.data_slice()[..len] {
+            write!(tx_buf, "{byte:02X}")?;
+        }
+    }
+    tx_buf.write_all(b"\r")?;
     Ok(())
 }
 
-struct RxStateMachine {
-    in_buf: VecDeque<u8>,
+#[derive(Copy, Clone, PartialEq, Eq)]
+enum FrameType {
+    Data2a,
+    Data2b,
+    Rtr2a,
+    Rtr2b,
+}
+impl FrameType {
+    const fn short(self) -> bool  {
+        matches!(self, Self::Data2a | Self::Rtr2a)
+    }
+    const fn remote(self) -> bool {
+        matches!(self, Self::Rtr2a | Self::Rtr2b)
+    }
+}
+
+enum RxState {
+    PendStart,
+    FillId(FrameType, usize, [u8; 9]),
+    FillData(u32, u8, usize, [u8; 8]),
+    PendDelimiter,
+}
+
+struct RxState2 {
+    state: RxState,
     bus_id: u16,
 }
 
-const STD_HEADER: usize = 5;
-const EXT_HEADER: usize = 10;
+impl RxState2 {
+    pub fn ingest(&mut self, data: &[u8]) -> (usize, Option<ReduxFIFOMessage>) {
 
-impl RxStateMachine {
-    pub const fn new(bus_id: u16) -> Self {
-        Self {
-            in_buf: VecDeque::new(),
-            bus_id,
-        }
-    }
-    pub fn ingest(&mut self, data: &[u8]) {
-        self.in_buf.extend(data);
-    }
-
-    pub fn drain(&mut self) -> Option<ReduxFIFOMessage> {
-        if self.in_buf.is_empty() {
-            return None;
-        }
-
-        loop {
-            // read the first character.
-            let first = *self.in_buf.front()?;
-            match first {
-                b't' | b'r' => {
-                    // 11-bit id
-                    let is_remote = first == b'r';
-                    if self.in_buf.len() < STD_HEADER {
-                        // len < b'tIIIL'.len()
-                        return None;
+        for (i, &byte) in data.iter().enumerate() {
+            if byte == b'\r' {
+                self.state = RxState::PendStart;
+                continue;
+            }
+            match &mut self.state {
+                RxState::PendStart => {
+                    let frame_type = match byte {
+                        b't' => Some(FrameType::Data2a),
+                        b'T' => Some(FrameType::Data2b),
+                        b'r' => Some(FrameType::Rtr2a),
+                        b'R' => Some(FrameType::Rtr2b),
+                        _ => None
+                    };
+                    if let Some(frame_type) = frame_type {
+                        self.state = RxState::FillId(frame_type, 0, [0_u8; _]);
                     }
-                    let id = self
-                        .in_buf
-                        .iter()
-                        .skip(1)
-                        .take(3)
-                        .map(|b| from_bcx(*b).unwrap_or(0))
-                        .fold(0_u32, |prev, next| (prev << 4) | (next as u32))
-                        | MessageIdBuilder::ID_FLAG_11BIT;
-                    let len = self
-                        .in_buf
-                        .get(4)
-                        .unwrap_or(&b'0')
-                        .saturating_sub(b'0')
-                        .min(8);
-                    return self.conjure_message(id, len, is_remote, STD_HEADER);
-                }
-                b'T' | b'R' => {
-                    // 29-bit id
-                    let is_remote = first == b'R';
-                    if self.in_buf.len() < EXT_HEADER {
-                        // len < b'tIIIIIIIIL'.len()
-                        return None;
+                },
+                RxState::FillId(frame_type, len, buf) => {
+                    buf[*len] = byte;
+                    *len += 1;
+                    let (id, dlc) = if frame_type.short() && *len == 4 {
+                        let id = from_bcx(buf[0])
+                            .and_then(|msb| (msb <= 0x7).then_some(msb as u32))
+                            .and_then(|msb| from_bcx(buf[1]).map(|v| (msb << 4) | (v as u32)))
+                            .and_then(|msb| from_bcx(buf[2]).map(|v| (msb << 4) | (v as u32)));
+                        let dlc = from_bcx(buf[3]).and_then(|d| (d <= 8).then_some(d));
+                        (id, dlc)
+                    } else if *len == 9 {
+                        let id = from_bcx(buf[0])
+                            .and_then(|msb| (msb <= 0x1).then_some(msb as u32))
+                            .and_then(|msb| from_bcx(buf[1]).map(|v| (msb << 4) | (v as u32)))
+                            .and_then(|msb| from_bcx(buf[2]).map(|v| (msb << 4) | (v as u32)))
+                            .and_then(|msb| from_bcx(buf[3]).map(|v| (msb << 4) | (v as u32)))
+                            .and_then(|msb| from_bcx(buf[4]).map(|v| (msb << 4) | (v as u32)))
+                            .and_then(|msb| from_bcx(buf[5]).map(|v| (msb << 4) | (v as u32)))
+                            .and_then(|msb| from_bcx(buf[6]).map(|v| (msb << 4) | (v as u32)))
+                            .and_then(|msb| from_bcx(buf[7]).map(|v| (msb << 4) | (v as u32)));
+                        let dlc = from_bcx(buf[8]).and_then(|d| (d <= 8).then_some(d));
+                        (id, dlc)
+                    } else {
+                        continue;
+                    };
+
+                    if let (Some(id), Some(dlc)) = (id, dlc) {
+                        let id = MessageIdBuilder::new(id)
+                            .short_id(frame_type.short())
+                            .rtr(frame_type.remote())
+                            .build();
+                        if frame_type.remote() || dlc == 0 {
+                            self.state = RxState::PendDelimiter;
+                            return (i, Some(ReduxFIFOMessage::id_data(self.bus_id, id, [0_u8; _], dlc, 0)));
+                        } else {
+                            self.state = RxState::FillData(id, dlc, 0, [0_u8; _]);
+                        }
+                    } else {
+                        self.state = RxState::PendDelimiter;
                     }
-                    let id = self
-                        .in_buf
-                        .iter()
-                        .skip(1)
-                        .take(8)
-                        .map(|b| from_bcx(*b).unwrap_or(0))
-                        .fold(0_u32, |prev, next| (prev << 4) | (next as u32));
-                    let len = self
-                        .in_buf
-                        .get(9)
-                        .unwrap_or(&b'0')
-                        .saturating_sub(b'0')
-                        .min(8);
-                    return self.conjure_message(id, len, is_remote, EXT_HEADER);
                 }
-                _ => {
-                    // irrelevant garbage
-                    self.in_buf.pop_front()?;
-                    continue;
+                RxState::FillData(id, dlc, read, buf) => {
+                    let Some(value) = from_bcx(byte) else {
+                        self.state = RxState::PendDelimiter;
+                        continue;
+                    };
+                    if read.is_multiple_of(2) {
+                        buf[*read / 2] |= value << 4;
+                    } else {
+                        buf[*read / 2] |= value & 0xf;
+                    }
+                    *read += 1;
+                    if *read >= (*dlc as usize) * 2 {
+                        let mut data = [0_u8; _];
+                        data[..8].copy_from_slice(buf);
+                        let (id, dlc) = (*id, *dlc);
+                        self.state = RxState::PendDelimiter;
+                        return (i, Some(ReduxFIFOMessage::id_data(self.bus_id, id, data, dlc, 0)));
+                    }
+
                 }
+                RxState::PendDelimiter => {}
             }
         }
-    }
 
-    fn conjure_message(
-        &mut self,
-        id: u32,
-        len: u8,
-        is_remote: bool,
-        header_size: usize,
-    ) -> Option<ReduxFIFOMessage> {
-        let serialized_len = header_size + len as usize * 2;
-        if is_remote {
-            let msg = ReduxFIFOMessage::id_data(
-                self.bus_id,
-                id | MessageIdBuilder::ID_FLAG_RTR,
-                [0_u8; _],
-                len,
-                0,
-            );
-            drop(self.in_buf.drain(..header_size));
-            return Some(msg);
-        } else if self.in_buf.len() < serialized_len {
-            // not full
-            return None;
-        } else {
-            let mut data = [0_u8; _];
-            for i in 0..len as usize {
-                let msb = from_bcx(*self.in_buf.get(header_size + i * 2).unwrap_or(&0))
-                    .unwrap_or_default();
-                let lsb = from_bcx(*self.in_buf.get(header_size + i * 2 + 1).unwrap_or(&0))
-                    .unwrap_or_default();
-                data[i] = (msb << 4) | lsb;
-            }
-
-            let msg = ReduxFIFOMessage::id_data(self.bus_id, id, data, len, 0);
-            drop(self.in_buf.drain(..serialized_len));
-            return Some(msg);
-        }
+        (data.len(), None)
     }
 }
+
 fn from_bcx(a: u8) -> Option<u8> {
-    let a_lower = a & 0b1011111;
+    let a_upper = a.to_ascii_uppercase();
     if a >= b'0' && a <= b'9' {
         Some(a - b'0')
-    } else if a_lower >= b'A' && a_lower <= b'F' {
-        Some(a_lower - b'A' + 10u8)
+    } else if a_upper >= b'A' && a_upper <= b'F' {
+        Some(a_upper - b'A' + 10u8)
     } else {
         None
     }

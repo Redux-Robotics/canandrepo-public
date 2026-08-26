@@ -40,7 +40,7 @@ namespace redux::sensors::canandgyro {
         if (!data) { return false; }
         redux::frames::FrameData<bool> result;
         std::tie(result) = *data;
-        return result.GetValue();
+        return !result.GetValue();
     }
 
     bool Canandgyro::SetPose(wpi::math::Quaternion newPose, wpi::units::second_t timeout, uint32_t attempts) {
@@ -139,9 +139,9 @@ namespace redux::sensors::canandgyro {
                 if (dataLength != msg::AccelerationOutput::DLC_MAX) break;
                 auto localAccel = msg::AccelerationOutput::decode(dataLong);
                 accel.Update(Acceleration {
-                    wpi::units::standard_gravity_t{localAccel.x * 16.0 / 32767.0},
-                    wpi::units::standard_gravity_t{localAccel.y * 16.0 / 32767.0},
-                    wpi::units::standard_gravity_t{localAccel.z * 16.0 / 32767.0},
+                    wpi::units::standard_gravity_t{localAccel.x / 2048.0},
+                    wpi::units::standard_gravity_t{localAccel.y / 2048.0},
+                    wpi::units::standard_gravity_t{localAccel.z / 2048.0},
                 }, ts);
                 break;
             }

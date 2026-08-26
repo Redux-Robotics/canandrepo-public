@@ -94,6 +94,7 @@ public class TransmitDeferrer {
         TransmitDeferrer inst = instance.get();
         inst.messagesToSend.clear();
         inst.messagesToSendCount = 0;
+        ReduxJNI.deallocateBuffer(inst.buf);
         inst.buf = ReduxJNI.allocateMessageBuffer(8);
     }
 
@@ -117,6 +118,7 @@ public class TransmitDeferrer {
         // Hopefully it's big enough.
 
         if (ReduxJNI.messageCountBufferCanHold(inst.buf) < inst.messagesToSendCount) {
+            ReduxJNI.deallocateBuffer(inst.buf);
             inst.buf = ReduxJNI.allocateMessageBuffer(inst.messagesToSendCount);
         }
         

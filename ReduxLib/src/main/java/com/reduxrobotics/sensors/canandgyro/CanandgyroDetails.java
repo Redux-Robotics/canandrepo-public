@@ -294,7 +294,7 @@ public class CanandgyroDetails {
         /// @return message data as long
         public static long constructYawOutput(float yawYaw, int yawWraparound) {
             return ((long) Float.floatToIntBits(yawYaw) & 0xffffffffL) | 
-                (((long) yawWraparound) << 32);
+                ((((long) yawWraparound) & 0xffff) << 32);
         }
 
         /// Constructs a ANGULAR_POSITION_OUTPUT message.
@@ -305,10 +305,10 @@ public class CanandgyroDetails {
         /// @param z Quaternion z term (sint:16)
         /// @return message data as long
         public static long constructAngularPositionOutput(int w, int x, int y, int z) {
-            return ((long) w) | 
-                (((long) x) << 16) | 
-                (((long) y) << 32) | 
-                (((long) z) << 48);
+            return (((long) w) & 0xffff) | 
+                ((((long) x) & 0xffff) << 16) | 
+                ((((long) y) & 0xffff) << 32) | 
+                ((((long) z) & 0xffff) << 48);
         }
 
         /// Constructs a ANGULAR_VELOCITY_OUTPUT message.
@@ -318,9 +318,9 @@ public class CanandgyroDetails {
         /// @param roll Roll velocity (sint:16)
         /// @return message data as long
         public static long constructAngularVelocityOutput(int yaw, int pitch, int roll) {
-            return ((long) yaw) | 
-                (((long) pitch) << 16) | 
-                (((long) roll) << 32);
+            return (((long) yaw) & 0xffff) | 
+                ((((long) pitch) & 0xffff) << 16) | 
+                ((((long) roll) & 0xffff) << 32);
         }
 
         /// Constructs a ACCELERATION_OUTPUT message.
@@ -330,9 +330,9 @@ public class CanandgyroDetails {
         /// @param x X-axis acceleration (sint:16)
         /// @return message data as long
         public static long constructAccelerationOutput(int z, int y, int x) {
-            return ((long) z) | 
-                (((long) y) << 16) | 
-                (((long) x) << 32);
+            return (((long) z) & 0xffff) | 
+                ((((long) y) & 0xffff) << 16) | 
+                ((((long) x) & 0xffff) << 32);
         }
 
         /// Constructs a CALIBRATE message.
@@ -378,7 +378,7 @@ public class CanandgyroDetails {
         public static long constructStatus(int faults, int stickyFaults, int temperature) {
             return ((long) faults) | 
                 (((long) stickyFaults) << 8) | 
-                (((long) temperature) << 16);
+                ((((long) temperature) & 0xffffL) << 16);
         }
 
         /// Constructs a CLEAR_STICKY_FAULTS message.
@@ -805,9 +805,9 @@ public class CanandgyroDetails {
             if (x < -32767 || x > 32767) { throw new IllegalArgumentException("x must be between [-32767..=32767] inclusive, instead got " + x); }
             if (y < -32767 || y > 32767) { throw new IllegalArgumentException("y must be between [-32767..=32767] inclusive, instead got " + y); }
             if (z < -32767 || z > 32767) { throw new IllegalArgumentException("z must be between [-32767..=32767] inclusive, instead got " + z); }
-            return ((long) x) | 
-                (((long) y) << 16) | 
-                (((long) z) << 32);
+            return (((long) x & 0xffff)) | 
+                ((((long) y) & 0xffff) << 16) | 
+                ((((long) z) & 0xffff) << 32);
         }
 
         /// Constructs a SET_POSE_NEGATIVE_W setting.
@@ -820,9 +820,9 @@ public class CanandgyroDetails {
             if (x < -32767 || x > 32767) { throw new IllegalArgumentException("x must be between [-32767..=32767] inclusive, instead got " + x); }
             if (y < -32767 || y > 32767) { throw new IllegalArgumentException("y must be between [-32767..=32767] inclusive, instead got " + y); }
             if (z < -32767 || z > 32767) { throw new IllegalArgumentException("z must be between [-32767..=32767] inclusive, instead got " + z); }
-            return ((long) x) | 
-                (((long) y) << 16) | 
-                (((long) z) << 32);
+            return (((long) x & 0xffff)) | 
+                ((((long) y) & 0xffff) << 16) | 
+                ((((long) z) & 0xffff) << 32);
         }
 
         /// Constructs a DEVICE_TYPE setting.

@@ -27,7 +27,7 @@ public sealed abstract class DigoutConfig permits HSVDigoutConfig, RGBDigoutConf
     /// @return digout chain array
     DigoutChain[] getDigoutChains() {
         DataSource redOrHue = isHSV() ? DataSource.kHue : DataSource.kRed;
-        DataSource greenOrSat = isHSV() ? DataSource.kGreen : DataSource.kGreen;
+        DataSource greenOrSat = isHSV() ? DataSource.kSaturation : DataSource.kGreen;
         DataSource blueOrValue = isHSV() ? DataSource.kValue : DataSource.kBlue;
 
         DigoutChain[] ret = {

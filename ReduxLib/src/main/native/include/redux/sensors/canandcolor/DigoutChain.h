@@ -19,7 +19,7 @@ class DigoutChain {
   /**
    * Creates a new empty chain.
    */
-  constexpr DigoutChain();
+  constexpr DigoutChain() {}
 
   /**
    * Adds a slot to the chain (up to 16).

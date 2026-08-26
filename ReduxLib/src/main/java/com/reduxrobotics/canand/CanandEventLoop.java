@@ -100,6 +100,7 @@ public class CanandEventLoop implements Runnable {
             ent.state = device.isConnected(ent.presenceThreshold) ? CheckState.kConnected: CheckState.kDisconnected;
         } else {
             ent.state = CheckState.kDoNotCheck;
+            ent.missingAlert.set(false);
         }
     }
 

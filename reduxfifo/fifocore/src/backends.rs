@@ -260,6 +260,9 @@ where
         if session_id == u32::MAX {
             return Err(Error::MaxSessionsOpened);
         }
+        if msg_count == 0 {
+            return Err(Error::InvalidSessionBufferSize);
+        }
 
         let mut ses_table = self.ses_table.lock();
         let session = ReduxFIFOSession::from_parts(session_id, self.bus_id);

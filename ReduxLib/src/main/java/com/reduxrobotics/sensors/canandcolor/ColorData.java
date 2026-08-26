@@ -48,7 +48,7 @@ public record ColorData(double red, double green, double blue) implements Struct
         double C = Xmax - Xmin;
 
         if (C == 0.0) return 0;
-        if (Xmax == red) { return (((green - blue) / C) % 6) / 6.0; }
+        if (Xmax == red) { return ((((green - blue) / C) + 6) % 6) / 6.0; }
         if (Xmax == green) { return (((blue - red) / C) + 2) / 6.0; }
         if (Xmax == blue) { return (((red - green) / C) + 4) / 6.0; }
         return 0;

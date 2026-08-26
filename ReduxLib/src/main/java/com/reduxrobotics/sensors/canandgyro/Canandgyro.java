@@ -80,8 +80,8 @@ import org.wpilib.math.geometry.Rotation3d;
 /// settings.setAngularPositionFramePeriod(10); // sets the angular position frame period to once 
 ///                                             // every 10 ms (may be useful for balancing)
 /// settings.setAccelerationFramePeriod(0); // disable accel frame periods (default quite low anyway)
-/// canandgyro.setSettings(settings, 0.10); // apply the new settings to the device, with maximum 
-///                                          // 20 ms timeout per settings operation
+/// canandgyro.setSettings(settings, 0.100); // apply the new settings to the device, with maximum 
+///                                          // 100 ms timeout per settings operation
 /// 
 /// // Faults
 /// canandgyro.clearStickyFaults(); // clears all sticky faults (including the power cycle flag). 

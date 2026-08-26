@@ -3,6 +3,7 @@
 
 package com.reduxrobotics.sensors.canandcolor;
 
+import com.reduxrobotics.canand.CanandUtils;
 import com.reduxrobotics.sensors.canandcolor.wpistruct.CanandcolorStatusStruct;
 
 import org.wpilib.util.struct.StructSerializable;
@@ -25,11 +26,7 @@ public record CanandcolorStatus(CanandcolorFaults activeFaults, CanandcolorFault
     /// @param v array to deserialize from
     /// @return new Status
     public static CanandcolorStatus fromByteArray(byte[] v) {
-        return new CanandcolorStatus( 
-            new CanandcolorFaults(v[0], true),  // active faults
-            new CanandcolorFaults(v[1], true),   // sticky faults
-            (((int) v[0]) + ((int) v[1]) << 8) / 256.0 //temperature
-        );
+        return CanandcolorStatus.fromLong(CanandUtils.bytesToLong(v));
     }
 
     /// Deserializes a Status object from a long.

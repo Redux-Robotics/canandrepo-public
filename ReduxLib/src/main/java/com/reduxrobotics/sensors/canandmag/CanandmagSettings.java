@@ -26,7 +26,7 @@ import com.reduxrobotics.canand.CanandSettings;
 /// 
 /// enc.setSettings(new CanandmagSettings()
 ///     .setPositionFramePeriod(0) // disables position readings
-///     .setVelocityFramePeriod(0.10) // sets the rate of velocity measurements to every 20 ms
+///     .setVelocityFramePeriod(0.020) // sets the rate of velocity measurements to every 20 ms
 ///     .setInvertDirection(true) // inverts the encoder direction
 /// );
 /// // enc.setSettings will block by default for up to 350 ms to confirm all values were set.
@@ -107,7 +107,7 @@ public class CanandmagSettings extends CanandSettings {
 
     /// Sets the position frame period in seconds. 
     /// 
-    /// By factory default, position frames are sent every 20 milliseconds (period=0.10)
+    /// By factory default, position frames are sent every 20 milliseconds (period=0.02)
     /// If 0 is passed in, position frames will be disabled and the methods 
     /// {@link Canandmag#getPosition()} and {@link Canandmag#getAbsPosition()} will not 
     /// return new values.
@@ -122,7 +122,7 @@ public class CanandmagSettings extends CanandSettings {
 
     /// Sets the velocity frame period in seconds. 
     /// 
-    /// By factory default, velocity frames are sent every 20 milliseconds (period=0.10)
+    /// By factory default, velocity frames are sent every 20 milliseconds (period=0.02)
     /// If 0 is passed in, velocity frames will be disabled and {@link Canandmag#getVelocity()}
     /// will not return new values.
     /// 

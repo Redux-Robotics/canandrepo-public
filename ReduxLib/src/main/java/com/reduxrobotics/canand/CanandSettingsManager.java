@@ -100,7 +100,7 @@ public class CanandSettingsManager<T extends CanandSettings> {
         /// @param out byte array
         public void toByteArray(byte[] out) {
             for (int i = 0; i < Math.min(6, out.length); i++) {
-                out[i] = (byte) ((value >> (i << 8)) & 0xff);
+                out[i] = (byte) ((value >> (i * 8)) & 0xff);
             }
         }
 
@@ -145,7 +145,7 @@ public class CanandSettingsManager<T extends CanandSettings> {
                 }
                 settingsSubset = subset;
                 sendSettingCommand(settingCmdIndex);
-                success = waitSubsetReceived(subset, missingTimeout);
+                success = waitSubsetReceived(subset, timeout);
             }
             if (success || missingAttempts < 1 || missingTimeout <= 0) return getKnownSettings();
         }
@@ -162,10 +162,10 @@ public class CanandSettingsManager<T extends CanandSettings> {
 
     private synchronized boolean waitSubsetReceived(int[] subset, double timeout) {
         try {
-            double before = CanandUtils.getFPGATimestamp();
+            double deadline = CanandUtils.getFPGATimestamp() + timeout;
             //System.out.println("before: " + before);
             while (!subsetReceived(subset)) {
-                if (CanandUtils.getFPGATimestamp() - before > timeout) return false;
+                if (CanandUtils.getFPGATimestamp() > deadline) return false;
                 this.wait((long) (timeout * 1000));
             }
         } catch (InterruptedException e) { return subsetReceived(subset); }
@@ -319,10 +319,10 @@ public class CanandSettingsManager<T extends CanandSettings> {
     /// @return true if all settings suceeded
     private boolean waitAllSettings(double timeout) {
         try {
-            double before = CanandUtils.getFPGATimestamp();
+            double deadline = CanandUtils.getFPGATimestamp() + timeout;
             while (!knownSettings.allSettingsReceived()) {
                 // timeout check
-                if (CanandUtils.getFPGATimestamp() - before > timeout) return false;
+                if (CanandUtils.getFPGATimestamp() > deadline) return false;
                 this.wait((long) (timeout * 1000));
             }
         } catch (InterruptedException e) { return false; }
@@ -389,7 +389,7 @@ public class CanandSettingsManager<T extends CanandSettings> {
         dev.sendCANMessage(CanandDeviceDetails.Msg.kSetSetting, 
             (settingId & 0xff) | 
             ((value & 0xffffffffffffL) << 8) | 
-            ((flags & 0xff) << 56),
+            (((long) flags & 0xff) << 56),
         8);
     }
 

@@ -25,7 +25,7 @@ import com.reduxrobotics.canand.CanandSettings;
 /// 
 /// canandcolor.setSettings(new CanandcolorSettings()
 ///     .setProximityFramePeriod(0) // disables proximity reading updates
-///     .setColorFramePeriod(0.10) // sets the rate of color measurements to every 20 ms
+///     .setColorFramePeriod(0.020) // sets the rate of color measurements to every 20 ms
 ///     .setColorIntegrationPeriod(ColorPeriod.k25ms) // sets the color integration period to 25 milliseconds 
 /// );
 /// // canandcolor.setSettings will block by default for up to 350 ms to confirm all values were set.
@@ -109,7 +109,7 @@ public class CanandcolorSettings extends CanandSettings {
 
     /// Sets the color frame period in seconds. 
     /// 
-    /// By factory default, color frames are broadcast every 25 milliseconds (period=0.15). 
+    /// By factory default, color frames are broadcast every 25 milliseconds (period=0.025). 
     /// If 0 is passed in, color frames will be disabled and {@link Canandcolor#getColor()} and
     /// other color-reading methods will not return new values.
     /// 

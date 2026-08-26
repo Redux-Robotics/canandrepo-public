@@ -130,7 +130,7 @@ public final class RGBDigoutConfig extends DigoutConfig {
     /// @param seconds The minimum number of seconds. The default value is 0 (zero time required)
     /// @return calling object
     public RGBDigoutConfig setColorInRangeFor(double seconds) {
-        this.proximityDebounce = seconds;
+        this.colorDebounce = seconds;
         return this;
     }
     

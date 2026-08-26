@@ -326,12 +326,12 @@ class Canandgyro : public redux::canand::CanandDevice{
     /**
      * Sets a new yaw without recalibrating the Canandgyro.
      * Blocks for up to 50 milliseconds by default to confirm the transaction.
-     * @param yaw new yaw angle in rotations
+     * @param yaw new yaw angle in rotations. Note that whole turn values larger than +32767/-32768 will be wrapped. 
      * @param timeout the timeout in seconds to block to confirm the transaction (set 0 to not block)
      * @param retries the number of retries for the set pose operation.
      * @return true if a confirmation was received or the timeout is zero
      */
-    bool SetYaw(wpi::units::turn_t yaw, wpi::units::second_t timeout = 20_ms, uint32_t retries = 5);
+    bool SetYaw(wpi::units::turn_t yaw, wpi::units::second_t timeout = 50_ms, uint32_t retries = 5);
 
 
     // functions related to diagonstic data

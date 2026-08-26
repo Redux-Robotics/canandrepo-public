@@ -60,7 +60,7 @@ import com.reduxrobotics.frames.LongFrame;
 /// // set the color sensor integration to happen over 100 milliseconds
 /// settings.setColorIntegrationPeriod(ColorPeriod.k100ms); 
 /// canandcolor.setSettings(settings, 0.10); // apply the new settings to the device, with maximum 
-///                                           // 20 ms timeout per settings op
+///                                          // 100 ms timeout 
 /// 
 /// // Faults
 /// canandcolor.clearStickyFaults(); // clears all sticky faults (including the power cycle flag). 
@@ -547,6 +547,7 @@ public class Canandcolor extends CanandDevice {
             case CanandcolorDetails.Msg.kDigitalOutput: {
                 if (msg.getLength() != CanandcolorDetails.Msg.kDlc_DigitalOutput) break;
                 digout.updateData(msg.getDataAsLong(), timestamp);
+                break;
             }
             case CanandcolorDetails.Msg.kStatus: {
                 if (msg.getLength() != CanandcolorDetails.Msg.kDlc_Status) break;
