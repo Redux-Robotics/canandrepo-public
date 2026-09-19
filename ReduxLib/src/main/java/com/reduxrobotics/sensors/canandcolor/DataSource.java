@@ -12,21 +12,21 @@ package com.reduxrobotics.sensors.canandcolor;
 /// functions like {@link Canandcolor#getProximity()} or {@link Canandcolor#getColor()}.
 public enum DataSource implements DigoutPinConfig {
     /// Zero value (always reads zero)
-    kZero(0),
+    ZERO(0),
     /// Proximity value
-    kProximity(1),
+    PROXIMITY(1),
     /// Red reading
-    kRed(2),
+    RED(2),
     /// Green reading
-    kGreen(3),
+    GREEN(3),
     /// Blue reading
-    kBlue(4),
+    BLUE(4),
     /// Hue reading
-    kHue(5),
+    HUE(5),
     /// Saturation reading
-    kSaturation(6),
+    SATURATION(6),
     /// Value reading
-    kValue(7);
+    VALUE(7);
     private int index;
     DataSource(int index) { this.index = index; } 
 
@@ -34,14 +34,14 @@ public enum DataSource implements DigoutPinConfig {
     /// @return the associated index number for the enum.
     public int getIndex() { return index; }
     private static final DataSource map[] = {
-        kZero,
-        kProximity, 
-        kRed, 
-        kGreen, 
-        kBlue, 
-        kHue,
-        kSaturation,
-        kValue};
+        ZERO,
+        PROXIMITY, 
+        RED, 
+        GREEN, 
+        BLUE, 
+        HUE,
+        SATURATION,
+        VALUE};
 
     /// Fetches the enum associated with the index value.
     /// @param v int containing index value -- if index > max value, the modulo is used

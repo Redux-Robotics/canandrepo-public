@@ -56,13 +56,13 @@ import com.reduxrobotics.frames.Frame;
 public enum DigoutFrameTrigger {
 
     /// Disable all extra digout logic-triggered frame packets for the digout channel.
-    kDisabled(0),
+    DISABLED(0),
     /// Send a message when the digout channel value changes from false to true.
-    kRising(1),
+    RISING(1),
     /// Send a message when the digout channel value changes from true to false.
-    kFalling(2),
+    FALLING(2),
     /// Send a message when the digout channle value changes at all.
-    kRisingAndFalling(3);
+    RISING_AND_FALLING(3);
 
     private int index;
     DigoutFrameTrigger(int index) { this.index = index; }
@@ -76,11 +76,11 @@ public enum DigoutFrameTrigger {
     /// @return a valid value. If invalid, returns disabled.
     public static DigoutFrameTrigger fromIndex(int idx) {
         return switch (idx) {
-            case 0 -> kDisabled;
-            case 1 -> kRising;
-            case 2 -> kFalling;
-            case 3 -> kRisingAndFalling;
-            default -> kDisabled;
+            case 0 -> DISABLED;
+            case 1 -> RISING;
+            case 2 -> FALLING;
+            case 3 -> RISING_AND_FALLING;
+            default -> DISABLED;
         };
     }
 

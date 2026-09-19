@@ -187,23 +187,23 @@ public class CanandcolorSettings extends CanandSettings {
     /// 
     /// These pins can be set into one of two or three modes:
     /// 
-    /// * output disabled, by passing in {@link DigoutPinConfig#kDisabled} 
-    /// * output the value from the digout channel by passing in {@link DigoutPinConfig#kDigoutLogicActiveHigh}
-    /// or {@link DigoutPinConfig#kDigoutLogicActiveLow}
-    /// * (only supported on {@link DigoutChannel.Index#kDigout2 kDigout2}) a duty cycle (PWM) output of values 
+    /// * output disabled, by passing in {@link DigoutPinConfig#DISABLED} 
+    /// * output the value from the digout channel by passing in {@link DigoutPinConfig#DIGOUT_LOGIC_ACTIVE_HIGH}
+    /// or {@link DigoutPinConfig#DIGOUT_LOGIC_ACTIVE_LOW}
+    /// * (only supported on {@link DigoutChannel.Index#CHANNEL_2 kDigout2}) a duty cycle (PWM) output of values 
     /// from either the color or proximity sensor, by passing in a {@link DataSource}) object
     /// 
     /// See {@link DigoutChannel#configureOutputPin(DigoutPinConfig)} for how to pass in a {@link DigoutPinConfig}.
     /// 
-    /// @param digout the channel to configure (either {@link DigoutChannel.Index#kDigout1} or 
-    ///               {@link DigoutChannel.Index#kDigout2}).
+    /// @param digout the channel to configure (either {@link DigoutChannel.Index#CHANNEL_1} or 
+    ///               {@link DigoutChannel.Index#CHANNEL_2}).
     ///               Note that channel 1 does not support duty cycle output.
     /// @param config a {@link DigoutPinConfig} specifying how the digout should output if at all.
     /// @return the calling object, so these calls can be chained
     public CanandcolorSettings setDigoutPinConfig(DigoutChannel.Index digout, DigoutPinConfig config) {
-        int idx = (digout == DigoutChannel.Index.kDigout1) ? CanandcolorDetails.Stg.kDigout1OutputConfig
+        int idx = (digout == DigoutChannel.Index.CHANNEL_1) ? CanandcolorDetails.Stg.kDigout1OutputConfig
                                                           : CanandcolorDetails.Stg.kDigout2OutputConfig;
-        if (config instanceof DataSource && digout == DigoutChannel.Index.kDigout1) {
+        if (config instanceof DataSource && digout == DigoutChannel.Index.CHANNEL_1) {
             throw new IllegalArgumentException("Digout 1 does not support duty cycle GPIO output!");
         }
         values.put(idx, config.toOutputSettingData());
@@ -216,13 +216,13 @@ public class CanandcolorSettings extends CanandSettings {
     /// {@link #setDigoutPinConfig(DigoutChannel.Index, DigoutPinConfig)} is disabled or set to duty cycle output.
     /// This allows user code to quickly react to digout logic purely over CAN without needing direct GPIO digital I/O connections.
     /// 
-    /// @param digout the digout to configure (either {@link DigoutChannel.Index#kDigout1} or 
-    ///     {@link DigoutChannel.Index#kDigout2})
+    /// @param digout the digout to configure (either {@link DigoutChannel.Index#CHANNEL_1} or 
+    ///     {@link DigoutChannel.Index#CHANNEL_2})
     /// @param trg digout message trigger
     /// @return the calling object, so these calls can be chained
     /// @see DigoutFrameTrigger
     public CanandcolorSettings setDigoutFrameTrigger(DigoutChannel.Index digout, DigoutFrameTrigger trg) {
-        int idx = (digout == DigoutChannel.Index.kDigout1) ? CanandcolorDetails.Stg.kDigout1MessageOnChange
+        int idx = (digout == DigoutChannel.Index.CHANNEL_1) ? CanandcolorDetails.Stg.kDigout1MessageOnChange
                                                           : CanandcolorDetails.Stg.kDigout2MessageOnChange;
         values.put(idx, (long) trg.getIndex());
         return this;
@@ -329,8 +329,8 @@ public class CanandcolorSettings extends CanandSettings {
     /// @return the {@link DigoutPinConfig} or {@link Optional#empty} if unset
     public Optional<DigoutPinConfig> getDigoutPinConfig(DigoutChannel.Index digout) {
         Long data = values.get(switch (digout) {
-            case kDigout1 -> CanandcolorDetails.Stg.kDigout1OutputConfig;
-            case kDigout2 -> CanandcolorDetails.Stg.kDigout2OutputConfig;
+            case CHANNEL_1 -> CanandcolorDetails.Stg.kDigout1OutputConfig;
+            case CHANNEL_2 -> CanandcolorDetails.Stg.kDigout2OutputConfig;
         }); 
         if (data == null) return Optional.empty();
         return Optional.of(DigoutPinConfig.fromSettingData(data));
@@ -341,8 +341,8 @@ public class CanandcolorSettings extends CanandSettings {
     /// @return the {@link DigoutFrameTrigger} or {@link Optional#empty} if unset
     public Optional<DigoutFrameTrigger> getDigoutFrameTrigger(DigoutChannel.Index digout) {
         Long data = values.get(switch (digout) {
-            case kDigout1 -> CanandcolorDetails.Stg.kDigout1MessageOnChange;
-            case kDigout2 -> CanandcolorDetails.Stg.kDigout2MessageOnChange;
+            case CHANNEL_1 -> CanandcolorDetails.Stg.kDigout1MessageOnChange;
+            case CHANNEL_2 -> CanandcolorDetails.Stg.kDigout2MessageOnChange;
         }); 
         if (data == null) return Optional.empty();
         return Optional.of(DigoutFrameTrigger.fromIndex(data.intValue()));

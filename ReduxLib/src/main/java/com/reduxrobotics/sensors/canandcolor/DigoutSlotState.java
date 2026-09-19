@@ -34,7 +34,7 @@ public class DigoutSlotState implements StructSerializable {
     /// @param digout The digital output whose value is to be returned
     /// @return the boolean state of that digital output
     public boolean getDigoutChannelValue(DigoutChannel.Index digout) {
-        if (digout == DigoutChannel.Index.kDigout1) {
+        if (digout == DigoutChannel.Index.CHANNEL_1) {
             return CanandcolorDetails.Msg.extractDigitalOutput_Digout1State(field);
         } else {
             return CanandcolorDetails.Msg.extractDigitalOutput_Digout2State(field);
@@ -48,7 +48,7 @@ public class DigoutSlotState implements StructSerializable {
     /// @param digout The digital output whose value is to be returned
     /// @return the boolean state of that digital output
     public boolean getStickyDigoutValue(DigoutChannel.Index digout) {
-        if (digout == DigoutChannel.Index.kDigout1) {
+        if (digout == DigoutChannel.Index.CHANNEL_1) {
             return CanandcolorDetails.Msg.extractDigitalOutput_Digout1Sticky(field);
         } else {
             return CanandcolorDetails.Msg.extractDigitalOutput_Digout2Sticky(field);
@@ -64,7 +64,7 @@ public class DigoutSlotState implements StructSerializable {
     public boolean getDigoutSlotValue(DigoutChannel.Index digout, int slot) {
         if (slot < 0 || slot > 15) throw new IllegalArgumentException("Condition slot index must be between 0-15 inclusive!");
         // this is the byte of the digout field
-        int subfield = ((digout == DigoutChannel.Index.kDigout1) 
+        int subfield = ((digout == DigoutChannel.Index.CHANNEL_1) 
             ? CanandcolorDetails.Msg.extractDigitalOutput_Digout1Cond(field) 
             : CanandcolorDetails.Msg.extractDigitalOutput_Digout2Cond(field)
         );
@@ -75,7 +75,7 @@ public class DigoutSlotState implements StructSerializable {
     /// @param digout the digital output associated with the slots
     /// @return slot bitfield
     public int getDigoutSlotBitfield(DigoutChannel.Index digout) {
-        if (digout == DigoutChannel.Index.kDigout1) {
+        if (digout == DigoutChannel.Index.CHANNEL_1) {
             return CanandcolorDetails.Msg.extractDigitalOutput_Digout1Cond(field);
         } else {
             return CanandcolorDetails.Msg.extractDigitalOutput_Digout2Cond(field);

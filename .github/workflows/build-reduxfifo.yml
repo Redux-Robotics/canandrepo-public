@@ -18,17 +18,17 @@ jobs:
         include:
           - artifact-name: Systemcore
             container: wpilib/systemcore-cross-debian:trixie
-            build-options: "headers linuxsystemcore"
+            reduxfifo-targets: "linuxsystemcore"
             reduxfifo-features: "systemcore"
             reduxlib-options: "-Ponlylinuxsystemcore"
           - artifact-name: LinuxArm64
             container: wpilib/aarch64-cross-debian:trixie
-            build-options: "headers linuxarm64"
+            reduxfifo-targets: "linuxarm64"
             reduxfifo-features: "simulation"
             reduxlib-options: "-Ponlylinuxarm64"
           - artifact-name: LinuxX86-64
             container: wpilib/systemcore-cross-debian:trixie
-            build-options: "headers linuxx86-64"
+            reduxfifo-targets: "linuxx86-64"
             reduxfifo-features: "simulation"
             reduxlib-options: "-Pskiplinuxsystemcore"
 
@@ -49,9 +49,9 @@ jobs:
         with:
           rustflags: "" # just put the artifacts in the bag
           cache-key: ${{ matrix.artifact-name }}
-          cache-workspaces: "crates -> crates/target\nreduxfifo -> reduxfifo/target\nreduxfifo/xtask -> reduxfifo/xtask/target"
+          cache-workspaces: "crates -> target\nreduxfifo -> target\nreduxfifo/xtask -> target"
       - name: Build maven artifact
-        run: echo "$PATH" && cd reduxfifo && cargo xtask ${{ matrix.build-options }} -- --no-default-features --features ${{ matrix.reduxfifo-features }}
+        run: echo "$PATH" && cd reduxfifo && cargo xtask headers ${{ matrix.reduxfifo-targets }} -- --no-default-features --features ${{ matrix.reduxfifo-features }}
       - name: Build with Gradle
         run: ./gradlew publish -PreleaseMode -Pskiplinuxarm32 ${{ matrix.reduxlib-options }}
         working-directory: ReduxLib
@@ -73,16 +73,25 @@ jobs:
         include:
           - os: windows-latest
             runner: blacksmith-2vcpu-windows-2025
-            artifact-name: Windows
-            architecture: x64
-            build-options: "windowsx86-64"
+            artifact-name: WindowsX86-64
+            java-architecture: x64
+            reduxfifo-targets: "windowsx86-64"
             reduxfifo-features: "simulation"
+            reduxlib-options: "-Ponlywindowsx86-64"
+          - os: windows-latest
+            runner: windows-2025-vs2026
+            artifact-name: WindowsArm64
+            java-architecture: x64
+            reduxfifo-targets: "windowsarm64"
+            reduxfifo-features: "simulation"
+            reduxlib-options: "-Ponlywindowsarm64 -Pbuildwinarm64"
           - os: macos-26
             runner: blacksmith-6vcpu-macos-latest
             artifact-name: macOS
-            architecture: aarch64
-            build-options: "osxuniversal"
+            java-architecture: aarch64
+            reduxfifo-targets: "osxuniversal"
             reduxfifo-features: "simulation"
+            reduxlib-options: "-Pbuildalldesktop"
     name: "Build Vendordep - ${{ matrix.artifact-name }}"
     runs-on: "${{ matrix.runner }}"
     steps:
@@ -100,21 +109,22 @@ jobs:
       - uses: actions-rust-lang/setup-rust-toolchain@v1
         with:
           rustflags: ""
-          cache-workspaces: "crates -> crates/target\nreduxfifo -> reduxfifo/target\nreduxfifo/xtask -> reduxfifo/xtask/target"
+          cache-key: ${{ matrix.artifact-name }}
+          cache-workspaces: "crates -> target\nreduxfifo -> target\nreduxfifo/xtask -> target"
       - uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: 25
-          architecture: ${{ matrix.architecture }}
+          architecture: ${{ matrix.java-architecture }}
       - name: Build ReduxFIFO
-        run: cargo xtask headers ${{ matrix.build-options }} -- --no-default-features --features ${{ matrix.reduxfifo-features }}
+        run: cargo xtask headers ${{ matrix.reduxfifo-targets }} -- --no-default-features --features ${{ matrix.reduxfifo-features }}
         working-directory: reduxfifo
       - uses: actions/upload-artifact@v7
         with:
           name: ReduxFIFO-${{ matrix.artifact-name }}
           path: reduxfifo/target/maven
       - name: Build ReduxLib with Gradle
-        run: ./gradlew publish -PreleaseMode -Pbuildalldesktop
+        run: ./gradlew publish -PreleaseMode ${{ matrix.reduxlib-options }}
         working-directory: ReduxLib
       - uses: actions/upload-artifact@v7
         with:

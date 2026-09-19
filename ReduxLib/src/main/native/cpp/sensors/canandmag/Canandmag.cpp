@@ -1,11 +1,11 @@
 // Copyright (c) Bagholders of Redux Robotics and other contributors.
 // This is open source and can be modified and shared under the Mozilla Public License v2.0.
 
-#include "redux/sensors/Canandmag.h"
-#include "redux/canand/CanandEventLoop.h"
-#include "redux/canand/CanandUtils.h"
-#include "redux/canand/CanandDevice.h"
-#include "redux/canand/MessageBus.h"
+#include "redux/sensors/Canandmag.hpp"
+#include "redux/canand/CanandEventLoop.hpp"
+#include "redux/canand/CanandUtils.hpp"
+#include "redux/canand/CanandDevice.hpp"
+#include "redux/canand/MessageBus.hpp"
 #include <wpi/system/Timer.hpp>
 #include <wpi/hal/Errors.h>
 #include <string.h>
@@ -40,10 +40,8 @@ namespace redux::sensors::canandmag {
             throw std::out_of_range("new relative position is not in the range [0.0..1.0) turns"); 
         
         if (!ephemeral && setAbsPositionWarning.feed()) {
-            fmt::println(stderr,  
-                ("Calling SetAbsPosition() at high frequency will quickly wear out the Canandmag's internal flash.\n"\
-                "Consider either using SetPosition() instead or passing in ephemeral=true to not write to flash.")
-            );
+            std::cerr << std::format("Calling SetAbsPosition() at high frequency will quickly wear out the Canandmag's internal flash.\n"\
+                "Consider either using SetPosition() instead or passing in ephemeral=true to not write to flash.");
         }
 
         uint8_t flags = (ephemeral) ? redux::canand::SettingFlags::kEphemeral : 0;

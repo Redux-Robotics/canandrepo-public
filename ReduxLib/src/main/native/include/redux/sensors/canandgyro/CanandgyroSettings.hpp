@@ -7,7 +7,7 @@
 #include <optional>
 #include <wpi/units/time.hpp>
 #include <wpi/units/angle.hpp>
-#include "redux/canand/CanandSettings.h"
+#include "redux/canand/CanandSettings.hpp"
 
 namespace redux::sensors::canandgyro {
 
@@ -46,7 +46,7 @@ namespace redux::sensors::canandgyro {
  * Canandgyro canandgyro{0};
  * CanandgyroSettings stg = canandgyro.GetSettings();
  * if (stg.AllSettingsReceived()) { // check for timeout
- *   fmt::print("status frame period: {}\n", *stg.GetStatusFramePeriod()); // print the status frame period (usually 1000 ms)
+ *   std::cout << std::format("status frame period: {}\n", *stg.GetStatusFramePeriod()); // print the status frame period (usually 1000 ms)
  * }
  * ```
  * 

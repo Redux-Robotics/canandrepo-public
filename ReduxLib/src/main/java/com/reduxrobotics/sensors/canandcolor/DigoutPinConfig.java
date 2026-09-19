@@ -7,26 +7,26 @@ package com.reduxrobotics.sensors.canandcolor;
 /// 
 /// Digout pins can be set into one of three modes:
 /// 
-/// * disabled (via {@link #kDisabled})  
+/// * disabled (via {@link #DISABLED})  
 /// * outputting high or low depending on the values of digout slots that combine to form a boolean expression 
-///   (via {@link #kDigoutLogicActiveLow} and {@link #kDigoutLogicActiveHigh} -- for more information, see {@link DigoutChannel})
+///   (via {@link #DIGOUT_LOGIC_ACTIVE_LOW} and {@link #DIGOUT_LOGIC_ACTIVE_HIGH} -- for more information, see {@link DigoutChannel})
 /// * a duty cycle/PWM output of values from either the color or proximity sensor via {@link DataSource} (only works on digout 2) 
 /// 
 /// See {@link DigoutChannel#configureOutputPin(DigoutPinConfig)} for example usage.
 public sealed interface DigoutPinConfig permits DataSource, DigoutPinConfig.RawConfigValue {
 
     /// Disables all output on this digout GPIO pin.
-    public static final DigoutPinConfig kDisabled = new RawConfigValue(
+    public static final DigoutPinConfig DISABLED = new RawConfigValue(
         CanandcolorDetails.Stg.constructDigout2OutputConfig(CanandcolorDetails.Enums.DigoutOutputConfig.kDisabled, 0)
     );
 
     /// Sets the digout GPIO pin to use the associated {@link DigoutChannel digout channel's} value, with 3.3v as true and 0v as false.
-    public static final DigoutPinConfig kDigoutLogicActiveHigh = new RawConfigValue(
+    public static final DigoutPinConfig DIGOUT_LOGIC_ACTIVE_HIGH = new RawConfigValue(
         CanandcolorDetails.Stg.constructDigout2OutputConfig(CanandcolorDetails.Enums.DigoutOutputConfig.kDigoutLogicActiveHigh, 0)
     );
 
     /// Sets the digout GPIO pin to use the associated {@link DigoutChannel digout channel's} value, with 0v as true and 3.3v as false.
-    public static final DigoutPinConfig kDigoutLogicActiveLow = new RawConfigValue(
+    public static final DigoutPinConfig DIGOUT_LOGIC_ACTIVE_LOW = new RawConfigValue(
         CanandcolorDetails.Stg.constructDigout2OutputConfig(CanandcolorDetails.Enums.DigoutOutputConfig.kDigoutLogicActiveLow, 0)
     );
 
@@ -59,13 +59,13 @@ public sealed interface DigoutPinConfig permits DataSource, DigoutPinConfig.RawC
     /// @return config object
     public static DigoutPinConfig fromSettingData(long value) {
         return switch (CanandcolorDetails.Stg.extractDigout2OutputConfig_OutputConfig(value)) {
-            case CanandcolorDetails.Enums.DigoutOutputConfig.kDisabled -> kDisabled;
-            case CanandcolorDetails.Enums.DigoutOutputConfig.kDigoutLogicActiveHigh-> kDigoutLogicActiveHigh;
-            case CanandcolorDetails.Enums.DigoutOutputConfig.kDigoutLogicActiveLow -> kDigoutLogicActiveLow;
+            case CanandcolorDetails.Enums.DigoutOutputConfig.kDisabled -> DISABLED;
+            case CanandcolorDetails.Enums.DigoutOutputConfig.kDigoutLogicActiveHigh-> DIGOUT_LOGIC_ACTIVE_HIGH;
+            case CanandcolorDetails.Enums.DigoutOutputConfig.kDigoutLogicActiveLow -> DIGOUT_LOGIC_ACTIVE_LOW;
             case CanandcolorDetails.Enums.DigoutOutputConfig.kDutyCycleOutput -> DataSource.fromIndex(
                 CanandcolorDetails.Stg.extractDigout2OutputConfig_PwmDataSource(value)
             );
-            default -> kDisabled;
+            default -> DISABLED;
         };
     }
 }

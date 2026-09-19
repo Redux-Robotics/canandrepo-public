@@ -3,7 +3,7 @@
 
 package com.reduxrobotics.canand;
 
-import org.wpilib.driverstation.Alert;
+import org.wpilib.util.Alert;
 
 /// Class that yells at the user if {@link #feed} is called too often in too short a succession.
 /// 
@@ -17,15 +17,17 @@ public class CooldownWarning {
 
     /// Constructor.
     /// 
+    /// @param dev the device this is associated with
+    /// @param key cooldown key
     /// @param warning The warning to report to the driverstation
     /// @param thresholdSeconds Maximum number of seconds that need to pass between the first and last calls
     /// @param thresholdCount Number of calls that must pass within thresholdSeconds to trigger the warning
-    public CooldownWarning(String warning, double thresholdSeconds, int thresholdCount) {
+    public CooldownWarning(CanandDevice dev, String key, String warning, double thresholdSeconds, int thresholdCount) {
         if (thresholdCount == 0) {
             throw new IllegalArgumentException("BUG: CooldownWarning should be called with nonzero thresholdCount");
         }
         this.thresholdSeconds = thresholdSeconds;
-        this.alert = CanandUtils.canandAlert(warning, Alert.Level.HIGH);
+        this.alert = CanandUtils.canandAlert(dev, key, warning, Alert.Level.HIGH);
         count = new double[thresholdCount];
         for (int i = 0; i < count.length; i++) {
             count[i] = 0; 

@@ -8,16 +8,17 @@
 #include <cstdlib>
 #include <string.h>
 #include <exception>
-#include "redux/canand/CanandEventLoop.h"
-#include "redux/canand/CanandMessage.h"
+#include "redux/canand/CanandEventLoop.hpp"
+#include "redux/canand/CanandMessage.hpp"
 #include "ReduxCore.h"
 #include "ReduxFIFO.h"
 #include <wpi/units/time.hpp>
 #include <wpi/system/Notifier.hpp>
 #include <wpi/hal/Errors.h>
 #include <wpi/system/Timer.hpp>
-#include "fmt/format.h"
 #include <atomic>
+#include <iostream>
+#include <format>
 
 static std::thread run_thread;
 static bool running = false;
@@ -47,7 +48,7 @@ public:
     std::vector<DeviceEntry> listeners;
 
     void run() {
-        fmt::print("[ReduxLib] CanandEventLoop started.\n");
+        std::cout << std::format("[ReduxLib] CanandEventLoop started.\n");
         struct ReduxFIFO_Message* msgbuf = ReduxCore_AllocateBuffer(32);
         size_t messages_read = 0;
 
@@ -67,14 +68,14 @@ public:
                                 device.HandleMessage(msg);
                             }
                         } catch (std::exception& exc) {
-                            fmt::println(stderr,  "Exception in CanandEventLoop message listener:\n{}", exc.what());
+                            std::cerr << std::format("Exception in CanandEventLoop message listener:\n{}\n", exc.what());
                         }
                     }
                 }
             }
         }
         ReduxCore_DeallocateBuffer(msgbuf, 32);
-        fmt::print("[ReduxLib] CanandEventLoop exit.\n");
+        std::cout << std::format("[ReduxLib] CanandEventLoop exit.\n");
     }       
 
     void shutdown() {
@@ -87,9 +88,9 @@ private:
 static CanandEventLoop event_loop{};
 
 static void report_missing_device(redux::canand::CanandDevice& device) {
-    fmt::println(stderr,
-            "{} possibly disconnected from bus -- check robot wiring and/or frame periods!",
-            device.GetDeviceName());
+    std::cerr << std::format(
+        "{} possibly disconnected from bus -- check robot wiring and/or frame periods!",
+        device.GetDeviceName());
 }
 static void device_checker_task() {
     std::lock_guard<std::mutex> guard(thread_lock);

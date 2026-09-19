@@ -1,9 +1,9 @@
-#include "redux/canand/MessageBus.h"
-#include "redux/canand/CanandEventLoop.h"
+#include "redux/canand/MessageBus.hpp"
+#include "redux/canand/CanandEventLoop.hpp"
 #include "ReduxCore.h"
 #include "ReduxFIFO.h"
 #include <stdexcept>
-#include <fmt/format.h>
+#include <format>
 
 namespace redux::canand {
     MessageBus MessageBus::ByBusString(std::string busString) {
@@ -13,10 +13,10 @@ namespace redux::canand {
         ReduxFIFO_Status status = ReduxFIFO_OpenBus(busString.c_str(), &bus);
         if (status != 0) {
             const char* msg = ReduxFIFO_ErrorMessage(status);
-            throw std::runtime_error(fmt::format("Failed to open bus `{}`: {}", busString, msg));
+            throw std::runtime_error(std::format("Failed to open bus `{}`: {}", busString, msg));
         } else {
             if (ReduxCore_OpenBusById(bus) < 0) {
-                throw std::runtime_error(fmt::format("Failed to open bus `{}`: event loop not initialized", busString));
+                throw std::runtime_error(std::format("Failed to open bus `{}`: event loop not initialized", busString));
             }
 
             return MessageBus{bus};

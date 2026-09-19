@@ -215,6 +215,10 @@ impl Backend for WebSocketBackend {
     fn max_packet_size(&self) -> usize {
         64
     }
+
+    fn describe(&self) -> String {
+        format!("websocket:{}", self.base_url)
+    }
 }
 
 impl BackendOpen for WebSocketBackend {

@@ -190,11 +190,7 @@ public class ReduxJNI {
   /// @return bus address.
   static native int openBusByString(String busAddress);
 
-  /// Opens or gets a bus by id.
-  /// 
-  /// @param busId bus address.
-  /// @return bus address.
-  static native int openBusById(int busId);
+  static native String describeBus(int busId);
 
   static native long newRepeater();
 

@@ -2,12 +2,13 @@
 // This is open source and can be modified and shared under the Mozilla Public License v2.0.
 
 #include <string.h>
-#include "redux/canand/CanandDevice.h"
-#include "redux/canand/CanandUtils.h"
+#include "redux/canand/CanandDevice.hpp"
+#include "redux/canand/CanandUtils.hpp"
 #include "ReduxCore.h"
 #include <chrono>
 #include <wpi/system/Timer.hpp>
-#include <fmt/format.h>
+#include <format>
+#include <iostream>
 #include <cstdio>
 
 
@@ -18,9 +19,9 @@ void CanandDevice::CheckReceivedFirmwareVersion() {
     std::lock_guard<std::mutex> guard(settingRecvLock);
     if (!receivedFirmwareVersion.has_value()) {
         // yell that the device may not be on bus
-        fmt::println(stderr, 
+        std::cerr << std::format( 
             "{} did not respond to a firmware version check"
-            "-- is the device powered and connected to the robot?", 
+            "-- is the device powered and connected to the robot?\n", 
             GetDeviceName()
         );
         return;
@@ -29,9 +30,9 @@ void CanandDevice::CheckReceivedFirmwareVersion() {
     CanandFirmwareVersion version = *receivedFirmwareVersion;
     CanandFirmwareVersion minVersion = GetMinimumFirmwareVersion();
     if (version.ToSettingData() < minVersion.ToSettingData()) {
-        fmt::println(stderr, 
+        std::cerr << std::format( 
         "{} is running too old firmware (v{}.{}.{}) < minimum v{}.{}.{})"
-        "-- please update the device at to avoid unforeseen errors!",
+        "-- please update the device at to avoid unforeseen errors!\n",
         GetDeviceName(),
         version.year, version.minor, version.patch,
         minVersion.year, minVersion.minor, minVersion.patch);
@@ -57,7 +58,7 @@ void CanandDevice::PreHandleMessage(CanandMessage& msg) {
 }
 
 std::string CanandDevice::GetDeviceName() {
-    return fmt::format("{}[device_id={}]", GetDeviceClassName(), GetAddress().GetDeviceId());
+    return std::format("{}[device_id={}]", GetDeviceClassName(), GetAddress().GetDeviceId());
 }
 
 }

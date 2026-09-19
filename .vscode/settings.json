@@ -22,12 +22,12 @@
         "**/target": true
     },
     "terminal.integrated.env.windows": {
-        "JAVA_HOME": "C:\\Users\\Public\\wpilib\\2027_alpha5\\jdk"
+        "JAVA_HOME": "C:\\Users\\Public\\wpilib\\2027_alpha7\\jdk"
     },
     "terminal.integrated.env.osx": {
-        "JAVA_HOME": "${env:HOME}/wpilib/2027_alpha5/jdk"
+        "JAVA_HOME": "${env:HOME}/.wpilib/2027_alpha7/jdk"
     },
     "terminal.integrated.env.linux": {
-        "JAVA_HOME": "${env:HOME}/wpilib/2027_alpha5/jdk"
+        "JAVA_HOME": "${env:HOME}/.local/share/wpilib/2027_alpha7/jdk"
     }
 }

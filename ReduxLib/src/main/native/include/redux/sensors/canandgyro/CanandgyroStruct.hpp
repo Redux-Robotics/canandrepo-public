@@ -2,9 +2,9 @@
 // This is open source and can be modified and shared under the Mozilla Public License v2.0.
 
 #pragma once
-#include "redux/sensors/canandgyro/CanandgyroFaults.h"
-#include "redux/sensors/canandgyro/CanandgyroData.h"
-#include "redux/sensors/canandgyro/CanandgyroStatus.h"
+#include "redux/sensors/canandgyro/CanandgyroFaults.hpp"
+#include "redux/sensors/canandgyro/CanandgyroData.hpp"
+#include "redux/sensors/canandgyro/CanandgyroStatus.hpp"
 #include <wpi/util/struct/Struct.hpp>
 
 namespace wpi::util {

@@ -69,7 +69,7 @@ public class DigoutChannel {
     }
 
     /// Returns the index of this digout channel.
-    /// @return channel index (either {@link DigoutChannel.Index#kDigout1} or {@link DigoutChannel.Index#kDigout2})
+    /// @return channel index (either {@link DigoutChannel.Index#CHANNEL_1} or {@link DigoutChannel.Index#CHANNEL_2})
     public DigoutChannel.Index channelIndex() {
         return channelIndex;
     }
@@ -83,7 +83,7 @@ public class DigoutChannel {
     /// @return digout channel value.
     public boolean getValue() {
         long data = parent.getDigoutFrame().getData();
-        if (channelIndex == DigoutChannel.Index.kDigout1) {
+        if (channelIndex == DigoutChannel.Index.CHANNEL_1) {
             return CanandcolorDetails.Msg.extractDigitalOutput_Digout1State(data);
         } else {
             return CanandcolorDetails.Msg.extractDigitalOutput_Digout2State(data);
@@ -101,7 +101,7 @@ public class DigoutChannel {
     /// @return sticky digout channel value.
     public boolean getStickyValue() {
         long data = parent.getDigoutFrame().getData();
-        if (channelIndex == DigoutChannel.Index.kDigout1) {
+        if (channelIndex == DigoutChannel.Index.CHANNEL_1) {
             return CanandcolorDetails.Msg.extractDigitalOutput_Digout1Sticky(data);
         } else {
             return CanandcolorDetails.Msg.extractDigitalOutput_Digout2Sticky(data);
@@ -125,7 +125,7 @@ public class DigoutChannel {
             throw new IllegalArgumentException("slot index must be between 0-15 inclusive"); 
         }
         int stgIdx = CanandcolorDetails.Stg.kDigout1Config0 - slotIndex;
-        if (channelIndex == DigoutChannel.Index.kDigout2) {
+        if (channelIndex == DigoutChannel.Index.CHANNEL_2) {
             stgIdx -= 16;
         }
 
@@ -289,10 +289,10 @@ public class DigoutChannel {
     /// 
     /// These pins can be set into one of two or three modes:
     /// 
-    /// * output disabled, by passing in {@link DigoutPinConfig#kDisabled} 
-    /// * output the value from the digout channel by passing in {@link DigoutPinConfig#kDigoutLogicActiveHigh}
-    ///   or {@link DigoutPinConfig#kDigoutLogicActiveLow}
-    /// * (only supported on {@link DigoutChannel.Index#kDigout2 kDigout2}) a duty cycle (PWM) output of values 
+    /// * output disabled, by passing in {@link DigoutPinConfig#DISABLED} 
+    /// * output the value from the digout channel by passing in {@link DigoutPinConfig#DIGOUT_LOGIC_ACTIVE_HIGH}
+    ///   or {@link DigoutPinConfig#DIGOUT_LOGIC_ACTIVE_LOW}
+    /// * (only supported on {@link DigoutChannel.Index#CHANNEL_2 kDigout2}) a duty cycle (PWM) output of values 
     ///   from either the color or proximity sensor, by passing in a {@link DataSource}) object
     /// 
     /// Some usage examples:
@@ -332,11 +332,11 @@ public class DigoutChannel {
     /// @return true on known set success.
     /// @see #configureOutputPin(DigoutPinConfig)
     public boolean configureOutputPin(DigoutPinConfig config, double timeout, int attempts) {
-        if (config instanceof DataSource && channelIndex == DigoutChannel.Index.kDigout1) {
+        if (config instanceof DataSource && channelIndex == DigoutChannel.Index.CHANNEL_1) {
             throw new IllegalArgumentException("Digout 1 does not support duty cycle GPIO output!");
         }
 
-        int idx = (channelIndex == DigoutChannel.Index.kDigout1) 
+        int idx = (channelIndex == DigoutChannel.Index.CHANNEL_1) 
                   ? CanandcolorDetails.Stg.kDigout1OutputConfig
                   : CanandcolorDetails.Stg.kDigout2OutputConfig;
         boolean success = false;
@@ -378,7 +378,7 @@ public class DigoutChannel {
     /// @return true on known set success. This method attempts 3 tries at a 20 ms timeout.
     /// @see #configureFrameTrigger(DigoutFrameTrigger)
     public boolean configureFrameTrigger(DigoutFrameTrigger trigger, double timeout, int attempts) {
-        int idx = (channelIndex == DigoutChannel.Index.kDigout1) 
+        int idx = (channelIndex == DigoutChannel.Index.CHANNEL_1) 
                   ? CanandcolorDetails.Stg.kDigout1MessageOnChange
                   : CanandcolorDetails.Stg.kDigout2MessageOnChange;
 
@@ -408,7 +408,7 @@ public class DigoutChannel {
             throw new IllegalArgumentException("slot index must be between 0-15 inclusive"); 
         }
         int stgIdx = CanandcolorDetails.Stg.kDigout1Config0 - slotIndex;
-        if (channelIndex == DigoutChannel.Index.kDigout2) {
+        if (channelIndex == DigoutChannel.Index.CHANNEL_2) {
             stgIdx -= 16;
         }
 
@@ -432,8 +432,8 @@ public class DigoutChannel {
     /// This clears any configuration previously set by {@link #configureSlots(DigoutConfig)}.
     public void clearAllDigoutSlots() {
         stg.sendSettingCommand(switch(channelIndex) {
-            case kDigout1 -> CanandcolorDetails.Enums.SettingCommand.kClearDigout1;
-            case kDigout2 -> CanandcolorDetails.Enums.SettingCommand.kClearDigout2;
+            case CHANNEL_1 -> CanandcolorDetails.Enums.SettingCommand.kClearDigout1;
+            case CHANNEL_2 -> CanandcolorDetails.Enums.SettingCommand.kClearDigout2;
             // unreachable
             default -> CanandcolorDetails.Enums.SettingCommand.kClearDigout1;
         });
@@ -443,9 +443,9 @@ public class DigoutChannel {
     /// @see DigoutChannel
     public enum Index {
         /// The first digital output channel.
-        kDigout1,
+        CHANNEL_1,
         /// The second digital output channel.
-        kDigout2;
+        CHANNEL_2;
     }
 
 }

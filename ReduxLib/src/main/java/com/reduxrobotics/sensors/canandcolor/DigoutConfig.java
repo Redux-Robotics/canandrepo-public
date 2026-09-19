@@ -26,20 +26,20 @@ public sealed abstract class DigoutConfig permits HSVDigoutConfig, RGBDigoutConf
     /// Returns the digout chains used in {@link DigoutChannel#configureSlotsAdvanced(DigoutChain... chains)}
     /// @return digout chain array
     DigoutChain[] getDigoutChains() {
-        DataSource redOrHue = isHSV() ? DataSource.kHue : DataSource.kRed;
-        DataSource greenOrSat = isHSV() ? DataSource.kSaturation : DataSource.kGreen;
-        DataSource blueOrValue = isHSV() ? DataSource.kValue : DataSource.kBlue;
+        DataSource redOrHue = isHSV() ? DataSource.HUE : DataSource.RED;
+        DataSource greenOrSat = isHSV() ? DataSource.SATURATION : DataSource.GREEN;
+        DataSource blueOrValue = isHSV() ? DataSource.VALUE : DataSource.BLUE;
 
         DigoutChain[] ret = {
             DigoutChain.start()
-                .lessThanEqualTo(DataSource.kProximity, proximityHigh) // slot 0
+                .lessThanEqualTo(DataSource.PROXIMITY, proximityHigh) // slot 0
                 .and()
-                .greaterThanEqualTo(DataSource.kProximity, proximityLow) // slot 1
+                .greaterThanEqualTo(DataSource.PROXIMITY, proximityLow) // slot 1
             .finish(),
             DigoutChain.start().prevChainTrueFor(proximityDebounce).finish(), // slot 2
             DigoutChain.start()
                 .lessThanEqualTo(redOrHue, redOrHueHigh) // slot 3
-                .join((redOrHueHigh < redOrHueLow && isHSV()) ? NextSlotAction.kOrWithNextSlot : NextSlotAction.kAndWithNextSlot)
+                .join((redOrHueHigh < redOrHueLow && isHSV()) ? NextSlotAction.OR_WITH_NEXT_SLOT : NextSlotAction.AND_WITH_NEXT_SLOT)
                 .greaterThanEqualTo(redOrHue, redOrHueLow) // slot 4
                 .and()
                 .lessThanEqualTo(greenOrSat, greenOrSatHigh) // slot 5

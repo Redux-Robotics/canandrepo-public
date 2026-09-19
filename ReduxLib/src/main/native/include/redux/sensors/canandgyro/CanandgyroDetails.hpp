@@ -5,8 +5,8 @@
 #include <cinttypes>
 #include <vector>
 #include <cstring>
-#include "redux/canand/CanandUtils.h"
-#include "redux/canand/CanandAddress.h"
+#include "redux/canand/CanandUtils.hpp"
+#include "redux/canand/CanandAddress.hpp"
 
 /**
  * Canandgyro protocol-level definitions.

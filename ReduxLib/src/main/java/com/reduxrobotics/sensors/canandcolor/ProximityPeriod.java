@@ -10,13 +10,13 @@ package com.reduxrobotics.sensors.canandcolor;
 /// Longer integration periods increase sensitivity but shorter integration periods have faster sample rates.
 public enum ProximityPeriod {
     /// 5 millisecond update period.
-    k5ms(CanandcolorDetails.Enums.DistanceIntegrationPeriod.kPeriod5Ms),
+    PERIOD_5_MS(CanandcolorDetails.Enums.DistanceIntegrationPeriod.kPeriod5Ms),
     /// 10 millisecond update period.
-    k10ms(CanandcolorDetails.Enums.DistanceIntegrationPeriod.kPeriod10Ms),
+    PERIOD_10_MS(CanandcolorDetails.Enums.DistanceIntegrationPeriod.kPeriod10Ms),
     /// 20 millisecond update period.
-    k20ms(CanandcolorDetails.Enums.DistanceIntegrationPeriod.kPeriod20Ms),
+    PERIOD_20_MS(CanandcolorDetails.Enums.DistanceIntegrationPeriod.kPeriod20Ms),
     /// 40 millisecond update period.
-    k40ms(CanandcolorDetails.Enums.DistanceIntegrationPeriod.kPeriod40Ms);
+    PERIOD_40_MS(CanandcolorDetails.Enums.DistanceIntegrationPeriod.kPeriod40Ms);
     private int index;
     ProximityPeriod(int index) { this.index = index; }
 
@@ -25,11 +25,11 @@ public enum ProximityPeriod {
     /// @return a valid enum. If the index value is invalid it will return the default.
     public static ProximityPeriod fromIndex(int idx) { 
         switch (idx) {
-            case CanandcolorDetails.Enums.DistanceIntegrationPeriod.kPeriod5Ms: { return ProximityPeriod.k5ms; }
-            case CanandcolorDetails.Enums.DistanceIntegrationPeriod.kPeriod10Ms: { return ProximityPeriod.k10ms; }
-            case CanandcolorDetails.Enums.DistanceIntegrationPeriod.kPeriod20Ms: { return ProximityPeriod.k20ms; }
-            case CanandcolorDetails.Enums.DistanceIntegrationPeriod.kPeriod40Ms: { return ProximityPeriod.k40ms; }
-            default: { return ProximityPeriod.k20ms; }
+            case CanandcolorDetails.Enums.DistanceIntegrationPeriod.kPeriod5Ms: { return ProximityPeriod.PERIOD_5_MS; }
+            case CanandcolorDetails.Enums.DistanceIntegrationPeriod.kPeriod10Ms: { return ProximityPeriod.PERIOD_10_MS; }
+            case CanandcolorDetails.Enums.DistanceIntegrationPeriod.kPeriod20Ms: { return ProximityPeriod.PERIOD_20_MS; }
+            case CanandcolorDetails.Enums.DistanceIntegrationPeriod.kPeriod40Ms: { return ProximityPeriod.PERIOD_40_MS; }
+            default: { return ProximityPeriod.PERIOD_20_MS; }
         }
     }
 

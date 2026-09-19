@@ -357,4 +357,11 @@ impl Backend for RdxUsbBackend {
     fn max_packet_size(&self) -> usize {
         64
     }
+
+    fn describe(&self) -> String {
+        format!(
+            "rdxusb:{}.{:04x}.{:04x}.{}",
+            self.params.channel, self.params.vid, self.params.pid, self.params.serial
+        )
+    }
 }

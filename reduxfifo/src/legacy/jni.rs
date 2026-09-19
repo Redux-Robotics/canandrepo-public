@@ -6,8 +6,8 @@ use crate::{
         ReduxCore_AllocateBuffer, ReduxCore_BatchEnqueueCANMessages,
         ReduxCore_BatchWaitForCANMessages, ReduxCore_CloseBus, ReduxCore_CloseLog,
         ReduxCore_DeallocateBuffer, ReduxCore_DeallocateRepeater, ReduxCore_NewRepeater,
-        ReduxCore_OpenBusById, ReduxCore_OpenBusByString, ReduxCore_OpenLog,
-        ReduxCore_UpdateRepeater, ReduxCore_WaitForCANMessage, ReduxFIFOMessage,
+        ReduxCore_OpenBusByString, ReduxCore_OpenLog, ReduxCore_UpdateRepeater,
+        ReduxCore_WaitForCANMessage, ReduxFIFOMessage,
     },
     subsystems::repeater::Repeater,
 };
@@ -15,7 +15,7 @@ use fifocore::ReduxFIFOVersion;
 use jni::{
     JNIEnv,
     objects::{JByteArray, JByteBuffer, JClass, JString},
-    sys::{jint, jlong},
+    sys::{jint, jlong, jstring},
 };
 
 //
@@ -277,16 +277,41 @@ pub extern "system" fn Java_com_reduxrobotics_canand_ReduxJNI_openBusByString<'l
             return -1;
         }
     };
-    ReduxCore_OpenBusByString(bus_str.as_ptr()) as jint
+    let value = ReduxCore_OpenBusByString(bus_str.as_ptr());
+    if value < 0 {
+        let _ = env.throw_new(
+            REDUXJNI_EXCEPTION,
+            fifocore::error::Error::err_code(value).to_string(),
+        );
+    }
+    value as jint
 }
 
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_reduxrobotics_canand_ReduxJNI_openBusById<'local>(
-    _env: JNIEnv<'local>,
+pub extern "system" fn Java_com_reduxrobotics_canand_ReduxJNI_describeBus<'local>(
+    mut env: JNIEnv<'local>,
     _class: JClass<'local>,
     bus_id: jint,
-) -> jint {
-    ReduxCore_OpenBusById(bus_id as u16) as jint
+) -> jstring {
+    let Some(descriptor) = crate::INSTANCE.describe_bus(bus_id as u16) else {
+        env.throw_new(
+            "java/lang/IllegalArgumentException",
+            format!("Invalid bus id: {bus_id}"),
+        )
+        .ok();
+        return core::ptr::null_mut();
+    };
+    match env.new_string(descriptor) {
+        Ok(o) => o.into_raw(),
+        Err(e) => {
+            env.throw_new(
+                "java/lang/RuntimeException",
+                format!("Could not create bus descriptor string: {e}"),
+            )
+            .ok();
+            core::ptr::null_mut()
+        }
+    }
 }
 
 #[unsafe(no_mangle)]

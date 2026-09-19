@@ -1,8 +1,8 @@
 // Copyright (c) Bagholders of Redux Robotics and other contributors.
 // This is open source and can be modified and shared under the Mozilla Public License v2.0.
 
-#include "redux/sensors/Canandmag.h"
-#include "redux/sensors/canandmag/CanandmagStruct.h"
+#include "redux/sensors/Canandmag.hpp"
+#include "redux/sensors/canandmag/CanandmagStruct.hpp"
 #include <wpi/util/struct/Struct.hpp>
 
 namespace wpi::util {

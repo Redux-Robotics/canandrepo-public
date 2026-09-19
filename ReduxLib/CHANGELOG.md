@@ -1,7 +1,18 @@
 # 2027.0.0-alpha-7
 
+## Added
+
+Windows arm64 desktop sim builds are now supported.
+
+## Changed
+
+* [Java/C++] The CAN bus ID now takes a `CANPort` instead of a raw integer index.
+* [C++] Headers are now universally `.hpp`. ReduxFIFO headers remain `.h` as they expose a pure C ABI.
+* [ReduxFIFO] `socketcan.fd` backend has been dropped in favor of dynamically figuring out if the bus is a CAN-FD bus.
+
 ## Bug fixes
 
+* [Configurator] Made the bus sorting more consistent
 * [Java] Add `MessageBus.hashCode` to match `MessageBus.equals`
 * [Java] Apply warning text to `CooldownWarning`
 * [Java] Fix a bunch of incorrect doc comments all over the codebase

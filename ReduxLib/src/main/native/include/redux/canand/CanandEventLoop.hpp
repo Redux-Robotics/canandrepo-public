@@ -2,7 +2,7 @@
 // This is open source and can be modified and shared under the Mozilla Public License v2.0.
 
 #pragma once
-#include "CanandDevice.h"
+#include "CanandDevice.hpp"
 
 namespace redux::canand {
     /** Adds a CanandDevice to the Canand packet event loop, allowing it to receive and process CAN packets.

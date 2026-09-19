@@ -3,6 +3,8 @@
 
 package com.reduxrobotics.sensors.canandmag;
 
+import org.wpilib.hardware.bus.CANPort;
+
 import com.reduxrobotics.canand.*;
 import com.reduxrobotics.frames.ByteArrayFrame;
 import com.reduxrobotics.frames.DoubleFrame;
@@ -89,24 +91,24 @@ public class Canandmag extends CanandDevice {
     protected ByteArrayFrame<CanandmagStatus> status = new ByteArrayFrame<CanandmagStatus>(4, 0.0, CanandmagStatus.invalid(), CanandmagStatus::fromByteArray);
 
 
-    private CanandAddress addr;
+    private final CanandAddress addr;
     //private Settings knownSettings = new CanandmagSettings();
-    private CanandSettingsManager<CanandmagSettings> stg;
+    private final CanandSettingsManager<CanandmagSettings> stg;
 
 
     /// Conversion factor from velocity packet ticks per second to rotations per second.
-    public static final double kCountsPerRotationPerSecond = 1024;
+    public static final double COUNTS_PER_ROTATION_PER_SECOND = 1024;
 
     /// Conversion factor for number of position packet ticks per rotation.
-    public static final double kCountsPerRotation = 16384;
+    public static final double COUNTS_PER_ROTATION = 16384;
 
-    /// Instantiates a new Canandmag object. 
+    /// Instantiates a new Canandmag object on onboard CAN bus 0.
     /// 
     /// This object will be constant with respect to whatever CAN id assigned to it, so if a device 
     /// changes id it may change which device this object reads from.
     /// @param devID the device id to use [0..63]
     public Canandmag(int devID) {
-        this(devID, 0);
+        this(devID, CANPort.CAN_S0);
     }
 
     /// Instantiates a new Canandmag object.
@@ -115,19 +117,22 @@ public class Canandmag extends CanandDevice {
     /// changes id it may change which device this object reads from.
     /// 
     /// @param devID the device id to use [0..=63]
-    /// @param busID the CAN bus ID to use [0..=4]
-    public Canandmag(int devID, int busID) {
-        this(devID, "socketcan:can_s" + busID);
+    /// @param bus the CAN bus to use.
+    public Canandmag(int devID, CANPort bus) {
+        this(devID, "socketcan:" + CanandUtils.canPortBus(bus));
     }
 
     /// Instantiates a new Canandmag with a given bus string.
+    /// 
+    /// This is primarily meant for non-robot users; you probably want the override that takes `CANPort`.
+    /// 
     /// @param devID the device id assigned to it.
     /// @param bus a bus string.
     public Canandmag(int devID, String bus) {
-        super();
         // 7 is a "gear tooth sensor"
         // the product ID is 0
         addr = new CanandAddress(bus, 7, devID);
+        super();
         stg = new CanandSettingsManager<>(this, CanandmagSettings::new);
         CanandUtils.reportUsage("Canandmag", bus, devID);
     }
@@ -169,7 +174,7 @@ public class Canandmag extends CanandDevice {
     public boolean setPosition(double newPosition, double timeout) {
         if (newPosition < -131072 || newPosition >= 131072) 
             throw new IllegalArgumentException(String.format("new relative position %f is not in the range [-131072..131072)", newPosition)); 
-        long newPos = (long) (newPosition * kCountsPerRotation);
+        long newPos = (long) (newPosition * COUNTS_PER_ROTATION);
         return stg.confirmSetSetting(CanandmagDetails.kStg_RelativePosition, newPos, timeout, 0).isValid();
     }
 
@@ -186,10 +191,7 @@ public class Canandmag extends CanandDevice {
         return setPosition(newPosition, 0.10);
     }
 
-    private CooldownWarning setAbsPositionWarning = new CooldownWarning(
-        "Calling setAbsPosition() at high frequency will quickly wear out the Canandmag's internal flash.\n" + 
-        "Consider either using setPosition() instead or passing in ephemeral=true to not write to flash.",
-        1, 5);
+    private CooldownWarning setAbsPositionWarning = null;
 
     /// Sets the new absolute position value for the encoder which will (by default) persist across reboots.
     /// 
@@ -203,12 +205,22 @@ public class Canandmag extends CanandDevice {
             throw new IllegalArgumentException(
                 String.format("new absolute position %f is not in the range [0..1)", newPosition));
         }
-        long newPos = (long) (newPosition * kCountsPerRotation);
+        long newPos = (long) (newPosition * COUNTS_PER_ROTATION);
         // the 1 in byte 3 specifies to set the zero offset so the read out position will be the new
         // specified position
         int flags = CanandSettingsManager.kFlag_Ephemeral;
         if (!ephemeral) {
             flags = 0;
+            if (setAbsPositionWarning == null) {
+                setAbsPositionWarning = new CooldownWarning(
+                    this,
+                    "setAbsPositionCooldown",
+                    "Calling setAbsPosition() at high frequency will quickly wear out the Canandmag's internal flash.\n" + 
+                    "Consider either using setPosition() instead or passing in ephemeral=true to not write to flash.",
+                    1,
+                    5
+                );
+            }
             setAbsPositionWarning.feed();
         }
         return stg.confirmSetSetting(CanandmagDetails.kStg_ZeroOffset, (long) (newPos & 0x3fff | 0x10000), timeout, flags).isValid();
@@ -246,7 +258,7 @@ public class Canandmag extends CanandDevice {
     /// pressing the physical zeroing button on the encoder.
     /// 
     /// This will wait up to 100 ms to each of the absolute and relative positions total.
-    // (realistically less)
+    /// (realistically less)
     /// @return true on success, false on timeout
     public boolean zeroAll() {
         return zeroAll(0.10);
@@ -579,15 +591,15 @@ public class Canandmag extends CanandDevice {
             case CanandmagDetails.kMsg_PositionOutput: {
                 if (msg.getLength() != 6) break;
                 position.updateData(
-                    CanandUtils.extractLong(data, 0, 32, true) / kCountsPerRotation, timestamp);
+                    CanandUtils.extractLong(data, 0, 32, true) / COUNTS_PER_ROTATION, timestamp);
                 absPosition.updateData(
-                    CanandUtils.extractLong(data, 34, 48, false) / kCountsPerRotation, timestamp);
+                    CanandUtils.extractLong(data, 34, 48, false) / COUNTS_PER_ROTATION, timestamp);
                 break;
             }
             case CanandmagDetails.kMsg_VelocityOutput: {
                 if (msg.getLength() != 3) break;
                 velocity.updateData(
-                    CanandUtils.extractLong(data, 0, 22, true) / kCountsPerRotationPerSecond, timestamp);
+                    CanandUtils.extractLong(data, 0, 22, true) / COUNTS_PER_ROTATION_PER_SECOND, timestamp);
                 break;
             }
             case CanandmagDetails.kMsg_Status: {

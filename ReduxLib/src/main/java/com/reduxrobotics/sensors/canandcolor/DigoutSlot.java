@@ -89,7 +89,7 @@ package com.reduxrobotics.sensors.canandcolor;
 /// 8. A 21-bit signed "additive immidiate" added to the scaled RHS data source
 /// 
 /// Digout slots are stored as settings in the Canandcolor's firmware. Each slot has an addressible setting index.
-/// Both {@link DigoutChannel.Index#kDigout1} and {@link DigoutChannel.Index#kDigout1} have their own independent set of digout slots.
+/// Both {@link DigoutChannel.Index#CHANNEL_1} and {@link DigoutChannel.Index#CHANNEL_1} have their own independent set of digout slots.
 /// 
 /// The integer immidiates can be computed from scaled [0..1] magnitudes (as they are used in this vendor library) via
 /// the {@link #computeAdditiveImmidiate(double)}, {@link #computeMultiplicativeImmidiate(double)}, and {@link #computeTimingImmidiate(double)}
@@ -113,16 +113,16 @@ package com.reduxrobotics.sensors.canandcolor;
 /// milliseconds = (scalingImmidiate + 1) / 256 * rhsDataSource + additiveImmidiate
 /// </pre>
 /// 
-/// and the rhsDataSource should be set to {@link DataSource#kZero}.
+/// and the rhsDataSource should be set to {@link DataSource#ZERO}.
 /// 
 /// If the invert flag is set, then the above conditions have their output run through a NOT operation.
 /// 
 /// ### Digout chains
 /// 
 /// Digout slots can be grouped into "chains" by specifying their {@link NextSlotAction next slot action} field.
-/// Each chain is comprised of adjacent slots that are joined together with {@link NextSlotAction#kAndWithNextSlot},
-/// {@link NextSlotAction#kOrWithNextSlot}, or {@link NextSlotAction#kXorWithNextSlot} until a slot specifies
-/// {@link NextSlotAction#kTerminateChain}. 
+/// Each chain is comprised of adjacent slots that are joined together with {@link NextSlotAction#AND_WITH_NEXT_SLOT},
+/// {@link NextSlotAction#OR_WITH_NEXT_SLOT}, or {@link NextSlotAction#XOR_WITH_NEXT_SLOT} until a slot specifies
+/// {@link NextSlotAction#TERMINATE_CHAIN}. 
 /// **Each chain must be true for the overall digital output value to be true,** and this behavior can be used to gate
 /// entire expressions around time requirements (e.g. for debouncing reasons)
 /// 
@@ -245,13 +245,13 @@ class DigoutSlot {
     public static DigoutSlot disabled() {
         return new DigoutSlot(
             false,
-            NextSlotAction.kTerminateChain,
+            NextSlotAction.TERMINATE_CHAIN,
             false,
-            DigoutOperation.kEquals,
+            DigoutOperation.EQUALS,
             0,
             0,
-            DataSource.kZero,
-            DataSource.kZero
+            DataSource.ZERO,
+            DataSource.ZERO
         );
     }
 

@@ -225,7 +225,7 @@ impl OperatingSystem {
     pub const fn release_artifacts(&self) -> &'static [Binary] {
         match self {
             OperatingSystem::Linux => &[Binary::StrippedSoLib],
-            OperatingSystem::Windows => &[Binary::WinDll],
+            OperatingSystem::Windows => &[Binary::WinDll, Binary::WinLib],
             OperatingSystem::Mac => &[Binary::DyLib],
         }
     }

@@ -3,7 +3,7 @@
 
 #pragma once
 #include <cstdint>
-#include "DigoutPinConfig.h"
+#include "DigoutPinConfig.hpp"
 
 namespace redux::sensors::canandcolor {
 

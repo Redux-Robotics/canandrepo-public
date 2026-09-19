@@ -3,7 +3,7 @@
 
 #include <algorithm>
 
-#include "redux/sensors/canandcolor/CanandcolorSettings.h"
+#include "redux/sensors/canandcolor/CanandcolorSettings.hpp"
 
 namespace redux::sensors::canandcolor {
   using namespace details;

@@ -50,6 +50,7 @@ pub trait MessageBackend: Send + core::fmt::Debug {
     fn max_packet_size(&self) -> usize;
 
     fn set_logger(&mut self, logger: LoggerTx);
+    fn describe(&self) -> String;
 }
 
 /// this is what `backends/*.rs` actually implements
@@ -91,6 +92,8 @@ pub trait Backend: core::fmt::Debug + Send {
     fn params_match(&self, params: &str) -> bool;
     /// The maximum packet size for this message backend.
     fn max_packet_size(&self) -> usize;
+    /// Describe the backend in a user-readable form.
+    fn describe(&self) -> String;
 }
 
 #[derive(Debug, Clone, Default)]
@@ -375,5 +378,9 @@ where
         let mut ses_table = self.ses_table.lock();
         ses_table.logger = logger.clone();
         self.logger = logger;
+    }
+
+    fn describe(&self) -> String {
+        self.backend.describe()
     }
 }

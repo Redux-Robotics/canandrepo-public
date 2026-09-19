@@ -19,7 +19,7 @@ versionYear = version.split(".")[0]
 fileName = "ReduxLib_" + versionYear + ".json"
 
 if version.startswith("2027.0.0-alpha-"):
-    versionYear = "2027_alpha5"
+    versionYear = "2027_alpha7"
 
 
 if __name__ == "__main__":
@@ -66,7 +66,8 @@ if __name__ == "__main__":
                     "linuxx86-64",
                     "linuxarm64",
                     "osxuniversal",
-                    "windowsx86-64"
+                    "windowsx86-64",
+                    "windowarm64"
                 ]
             }
         ],
@@ -85,7 +86,8 @@ if __name__ == "__main__":
                     "linuxx86-64",
                     "linuxarm64",
                     "osxuniversal",
-                    "windowsx86-64"
+                    "windowsx86-64",
+                    "windowarm64"
                 ]
             },
             {
@@ -101,7 +103,8 @@ if __name__ == "__main__":
                     "linuxx86-64",
                     "linuxarm64",
                     "osxuniversal",
-                    "windowsx86-64"
+                    "windowsx86-64",
+                    "windowarm64"
                 ]
             }
         ]

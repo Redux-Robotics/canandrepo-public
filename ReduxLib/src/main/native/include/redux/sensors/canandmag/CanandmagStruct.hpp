@@ -2,8 +2,8 @@
 // This is open source and can be modified and shared under the Mozilla Public License v2.0.
 
 #pragma once
-#include "redux/sensors/canandmag/CanandmagFaults.h"
-#include "redux/sensors/canandmag/CanandmagStatus.h"
+#include "redux/sensors/canandmag/CanandmagFaults.hpp"
+#include "redux/sensors/canandmag/CanandmagStatus.hpp"
 #include <wpi/util/struct/Struct.hpp>
 
 namespace wpi::util {

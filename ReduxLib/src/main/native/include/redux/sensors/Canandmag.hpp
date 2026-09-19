@@ -11,17 +11,17 @@
 #include <wpi/units/angular_velocity.hpp>
 #include <wpi/units/time.hpp>
 #include <wpi/units/temperature.hpp>
-#include "redux/canand/CanandDevice.h"
-#include "redux/canand/CanandEventLoop.h"
-#include "redux/canand/CanandSettingsManager.h"
-#include "redux/canand/CooldownWarning.h"
-#include "redux/canand/MessageBus.h"
-#include "redux/frames/Frame.h"
+#include "redux/canand/CanandDevice.hpp"
+#include "redux/canand/CanandEventLoop.hpp"
+#include "redux/canand/CanandSettingsManager.hpp"
+#include "redux/canand/CooldownWarning.hpp"
+#include "redux/canand/MessageBus.hpp"
+#include "redux/frames/Frame.hpp"
 
-#include "redux/sensors/canandmag/CanandmagDetails.h"
-#include "redux/sensors/canandmag/CanandmagFaults.h"
-#include "redux/sensors/canandmag/CanandmagSettings.h"
-#include "redux/sensors/canandmag/CanandmagStatus.h"
+#include "redux/sensors/canandmag/CanandmagDetails.hpp"
+#include "redux/sensors/canandmag/CanandmagFaults.hpp"
+#include "redux/sensors/canandmag/CanandmagSettings.hpp"
+#include "redux/sensors/canandmag/CanandmagStatus.hpp"
 
 /**
  * Namespace for all classes relating to the Canandmag
@@ -80,7 +80,7 @@ namespace redux::sensors::canandmag {
  * // this flag will always be true on boot until the sticky faults have been cleared, 
  * // so if this prints true the encoder has rebooted sometime between ClearStickyFaults and now.
  * CanandmagFaults faults = canandmag.GetStickyFaults(); // fetches faults
- * fmt::print("Encoder rebooted: {}\n", faults.powerCycle);
+ * std::cout << std::format("Encoder rebooted: {}\n", faults.powerCycle);
  * 
  * // Timestamped data
  * redux::frames::FrameData<wpi::units::turn_t> posFrameData = canandmag.GetPositionFrame().GetFrameData(); // gets current position + timestamp together
@@ -94,6 +94,16 @@ class Canandmag : public redux::canand::CanandDevice{
     /**
      * Constructor with the device's id. This object will be constant with respect to whatever CAN id assigned to it,
      * so if a device changes id it may change which device this object reads from.
+     * @param canID the device id to use
+     * @param bus the CAN bus to use.
+    */
+    Canandmag(int canID, wpi::CANPort bus) : Canandmag(canID, "socketcan:" + redux::canand::utils::canPortBus(bus)) {}
+
+    /**
+     * Constructor with the device's id. This object will be constant with respect to whatever CAN id assigned to it,
+     * so if a device changes id it may change which device this object reads from.
+     *
+     * This is primarily meant for non-robot users; you probably want the override that takes `wpi::CANPort`.
      * @param canID the device id to use
      * @param bus the message bus to use. Defaults to "socketcan:can_s0"
     */
@@ -291,7 +301,7 @@ class Canandmag : public redux::canand::CanandDevice{
      * CanandmagSettings stg = enc.GetSettingsAsync();
      * if (stg.AllSettingsReceived()) {
      *   // do something with the returned settings
-     *   fmt::print("Encoder velocity frame period: {}\n", *stg.GetVelocityFramePeriod());
+     *   std::cout << std::format("Encoder velocity frame period: {}\n", *stg.GetVelocityFramePeriod());
      * }
      * ```
      * 

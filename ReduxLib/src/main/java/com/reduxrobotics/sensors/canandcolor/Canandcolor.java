@@ -3,6 +3,8 @@
 
 package com.reduxrobotics.sensors.canandcolor;
 
+import org.wpilib.hardware.bus.CANPort;
+
 import com.reduxrobotics.canand.*;
 import com.reduxrobotics.frames.DoubleFrame;
 import com.reduxrobotics.frames.Frame;
@@ -99,13 +101,13 @@ public class Canandcolor extends CanandDevice {
     private final DigoutChannel digout1;
     private final DigoutChannel digout2;
 
-    /// Instantiates a new Canandcolor object. 
+    /// Instantiates a new Canandcolor object on CAN bus 0.
     /// 
     /// This object will be constant with respect to whatever CAN id assigned to it, so if a device 
     /// changes id it may change which device this object reads from.
     /// @param devID the device id to use [0..63]
     public Canandcolor(int devID) {
-        this(devID, 0);
+        this(devID, CANPort.CAN_S0);
     }
 
     /// Instantiates a new Canandcolor object.
@@ -114,23 +116,26 @@ public class Canandcolor extends CanandDevice {
     /// changes id it may change which device this object reads from.
     /// 
     /// @param devID the device id to use [0..=63]
-    /// @param busID the CAN bus ID to use [0..=4]
-    public Canandcolor(int devID, int busID) {
-        this(devID, "socketcan:can_s" + busID);
+    /// @param bus the CAN bus to use.
+    public Canandcolor(int devID, CANPort bus) {
+        this(devID, "socketcan:" + CanandUtils.canPortBus(bus));
     }
 
     /// Instantiates a new Canandcolor with a given bus string.
+    /// 
+    /// This is primarily meant for non-robot users; you probably want the override that takes `CANPort`.
+    /// 
     /// @param devID the device id assigned to it.
     /// @param bus a bus string.
     public Canandcolor(int devID, String bus) {
-        super();
         // 6 is a "ultrasonic sensor" -- of course neither onboard sensor IC is ultrasonic 
         // (but has similar refresh rates to one ;w;)
         // the product ID is 0
         addr = new CanandAddress(bus, 6, devID);
+        super();
         stg = new CanandSettingsManager<>(this, CanandcolorSettings::new);
-        digout1 = new DigoutChannel(this, DigoutChannel.Index.kDigout1);
-        digout2 = new DigoutChannel(this, DigoutChannel.Index.kDigout2);
+        digout1 = new DigoutChannel(this, DigoutChannel.Index.CHANNEL_1);
+        digout2 = new DigoutChannel(this, DigoutChannel.Index.CHANNEL_2);
 
         CanandUtils.reportUsage("Canandcolor", bus, devID);
     }

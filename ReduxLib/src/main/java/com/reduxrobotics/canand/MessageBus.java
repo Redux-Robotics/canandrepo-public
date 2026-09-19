@@ -3,6 +3,8 @@
 
 package com.reduxrobotics.canand;
 
+import org.wpilib.hardware.bus.CANPort;
+
 /// Class representing CAN buses that may exist on a robot.
 public class MessageBus {
     private int fd;
@@ -13,14 +15,10 @@ public class MessageBus {
 
     /// Returns an object representing the specified SystemCore bus index.
     /// 
-    /// @param idx bus index.
-    /// @return object
-    public static MessageBus getSystemCoreBus(int idx) {
-        if (idx >= 0 && idx < 5) {
-            return new MessageBus(idx);
-        } else {
-            throw new IllegalArgumentException("bus index must be between 0 and 4 inclusive");
-        }
+    /// @param port the port
+    /// @return a message bus.
+    public static MessageBus fromCanPort(CANPort port) {
+        return byBusString("socketcan:" + CanandUtils.canPortBus(port));
     }
 
     /// Returns an object corresponding to a specific bus descriptor value.
@@ -43,6 +41,7 @@ public class MessageBus {
     /// @param busString bus string.
     /// @return bus object
     public static MessageBus byBusString(String busString) {
+        CanandEventLoop.getInstance();
         return new MessageBus(ReduxJNI.openBusByString(busString));
     }
 
@@ -60,6 +59,12 @@ public class MessageBus {
     @Override
     public boolean equals(Object other) {
         return other instanceof MessageBus && getDescriptor() == ((MessageBus) other).getDescriptor();
+    }
+
+    /// Describe the message bus, assuming it is valid.
+    /// @return a bus description string
+    public String describe() {
+        return ReduxJNI.describeBus(fd);
     }
 
     @Override

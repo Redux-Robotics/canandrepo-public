@@ -3,7 +3,7 @@
 
 package com.reduxrobotics.canand;
 
-import org.wpilib.driverstation.Alert;
+import org.wpilib.util.Alert;
 
 /// Base class for Redux CAN devices. 
 /// The ReduxLib vendordep does all CAN message parsing in the Java/C++ classes themselves, rather
@@ -30,13 +30,15 @@ public abstract class CanandDevice implements AutoCloseable {
     protected double lastMessageTs = Double.NEGATIVE_INFINITY;
 
     /// Device reachability alert storage.
-    protected Alert reachabilityAlert = CanandUtils.canandAlert(Alert.Level.MEDIUM);
+    protected Alert reachabilityAlert;
     /// Firmware age alert storage.
-    protected Alert firmwareAgeAlert = CanandUtils.canandAlert(Alert.Level.HIGH);
+    protected Alert firmwareAgeAlert;
 
     /// Default constructor that just adds the device to the incoming CAN message listener. 
     public CanandDevice() {
         CanandEventLoop.getInstance().addListener(this);
+        reachabilityAlert = CanandUtils.canandAlert(this, "firmwareReachability", Alert.Level.MEDIUM);
+        firmwareAgeAlert = CanandUtils.canandAlert(this, "firmwareAge", Alert.Level.HIGH);
     }
 
     /// A callback called when a Redux CAN message is received and should be parsed.
@@ -173,7 +175,7 @@ public abstract class CanandDevice implements AutoCloseable {
     public String toString() {
         return String.format("%s[bus=%s,device_id=%d]", 
             this.getClass().getSimpleName(),
-            this.getAddress().getBus().getDescriptor(),
+            this.getAddress().getBus().describe(),
             this.getAddress().getDeviceId()
         );
     }

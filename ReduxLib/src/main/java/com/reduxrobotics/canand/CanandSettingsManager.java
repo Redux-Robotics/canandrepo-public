@@ -7,7 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import org.wpilib.driverstation.Alert;
+import org.wpilib.util.Alert;
 
 /// Common logic for settings management for {@link CanandDevice}s.
 /// 
@@ -124,7 +124,7 @@ public class CanandSettingsManager<T extends CanandSettings> {
         this.ctor = ctor;
         this.knownSettings = ctor.construct();
         this.settingsSubset = this.knownSettings.fetchSettingsAddresses();
-        this.alert = CanandUtils.canandAlert(Alert.Level.LOW);
+        this.alert = CanandUtils.canandAlert(dev, "settings", Alert.Level.LOW);
     }
 
     /// Fetches a setting subset given the setting command to request with and

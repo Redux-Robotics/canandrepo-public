@@ -7,12 +7,12 @@
 #include <optional>
 #include <wpi/units/time.hpp>
 #include <wpi/units/angle.hpp>
-#include "redux/canand/CanandSettings.h"
-#include "CanandcolorDetails.h"
-#include "ColorPeriod.h"
-#include "ProximityPeriod.h"
-#include "DigoutFrameTrigger.h"
-#include "DigoutPinConfig.h"
+#include "redux/canand/CanandSettings.hpp"
+#include "CanandcolorDetails.hpp"
+#include "ColorPeriod.hpp"
+#include "ProximityPeriod.hpp"
+#include "DigoutFrameTrigger.hpp"
+#include "DigoutPinConfig.hpp"
 
 namespace redux::sensors::canandcolor {
 

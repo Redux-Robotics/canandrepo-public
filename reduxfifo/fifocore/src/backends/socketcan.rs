@@ -9,6 +9,7 @@
 //!
 //! Sessions can be opened from this bus
 //!
+use core::sync::atomic::{AtomicBool, Ordering};
 use std::{sync::Arc, time::Duration};
 
 use parking_lot::Mutex;
@@ -100,7 +101,17 @@ enum CanBus {
 }
 
 impl CanBus {
-    pub fn open(bus: &str, fd: bool) -> Result<CanBus, Error> {
+    fn is_canfd(bus: &str) -> bool {
+        // the MTU is either 16 (can 2.0) or 72 (can fd)
+        let Ok(mtu_data) =
+            std::fs::read(std::path::Path::new("/sys/class/net").join(bus).join("mtu"))
+        else {
+            return false;
+        };
+        mtu_data == b"72\n"
+    }
+
+    pub fn open(bus: &str) -> Result<CanBus, Error> {
         let open_fail = |e| {
             log_trace!("Failed to open socketcan iface `{bus}`: {e}");
             Error::FailedToOpenBus
@@ -110,13 +121,13 @@ impl CanBus {
             Error::InvalidBus
         })?;
 
-        if fd {
+        if Self::is_canfd(bus) {
             let bus = socketcan::tokio::CanFdSocket::open_addr(&addr).map_err(open_fail)?;
             bus.set_loopback(false).map_err(open_fail)?;
             Ok(Self::CanFd(bus))
         } else {
             let bus = socketcan::tokio::CanSocket::open_addr(&addr).map_err(open_fail)?;
-            let _ = bus.set_loopback(false);
+            bus.set_loopback(false).map_err(open_fail)?;
             Ok(Self::Can2(bus))
         }
     }
@@ -211,7 +222,7 @@ impl CanBus {
     async fn reopen_bus(state: &SocketCanBackendState) -> Self {
         loop {
             log_debug!("Attempting to open SocketCAN bus `{}`", state.bus_str);
-            let Ok(new_bus) = Self::open(&state.bus_str, state.fd) else {
+            let Ok(new_bus) = Self::open(&state.bus_str) else {
                 tokio::time::sleep(Duration::from_millis(50)).await;
                 continue;
             };
@@ -225,7 +236,7 @@ impl CanBus {
 struct SocketCanBackendState {
     bus_str: String,
     bus_id: u16,
-    fd: bool,
+    fd: Arc<AtomicBool>,
 }
 
 async fn socketcan_read_loop(
@@ -239,6 +250,7 @@ async fn socketcan_read_loop(
         Some(bus) => bus,
         None => {
             let new_bus = Arc::new(CanBus::reopen_bus(&state).await);
+            state.fd.store(new_bus.is_fd(), Ordering::Relaxed);
             write_bus.lock().replace(new_bus.clone());
             new_bus
         }
@@ -283,20 +295,16 @@ impl BackendOpen for SocketCanBackend {
         ses_table: Arc<Mutex<SessionTable<()>>>,
     ) -> Result<Self, Error> {
         log_debug!("open socketcan: {bus_number}");
+        let is_fd = Arc::new(AtomicBool::new(false));
         let state = match params.split_once(":") {
             Some(("socketcan", bus)) => SocketCanBackendState {
                 bus_str: bus.to_string(),
                 bus_id: bus_number,
-                fd: false,
-            },
-            Some(("socketcan.fd", bus)) => SocketCanBackendState {
-                bus_str: bus.to_string(),
-                bus_id: bus_number,
-                fd: true,
+                fd: is_fd.clone(),
             },
             Some((invalid_0, invalid_1)) => {
                 log_error!("Invalid SocketCAN bus string {invalid_0}:{invalid_1}.");
-                log_error!("Expected `socketcan[.fd]:{{bus name here}}");
+                log_error!("Expected `socketcan:{{bus name here}}");
                 return Err(Error::BusNotSupported);
             }
             None => {
@@ -306,11 +314,16 @@ impl BackendOpen for SocketCanBackend {
 
         let write_bus = if tokio::runtime::Handle::try_current().is_ok() {
             // if we're in a tokio runtime, open it directly to avoid double-block
-            CanBus::open(&state.bus_str, state.fd).ok().map(Arc::new)
+            CanBus::open(&state.bus_str)
+                .map(|cb| {
+                    state.fd.store(cb.is_fd(), Ordering::SeqCst);
+                    Arc::new(cb)
+                })
+                .ok()
         } else {
             // if we're not, have the tokio runtime do it
             runtime
-                .block_on((async || CanBus::open(&state.bus_str, state.fd))())
+                .block_on((async || CanBus::open(&state.bus_str))())
                 .ok()
                 .map(Arc::new)
         };
@@ -333,11 +346,7 @@ impl BackendOpen for SocketCanBackend {
 impl Backend for SocketCanBackend {
     type State = ();
     fn params_match(&self, params: &str) -> bool {
-        match params.split_once(":") {
-            Some(("socketcan", bus)) if bus == self.state.bus_str && !self.state.fd => true,
-            Some(("socketcan.fd", bus)) if bus == self.state.bus_str && self.state.fd => true,
-            _ => false,
-        }
+        matches!(params.split_once(":"), Some(("socketcan", bus)) if bus == self.state.bus_str)
     }
 
     fn start_session(
@@ -381,7 +390,15 @@ impl Backend for SocketCanBackend {
     }
 
     fn max_packet_size(&self) -> usize {
-        if self.state.fd { 64 } else { 8 }
+        if self.state.fd.load(Ordering::Relaxed) {
+            64
+        } else {
+            8
+        }
+    }
+
+    fn describe(&self) -> String {
+        format!("socketcan:{}", self.state.bus_str)
     }
 }
 

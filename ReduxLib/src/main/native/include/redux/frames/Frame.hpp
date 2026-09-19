@@ -212,7 +212,7 @@ class Frame {
  *  // wait up to 40 ms for position and velocity data to come in from two Canandmags
  *  auto data = redux::frames::WaitForFrames(40_ms, enc0.GetPositionFrame(), enc0.GetVelocityFrame(), enc1.GetPositionFrame());
  *  if (!data.has_value()) {
- *    fmt::print("WaitForFrames timed out before receiving all data\n");
+ *    std::cout << std::format("WaitForFrames timed out before receiving all data\n");
  *  } else {
  *    redux::frames::FrameData<wpi::units::turn_t> posFrame;
  *    redux::frames::FrameData<wpi::units::turn_t> posFram1;
@@ -225,11 +225,11 @@ class Frame {
  *    wpi::units::second_t maxTs = redux::frames::MaxTimestamp(*data);
  *
  *    // prints the received frame value and how far behind the latest received CAN timestamp it was
- *    fmt::print("posFrame: {}, {}\n", posFrame.GetValue(), 
+ *    std::cout << std::format("posFrame: {}, {}\n", posFrame.GetValue(), 
  *               (wpi::units::millisecond_t) (maxTs - posFrame.GetTimestamp()));
- *    fmt::print("velFrame: {}, {}\n", velFrame.GetValue(), 
+ *    std::cout << std::format("velFrame: {}, {}\n", velFrame.GetValue(), 
  *               (wpi::units::millisecond_t) (maxTs - velFrame.GetTimestamp()));
- *    fmt::print("posFram1: {}, {}\n", posFram1.GetValue(), 
+ *    std::cout << std::format("posFram1: {}, {}\n", posFram1.GetValue(), 
  *               (wpi::units::millisecond_t) (maxTs - posFram1.GetTimestamp()));
  *
  *  } 

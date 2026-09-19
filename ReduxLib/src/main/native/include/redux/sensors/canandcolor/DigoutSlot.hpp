@@ -5,9 +5,9 @@
 #include <cstdint>
 #include <algorithm>
 #include <cmath>
-#include "DigoutOperation.h"
-#include "DataSource.h"
-#include "NextSlotAction.h"
+#include "DigoutOperation.hpp"
+#include "DataSource.hpp"
+#include "NextSlotAction.hpp"
 
 namespace redux::sensors::canandcolor {
 

@@ -4,7 +4,10 @@ use parking_lot::Mutex;
 use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
 
 use crate::{
-    MessageIdBuilder, ReduxFIFOMessage, backends::{Backend, BackendOpen, SessionTable}, error::Error, log_debug, log_error, log_trace,
+    MessageIdBuilder, ReduxFIFOMessage,
+    backends::{Backend, BackendOpen, SessionTable},
+    error::Error,
+    log_debug, log_error, log_trace,
 };
 
 #[derive(Debug)]
@@ -67,6 +70,10 @@ impl Backend for SlcanBackend {
 
     fn max_packet_size(&self) -> usize {
         8
+    }
+
+    fn describe(&self) -> String {
+        format!("slcan:{}.{}", self.params.baud, self.params.path)
     }
 }
 
@@ -143,7 +150,10 @@ async fn run_backend(
 ) -> Result<(), anyhow::Error> {
     log_trace!("slcan: start backend for {bus_id}");
     let mut buf = bytes::BytesMut::with_capacity(1024);
-    let mut state = RxState2 { state: RxState::PendStart, bus_id };//RxStateMachine::new(bus_id);
+    let mut state = RxState2 {
+        state: RxState::PendStart,
+        bus_id,
+    }; //RxStateMachine::new(bus_id);
     let mut tx_buf = std::io::Cursor::new([0_u8; 32]);
     stream.write_all(b"\r\r\rC\r\r\r").await?;
     tokio::time::sleep(Duration::from_millis(20)).await;
@@ -181,13 +191,18 @@ async fn run_backend(
             }
             NextOperation::TxMessage(msg) => {
                 serialize_into(&mut tx_buf, &msg)?;
-                stream.write_all(&tx_buf.get_ref()[..tx_buf.position() as usize]).await?;
+                stream
+                    .write_all(&tx_buf.get_ref()[..tx_buf.position() as usize])
+                    .await?;
             }
         }
     }
 }
 
-fn serialize_into(tx_buf: &mut std::io::Cursor<[u8; 32]>, msg: &crate::ReduxFIFOMessage) -> anyhow::Result<()> {
+fn serialize_into(
+    tx_buf: &mut std::io::Cursor<[u8; 32]>,
+    msg: &crate::ReduxFIFOMessage,
+) -> anyhow::Result<()> {
     use std::io::Write as _;
     let tx = match (msg.rtr(), msg.short_id()) {
         (false, false) => b'T',
@@ -222,7 +237,7 @@ enum FrameType {
     Rtr2b,
 }
 impl FrameType {
-    const fn short(self) -> bool  {
+    const fn short(self) -> bool {
         matches!(self, Self::Data2a | Self::Rtr2a)
     }
     const fn remote(self) -> bool {
@@ -244,7 +259,6 @@ struct RxState2 {
 
 impl RxState2 {
     pub fn ingest(&mut self, data: &[u8]) -> (usize, Option<ReduxFIFOMessage>) {
-
         for (i, &byte) in data.iter().enumerate() {
             if byte == b'\r' {
                 self.state = RxState::PendStart;
@@ -257,12 +271,12 @@ impl RxState2 {
                         b'T' => Some(FrameType::Data2b),
                         b'r' => Some(FrameType::Rtr2a),
                         b'R' => Some(FrameType::Rtr2b),
-                        _ => None
+                        _ => None,
                     };
                     if let Some(frame_type) = frame_type {
                         self.state = RxState::FillId(frame_type, 0, [0_u8; _]);
                     }
-                },
+                }
                 RxState::FillId(frame_type, len, buf) => {
                     buf[*len] = byte;
                     *len += 1;
@@ -296,7 +310,16 @@ impl RxState2 {
                             .build();
                         if frame_type.remote() || dlc == 0 {
                             self.state = RxState::PendDelimiter;
-                            return (i, Some(ReduxFIFOMessage::id_data(self.bus_id, id, [0_u8; _], dlc, 0)));
+                            return (
+                                i,
+                                Some(ReduxFIFOMessage::id_data(
+                                    self.bus_id,
+                                    id,
+                                    [0_u8; _],
+                                    dlc,
+                                    0,
+                                )),
+                            );
                         } else {
                             self.state = RxState::FillData(id, dlc, 0, [0_u8; _]);
                         }
@@ -320,9 +343,11 @@ impl RxState2 {
                         data[..8].copy_from_slice(buf);
                         let (id, dlc) = (*id, *dlc);
                         self.state = RxState::PendDelimiter;
-                        return (i, Some(ReduxFIFOMessage::id_data(self.bus_id, id, data, dlc, 0)));
+                        return (
+                            i,
+                            Some(ReduxFIFOMessage::id_data(self.bus_id, id, data, dlc, 0)),
+                        );
                     }
-
                 }
                 RxState::PendDelimiter => {}
             }

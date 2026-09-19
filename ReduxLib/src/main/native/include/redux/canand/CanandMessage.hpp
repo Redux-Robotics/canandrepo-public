@@ -5,8 +5,8 @@
 #include <stdint.h>
 #include <wpi/units/time.hpp>
 #include <array>
-#include "MessageBus.h"
-#include "CanandUtils.h"
+#include "MessageBus.hpp"
+#include "CanandUtils.hpp"
 namespace redux::canand {
 
 /**

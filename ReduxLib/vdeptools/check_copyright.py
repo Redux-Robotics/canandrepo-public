@@ -14,7 +14,7 @@ if __name__ == "__main__":
     root = Path(sys.argv[1])
     for p in itertools.chain(root.glob("src/main/java/**/*.java"),
                              root.glob("src/main/native/**/*.cpp"),
-                             root.glob("src/main/native/**/*.h")):
+                             root.glob("src/main/native/**/*.hpp")):
         with open(p, "r") as f:
             file_data = f.read()
             if not file_data.startswith(copyright):

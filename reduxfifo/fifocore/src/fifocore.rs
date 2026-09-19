@@ -64,12 +64,6 @@ impl FIFOCore {
             loggers: Default::default(),
         };
 
-        #[cfg(feature = "systemcore")]
-        for bus in ["can_s0", "can_s1", "can_s2", "can_s3", "can_s4"] {
-            inst.open_or_get_bus(&format!("socketcan:{bus}"))
-                .expect(&format!("Could not open {bus}"));
-        }
-
         inst
     }
 
@@ -160,6 +154,12 @@ impl FIFOCore {
         let mut buses = self.buses.lock();
         buses.remove(&bus_id).ok_or(Error::BusClosed)?;
         Ok(())
+    }
+
+    /// Describe a bus if it exists
+    pub fn describe_bus(&self, bus_id: u16) -> Option<String> {
+        let buses = self.buses.lock();
+        Some(buses.get(&bus_id)?.describe())
     }
 
     pub fn buses(&self) -> Vec<u16> {

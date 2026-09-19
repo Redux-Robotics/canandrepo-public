@@ -18,17 +18,22 @@ pub struct BusEntry {
 }
 
 pub fn handle_list_bus(cdn: &FIFOCore) -> ListBuses {
-    cdn.with_buses(|buses| ListBuses {
-        buses: buses
+    cdn.with_buses(|buses| {
+        let mut buses = buses
             .iter()
             .map(|(&id, ent)| BusEntry {
                 id,
                 params: ent.params().to_string(),
                 id_cache: ent.id_cache(),
             })
-            .collect(),
-        time_now: fifocore::timebase::now_us(),
-        time_mono: fifocore::timebase::monotonic_us(),
+            .collect::<Vec<_>>();
+        buses.sort_by(|a, b| a.id.cmp(&b.id));
+
+        ListBuses {
+            buses,
+            time_now: fifocore::timebase::now_us(),
+            time_mono: fifocore::timebase::monotonic_us(),
+        }
     })
 }
 

@@ -3,6 +3,8 @@
 
 package com.reduxrobotics.canand;
 
+import org.wpilib.hardware.bus.CANPort;
+
 /// Class representing the exact combination of CAN bus, product IDs, and device IDs that uniquely 
 /// correspond to a Redux CAN device on a robot.
 /// 
@@ -87,7 +89,7 @@ public class CanandAddress {
     /// @param devType the device type
     /// @param devId the device CAN id
     public CanandAddress(int devType, int devId)  {
-        this(MessageBus.getSystemCoreBus(0), devType, devId);
+        this(MessageBus.fromCanPort(CANPort.CAN_S0), devType, devId);
     }
 
     /// Checks if a CAN message matches against the device type, product id, and device can id

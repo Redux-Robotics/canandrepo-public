@@ -5,7 +5,8 @@ package com.reduxrobotics.canand;
 
 import java.util.BitSet;
 
-import org.wpilib.driverstation.Alert;
+import org.wpilib.util.Alert;
+import org.wpilib.hardware.bus.CANPort;
 import org.wpilib.hardware.hal.HAL;
 import org.wpilib.hardware.hal.HALUtil;
 
@@ -232,7 +233,7 @@ public class CanandUtils {
     /// 
     /// @return the current time in seconds according to the FPGA
     public static double getFPGATimestamp() {
-        return HALUtil.getMonotonicTime() / 1000000.0;
+        return HALUtil.getMonotonicTime() / 1.0e+9;
     }
 
     /// Report usage.
@@ -249,18 +250,30 @@ public class CanandUtils {
 
     /// Make a new [Alert] with the vendor-specific group.
     /// 
+    /// @param device the device associated with the alert
+    /// @param identifier unique identifier for the alert
     /// @param level the severity of the Alert
     /// @return Alert with no message.
-    public static Alert canandAlert(Alert.Level level) {
-        return new Alert("CanandAlerts", "", level);
+    public static Alert canandAlert(CanandDevice device, String identifier, Alert.Level level) {
+        return new Alert("CanandAlerts/" + device.toString(), identifier, "", level);
     }
 
     /// Make a new [Alert] with the vendor-specific group and pre-baked message.
     /// 
+    /// @param device the device associated with the alert
+    /// @param identifier unique identifier for the alert
     /// @param message the alert message
     /// @param level the severity of the Alert
     /// @return Alert
-    public static Alert canandAlert(String message, Alert.Level level) {
-        return new Alert("CanandAlerts", message, level);
+    public static Alert canandAlert(CanandDevice device, String identifier, String message, Alert.Level level) {
+        return new Alert("CanandAlerts/" + device.toString(), identifier, message, level);
+    }
+
+    /// Gets the socketcan bus name.
+    /// 
+    /// @param bus the bus
+    /// @return the socketcan bus name.
+    public static String canPortBus(CANPort bus) {
+        return bus.name().toLowerCase();
     }
 }

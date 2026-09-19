@@ -5,8 +5,8 @@
 #include <cstdint>
 #include <unordered_map>
 #include <vector>
-#include <fmt/format.h>
-#include "CanandDevice.h"
+#include <format>
+#include "CanandDevice.hpp"
 
 namespace redux::canand {
 
@@ -116,7 +116,7 @@ class CanandSettings {
     inline std::string ToString() {
         std::string s = "CanandSettings {\n";
         for (auto& it: values) {
-            s.append(fmt::format("  0x{:x}: {:x},\n", it.first, it.second));
+            s.append(std::format("  0x{:x}: {:x},\n", it.first, it.second));
         }
         s.append("}");
         return s;

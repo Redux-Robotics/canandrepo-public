@@ -58,12 +58,12 @@ public class DigoutSlotStateStruct implements Struct<DigoutSlotState> {
 
     @Override
     public void pack(ByteBuffer bb, DigoutSlotState value) {
-        bb.put((byte) (value.getDigoutChannelValue(DigoutChannel.Index.kDigout1) ? 1 : 0));
-        bb.put((byte) (value.getDigoutChannelValue(DigoutChannel.Index.kDigout2) ? 1 : 0));
-        bb.put((byte) (value.getStickyDigoutValue(DigoutChannel.Index.kDigout1) ? 1 : 0));
-        bb.put((byte) (value.getStickyDigoutValue(DigoutChannel.Index.kDigout2) ? 1 : 0));
-        bb.putShort((short) value.getDigoutSlotBitfield(DigoutChannel.Index.kDigout1));
-        bb.putShort((short) value.getDigoutSlotBitfield(DigoutChannel.Index.kDigout2));
+        bb.put((byte) (value.getDigoutChannelValue(DigoutChannel.Index.CHANNEL_1) ? 1 : 0));
+        bb.put((byte) (value.getDigoutChannelValue(DigoutChannel.Index.CHANNEL_2) ? 1 : 0));
+        bb.put((byte) (value.getStickyDigoutValue(DigoutChannel.Index.CHANNEL_1) ? 1 : 0));
+        bb.put((byte) (value.getStickyDigoutValue(DigoutChannel.Index.CHANNEL_2) ? 1 : 0));
+        bb.putShort((short) value.getDigoutSlotBitfield(DigoutChannel.Index.CHANNEL_1));
+        bb.putShort((short) value.getDigoutSlotBitfield(DigoutChannel.Index.CHANNEL_2));
     }
     
 }

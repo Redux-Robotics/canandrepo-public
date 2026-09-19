@@ -181,7 +181,7 @@ public class CanandmagSettings extends CanandSettings {
     /// @return the calling object
     public CanandmagSettings setZeroOffset(double offset) {
         values.put(CanandmagDetails.kStg_ZeroOffset, 
-            checkBounds("zero offset", offset, 0, 16383, Canandmag.kCountsPerRotation));
+            checkBounds("zero offset", offset, 0, 16383, Canandmag.COUNTS_PER_ROTATION));
         return this;
     }
 
@@ -249,7 +249,7 @@ public class CanandmagSettings extends CanandSettings {
     /// 
     /// @return the zero offset [0..1), or null if the value has not been set on this object.
     public Optional<Double> getZeroOffset() {
-        return getIntAsDouble(CanandmagDetails.kStg_ZeroOffset, Canandmag.kCountsPerRotation);
+        return getIntAsDouble(CanandmagDetails.kStg_ZeroOffset, Canandmag.COUNTS_PER_ROTATION);
     }
 
 }

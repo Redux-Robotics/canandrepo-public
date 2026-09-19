@@ -4,8 +4,8 @@
 #include <algorithm>
 #include <cstring>
 
-#include "redux/sensors/canandcolor/Canandcolor.h"
-#include "redux/canand/CanandEventLoop.h"
+#include "redux/sensors/canandcolor/Canandcolor.hpp"
+#include "redux/canand/CanandEventLoop.hpp"
 #include <wpi/hal/UsageReporting.hpp>
 
 namespace redux::sensors::canandcolor {

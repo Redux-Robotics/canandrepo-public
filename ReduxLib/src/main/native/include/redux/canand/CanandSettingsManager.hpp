@@ -2,15 +2,17 @@
 // This is open source and can be modified and shared under the Mozilla Public License v2.0.
 
 #pragma once
-#include "CanandSettings.h"
-#include "CanandDevice.h"
-#include "CanandUtils.h"
+#include "CanandSettings.hpp"
+#include "CanandDevice.hpp"
+#include "CanandUtils.hpp"
 #include <wpi/units/time.hpp>
 #include <mutex>
 #include <condition_variable>
 #include <vector>
 #include <concepts>
 #include <wpi/hal/Errors.h>
+#include <iostream>
+#include <format>
 
 namespace redux::canand {
 
@@ -211,7 +213,7 @@ class CanandSettingsManager {
     inline bool SetSettings(T& settings, wpi::units::second_t timeout) {
         T missed = SetSettings(settings, timeout, 3);
         if (!missed.IsEmpty()) {
-            fmt::println(stderr,  "{} settings could not be applied to {}", 
+            std::cerr << std::format("{} settings could not be applied to {}", 
                 missed.GetMap().size(), dev.GetDeviceName());
             return false;
         }

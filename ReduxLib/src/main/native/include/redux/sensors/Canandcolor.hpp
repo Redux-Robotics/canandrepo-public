@@ -12,5 +12,5 @@
  * ```
  */
 
-#include "redux/sensors/canandcolor/Canandcolor.h"
+#include "redux/sensors/canandcolor/Canandcolor.hpp"
 

@@ -3,15 +3,15 @@
 
 #pragma once
 #include <wpi/units/time.hpp>
-#include "redux/canand/CanandDevice.h"
-#include "redux/frames/Frame.h"
-#include "redux/canand/CanandSettingsManager.h"
-#include "CanandcolorDetails.h"
-#include "CanandcolorStatus.h"
-#include "CanandcolorFaults.h"
-#include "CanandcolorSettings.h"
-#include "ColorData.h"
-#include "DigoutSlotState.h"
+#include "redux/canand/CanandDevice.hpp"
+#include "redux/frames/Frame.hpp"
+#include "redux/canand/CanandSettingsManager.hpp"
+#include "CanandcolorDetails.hpp"
+#include "CanandcolorStatus.hpp"
+#include "CanandcolorFaults.hpp"
+#include "CanandcolorSettings.hpp"
+#include "ColorData.hpp"
+#include "DigoutSlotState.hpp"
 
 /**
  * Namespace for all classes relating to the Canandcolor.
@@ -77,10 +77,20 @@ namespace redux::sensors::canandcolor {
 class Canandcolor : public redux::canand::CanandDevice {
  public:
   /**
-   * Constructor with the device's CAN id.
+   * Constructor with the device's CAN id on CAN bus 0.
    *
    * This object will be constant with respect to whatever CAN id assigned to it, so if a device changes id it may
    * change which device this object reads from.
+   *
+   * @param canID device CAN id [0..63]
+   * @param bus the CAN bus to use.
+   */
+  Canandcolor(int canID, wpi::CANPort bus) : Canandcolor(canID, "socketcan:" + redux::canand::utils::canPortBus(bus)) {}
+
+  /**
+   * Constructor with the device's CAN id.
+   *
+   * This is primarily meant for non-robot users; you probably want the override that takes `wpi::CANPort`.
    *
    * @param canID device CAN id [0..63]
    * @param bus the message bus to use. Defaults to "socketcan:can_s0".

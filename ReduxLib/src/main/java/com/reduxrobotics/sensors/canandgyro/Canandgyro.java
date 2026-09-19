@@ -15,6 +15,7 @@ import com.reduxrobotics.frames.DoubleFrame;
 import com.reduxrobotics.frames.Frame;
 
 import org.wpilib.math.linalg.VecBuilder;
+import org.wpilib.hardware.bus.CANPort;
 import org.wpilib.math.geometry.Quaternion;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Rotation3d;
@@ -126,23 +127,26 @@ public class Canandgyro extends CanandDevice {
     public Canandgyro(int devID) {
         this(devID, "socketcan:can_s0");
     }
-    /// Instantiates a new Canandgyro object.
+    /// Instantiates a new Canandgyro object on onboard CAN bus 0.
     /// 
     /// This object will be constant with respect to whatever CAN id assigned to it, so if a device 
     /// changes id it may change which device this object reads from.
     /// 
     /// @param devID the device id to use [0..=63]
-    /// @param busID the CAN bus ID to use [0..=4]
-    public Canandgyro(int devID, int busID) {
-        this(devID, "socketcan:can_s" + busID);
+    /// @param bus the CAN bus ID to use [0..=4]
+    public Canandgyro(int devID, CANPort bus) {
+        this(devID, "socketcan:" + CanandUtils.canPortBus(bus));
     }
 
     /// Instantiates a new Canandgyro with a given bus string.
+    /// 
+    /// This is primarily meant for non-robot users; you probably want the override that takes `CANPort`.
+    /// 
     /// @param devID the device id assigned to it.
     /// @param bus a bus string.
     public Canandgyro(int devID, String bus) {
-        super();
         addr = new CanandAddress(bus, 4, devID);
+        super();
         stg = new CanandSettingsManager<>(this, CanandgyroSettings::new);
         CanandUtils.reportUsage("Canandgyro", bus, devID);
     }

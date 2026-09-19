@@ -3,7 +3,7 @@
 
 #pragma once
 #include <wpi/units/temperature.hpp>
-#include "redux/sensors/canandmag/CanandmagFaults.h"
+#include "redux/sensors/canandmag/CanandmagFaults.hpp"
 
 namespace redux::sensors::canandmag {
 

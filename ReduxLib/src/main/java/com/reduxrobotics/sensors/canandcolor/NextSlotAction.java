@@ -12,13 +12,13 @@ package com.reduxrobotics.sensors.canandcolor;
 enum NextSlotAction {
     /// Do not join this slot with the next slot -- rather, terminate the clause here. 
     /// If no previous slots are joining to this slot, then we have a single-slot "singleton" clause.
-    kTerminateChain(CanandcolorDetails.Enums.NextSlotAction.kTerminateChain),
+    TERMINATE_CHAIN(CanandcolorDetails.Enums.NextSlotAction.kTerminateChain),
     /// Logical OR this slot's value with the next slot's value 
-    kOrWithNextSlot(CanandcolorDetails.Enums.NextSlotAction.kOrWithNextSlot), 
+    OR_WITH_NEXT_SLOT(CanandcolorDetails.Enums.NextSlotAction.kOrWithNextSlot), 
     /// Logical XOR this slot's value with the next slot's value 
-    kXorWithNextSlot(CanandcolorDetails.Enums.NextSlotAction.kXorWithNextSlot),
+    XOR_WITH_NEXT_SLOT(CanandcolorDetails.Enums.NextSlotAction.kXorWithNextSlot),
     /// Logical AND this slot's value with the next slot's value 
-    kAndWithNextSlot(CanandcolorDetails.Enums.NextSlotAction.kAndWithNextSlot);
+    AND_WITH_NEXT_SLOT(CanandcolorDetails.Enums.NextSlotAction.kAndWithNextSlot);
 
     private int index;
     NextSlotAction(int index) { this.index = index; }
@@ -26,7 +26,7 @@ enum NextSlotAction {
     /// Fetches the index associated with the enum.
     /// @return index value
     public int getIndex() { return index; }
-    private static final NextSlotAction map[] = {kTerminateChain, kOrWithNextSlot, kXorWithNextSlot, kAndWithNextSlot};
+    private static final NextSlotAction map[] = {TERMINATE_CHAIN, OR_WITH_NEXT_SLOT, XOR_WITH_NEXT_SLOT, AND_WITH_NEXT_SLOT};
 
     /// Fetches the enum associated with the index value.
     /// @param index int containing index value; only lower 2 bits are used

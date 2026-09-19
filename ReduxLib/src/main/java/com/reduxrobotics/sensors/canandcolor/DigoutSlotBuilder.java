@@ -13,10 +13,10 @@ class DigoutSlotBuilder {
     DigoutSlotBuilder(DigoutChain chain) {
         this.slot = new DigoutSlot(
             false, 
-            NextSlotAction.kTerminateChain, false, 
-            DigoutOperation.kEquals, 0, 0, 
-            DataSource.kZero,
-            DataSource.kZero
+            NextSlotAction.TERMINATE_CHAIN, false, 
+            DigoutOperation.EQUALS, 0, 0, 
+            DataSource.ZERO,
+            DataSource.ZERO
         );
         this.chain = chain;
 
@@ -46,7 +46,7 @@ class DigoutSlotBuilder {
         /// @return the next slot's builder.
         public DigoutSlotBuilder and() {
             slot.enabled = true;
-            slot.nextSlotAction = NextSlotAction.kAndWithNextSlot;
+            slot.nextSlotAction = NextSlotAction.AND_WITH_NEXT_SLOT;
             return chain.increment();
         }
 
@@ -54,7 +54,7 @@ class DigoutSlotBuilder {
         /// @return the next slot's builder.
         public DigoutSlotBuilder or() {
             slot.enabled = true;
-            slot.nextSlotAction = NextSlotAction.kOrWithNextSlot;
+            slot.nextSlotAction = NextSlotAction.OR_WITH_NEXT_SLOT;
             return chain.increment();
         }
 
@@ -62,7 +62,7 @@ class DigoutSlotBuilder {
         /// @return the next slot's builder.
         public DigoutSlotBuilder xor() {
             slot.enabled = true;
-            slot.nextSlotAction = NextSlotAction.kXorWithNextSlot;
+            slot.nextSlotAction = NextSlotAction.XOR_WITH_NEXT_SLOT;
             return chain.increment();
         }
 
@@ -70,7 +70,7 @@ class DigoutSlotBuilder {
         /// @param action next slot action
         /// @return the next slot's builder.
         public DigoutSlotBuilder join(NextSlotAction action) {
-            if (action == NextSlotAction.kTerminateChain) {
+            if (action == NextSlotAction.TERMINATE_CHAIN) {
                 throw new IllegalArgumentException("kTerminateChain is not valid here, use .finish() instead");
             }
             slot.enabled = true;
@@ -82,7 +82,7 @@ class DigoutSlotBuilder {
         /// @return finished digout chain
         public DigoutChain finish() {
             slot.enabled = true;
-            slot.nextSlotAction = NextSlotAction.kTerminateChain;
+            slot.nextSlotAction = NextSlotAction.TERMINATE_CHAIN;
             return chain.finish();
         }
     }
@@ -113,7 +113,7 @@ class DigoutSlotBuilder {
     /// @param value A fixed value in the range [0..1] inclusive to compare to
     /// @return current chain builder
     public DigoutChainBuilder equals(DataSource source, double value) {
-        setupFixed(DigoutOperation.kEquals, source, value);
+        setupFixed(DigoutOperation.EQUALS, source, value);
         return new DigoutChainBuilder(this.chain, this.slot);
     }
 
@@ -122,7 +122,7 @@ class DigoutSlotBuilder {
     /// @param value A fixed value in the range [0..1] inclusive to compare to
     /// @return current chain builder
     public DigoutChainBuilder greaterThan(DataSource source, double value) {
-        setupFixed(DigoutOperation.kGreaterThan, source, value);
+        setupFixed(DigoutOperation.GREATER_THAN, source, value);
         return new DigoutChainBuilder(this.chain, this.slot);
     }
 
@@ -131,7 +131,7 @@ class DigoutSlotBuilder {
     /// @param value A fixed value in the range [0..1] inclusive to compare to
     /// @return current chain builder
     public DigoutChainBuilder greaterThanEqualTo(DataSource source, double value) {
-        setupFixed(DigoutOperation.kGreaterThanOrEquals, source, value);
+        setupFixed(DigoutOperation.GREATER_THAN_OR_EQUALS, source, value);
         return new DigoutChainBuilder(this.chain, this.slot);
     }
 
@@ -140,7 +140,7 @@ class DigoutSlotBuilder {
     /// @param value A fixed value in the range [0..1] inclusive to compare to
     /// @return current chain builder
     public DigoutChainBuilder lessThan(DataSource source, double value) {
-        setupFixed(DigoutOperation.kLessThan, source, value);
+        setupFixed(DigoutOperation.LESS_THAN, source, value);
         return new DigoutChainBuilder(this.chain, this.slot);
     }
 
@@ -150,7 +150,7 @@ class DigoutSlotBuilder {
     /// @param value A fixed value in the range [0..1] inclusive to compare to
     /// @return current chain builder
     public DigoutChainBuilder lessThanEqualTo(DataSource source, double value) {
-        setupFixed(DigoutOperation.kLessThanOrEquals, source, value);
+        setupFixed(DigoutOperation.LESS_THAN_OR_EQUALS, source, value);
         return new DigoutChainBuilder(this.chain, this.slot);
     }
 
@@ -159,7 +159,7 @@ class DigoutSlotBuilder {
     /// @param compareTo The data source to compare the source to
     /// @return current chain builder
     public DigoutChainBuilder equals(DataSource source, DataSource compareTo) {
-        setupDirect(DigoutOperation.kEquals, source, compareTo);
+        setupDirect(DigoutOperation.EQUALS, source, compareTo);
         return new DigoutChainBuilder(this.chain, this.slot);
     }
 
@@ -168,7 +168,7 @@ class DigoutSlotBuilder {
     /// @param compareTo The data source to compare the source to
     /// @return current chain builder
     public DigoutChainBuilder greaterThan(DataSource source, DataSource compareTo) {
-        setupDirect(DigoutOperation.kGreaterThan, source, compareTo);
+        setupDirect(DigoutOperation.GREATER_THAN, source, compareTo);
         return new DigoutChainBuilder(this.chain, this.slot);
     }
 
@@ -177,7 +177,7 @@ class DigoutSlotBuilder {
     /// @param compareTo The data source to compare the source to
     /// @return current chain builder
     public DigoutChainBuilder greaterThanEqualTo(DataSource source, DataSource compareTo) {
-        setupDirect(DigoutOperation.kGreaterThanOrEquals, source, compareTo);
+        setupDirect(DigoutOperation.GREATER_THAN_OR_EQUALS, source, compareTo);
         return new DigoutChainBuilder(this.chain, this.slot);
     }
 
@@ -186,7 +186,7 @@ class DigoutSlotBuilder {
     /// @param compareTo The data source to compare the source to
     /// @return current chain builder
     public DigoutChainBuilder lessThan(DataSource source, DataSource compareTo) {
-        setupDirect(DigoutOperation.kLessThan, source, compareTo);
+        setupDirect(DigoutOperation.LESS_THAN, source, compareTo);
         return new DigoutChainBuilder(this.chain, this.slot);
     }
 
@@ -195,7 +195,7 @@ class DigoutSlotBuilder {
     /// @param compareTo The data source to compare the source to
     /// @return current chain builder
     public DigoutChainBuilder lessThanEqualTo(DataSource source, DataSource compareTo) {
-        setupDirect(DigoutOperation.kLessThanOrEquals, source, compareTo);
+        setupDirect(DigoutOperation.LESS_THAN_OR_EQUALS, source, compareTo);
         return new DigoutChainBuilder(this.chain, this.slot);
     }
     
@@ -209,7 +209,7 @@ class DigoutSlotBuilder {
     /// @param compareTo The data source to compare the source to
     /// @return current chain builder
     public DigoutChainBuilder affineEquals(DataSource source, double scale, double offset, DataSource compareTo) {
-        setupAffine(DigoutOperation.kEquals, source, scale, offset, compareTo);
+        setupAffine(DigoutOperation.EQUALS, source, scale, offset, compareTo);
         return new DigoutChainBuilder(this.chain, this.slot);
     }
 
@@ -223,7 +223,7 @@ class DigoutSlotBuilder {
     /// @param compareTo The data source to compare the source to
     /// @return current chain builder
     public DigoutChainBuilder affineGreaterThan(DataSource source, double scale, double offset, DataSource compareTo) {
-        setupAffine(DigoutOperation.kGreaterThan, source, scale, offset, compareTo);
+        setupAffine(DigoutOperation.GREATER_THAN, source, scale, offset, compareTo);
         return new DigoutChainBuilder(this.chain, this.slot);
     }
 
@@ -237,7 +237,7 @@ class DigoutSlotBuilder {
     /// @param compareTo The data source to compare the source to
     /// @return current chain builder
     public DigoutChainBuilder affineGreaterThanEqualTo(DataSource source, double scale, double offset, DataSource compareTo) {
-        setupAffine(DigoutOperation.kGreaterThanOrEquals, source, scale, offset, compareTo);
+        setupAffine(DigoutOperation.GREATER_THAN_OR_EQUALS, source, scale, offset, compareTo);
         return new DigoutChainBuilder(this.chain, this.slot);
     }
 
@@ -251,7 +251,7 @@ class DigoutSlotBuilder {
     /// @param compareTo The data source to compare the source to
     /// @return current chain builder
     public DigoutChainBuilder affineLessThan(DataSource source, double scale, double offset, DataSource compareTo) {
-        setupAffine(DigoutOperation.kLessThan, source, scale, offset, compareTo);
+        setupAffine(DigoutOperation.LESS_THAN, source, scale, offset, compareTo);
         return new DigoutChainBuilder(this.chain, this.slot);
     }
 
@@ -265,7 +265,7 @@ class DigoutSlotBuilder {
     /// @param compareTo The data source to compare the source to
     /// @return current chain builder
     public DigoutChainBuilder affineLessThanEqualTo(DataSource source, double scale, double offset, DataSource compareTo) {
-        setupAffine(DigoutOperation.kLessThanOrEquals, source, scale, offset, compareTo);
+        setupAffine(DigoutOperation.LESS_THAN_OR_EQUALS, source, scale, offset, compareTo);
         return new DigoutChainBuilder(this.chain, this.slot);
     }
 
@@ -274,10 +274,10 @@ class DigoutSlotBuilder {
     /// @param timeSeconds The amount of time the previous slot needs to be true for in order for this to be true in [0 inclusive..1 exclusive)
     /// @return current chain builder
     public DigoutChainBuilder trueFor(double timeSeconds) {
-        slot.lhsDataSource = DataSource.kZero;
-        slot.rhsDataSource = DataSource.kZero;
+        slot.lhsDataSource = DataSource.ZERO;
+        slot.rhsDataSource = DataSource.ZERO;
         slot.additiveImmidiate = DigoutSlot.computeTimingImmidiate(timeSeconds);
-        slot.opcode = DigoutOperation.kPrevSlotTrue;
+        slot.opcode = DigoutOperation.PREV_SLOT_TRUE;
         return new DigoutChainBuilder(this.chain, this.slot);
     }
 
@@ -286,10 +286,10 @@ class DigoutSlotBuilder {
     /// @param timeSeconds The amount of time the previous chain needs to be true for in order for this to be true in [0 inclusive..1 exclusive)
     /// @return current chain builder
     public DigoutChainBuilder prevChainTrueFor(double timeSeconds) {
-        slot.lhsDataSource = DataSource.kZero;
-        slot.rhsDataSource = DataSource.kZero;
+        slot.lhsDataSource = DataSource.ZERO;
+        slot.rhsDataSource = DataSource.ZERO;
         slot.additiveImmidiate = DigoutSlot.computeTimingImmidiate(timeSeconds);
-        slot.opcode = DigoutOperation.kPrevSlotChainTrue;
+        slot.opcode = DigoutOperation.PREV_SLOT_CHAIN_TRUE;
         return new DigoutChainBuilder(this.chain, this.slot);
     }
 

@@ -8,7 +8,7 @@ import java.nio.ByteOrder;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.wpilib.driverstation.Alert;
+import org.wpilib.util.Alert;
 import org.wpilib.system.Notifier;
 
 /// Class that runs the CAN packet ingest loop, and starts the CANLink interface.
@@ -40,13 +40,14 @@ public class CanandEventLoop implements Runnable {
 
     private static class DeviceEntry {
         CanandDevice device;
-        Alert missingAlert = CanandUtils.canandAlert(Alert.Level.HIGH);
+        Alert missingAlert;
         CheckState state = CheckState.kUnchecked;
         double presenceThreshold = 2.0;
         int repeatTimeout = 20;
         int firmwareCheckAttempts = 5;
         public DeviceEntry(CanandDevice device) {
             this.device = device;
+            this.missingAlert = CanandUtils.canandAlert(device, "presence", Alert.Level.HIGH);
         }
     }
 
@@ -55,6 +56,7 @@ public class CanandEventLoop implements Runnable {
         ReduxJNI.init();
         deviceChecker = new Notifier(this::deviceCheckerTask);
         deviceChecker.startPeriodic(0.5);
+        deviceChecker.setName("ReduxDevicePresenceChecker");
     } 
 
     private DeviceEntry getDeviceEntryIfExists(CanandDevice dev) {

@@ -69,11 +69,14 @@ defn_error!(
 );
 
 impl Error {
+    pub fn err_code(code: i32) -> Self {
+        Self::try_from(code).unwrap_or(Self::Unknown)
+    }
     pub fn from_code(code: i32) -> Result<(), Self> {
         if code == REDUXFIFO_OK {
             Ok(())
         } else {
-            Err(Self::try_from(code).unwrap_or(Self::Unknown))
+            Err(Self::err_code(code))
         }
     }
 }

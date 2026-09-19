@@ -4,7 +4,7 @@
 #pragma once
 #include <cstddef>
 #include <array>
-#include "DigoutSlot.h"
+#include "DigoutSlot.hpp"
 
 namespace redux::sensors::canandcolor {
 

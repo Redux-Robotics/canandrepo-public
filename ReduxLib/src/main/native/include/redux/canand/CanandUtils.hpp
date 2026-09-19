@@ -4,9 +4,11 @@
 #pragma once
 #include <cstdint>
 #include <chrono>
+#include <string>
 #include <wpi/units/time.hpp>
 #include <wpi/hal/UsageReporting.hpp>
-#include <fmt/format.h>
+#include <wpi/hardware/bus/CANPort.hpp>
+#include <format>
 #include <bit>
 
 /**
@@ -98,7 +100,7 @@ namespace redux::canand::utils {
     }
 
     inline void reportUsage(std::string_view name, std::string_view bus, int id) {
-        HAL_ReportUsage(fmt::format("Redux/{}[{}][{}]", name, bus, id), "{}");
+        HAL_ReportUsage(std::format("Redux/{}[{}][{}]", name, bus, id), "{}");
     }
 
     /**
@@ -355,6 +357,20 @@ namespace redux::canand::utils {
     template <typename E>
     constexpr typename std::underlying_type<E>::type to_underlying(E e) noexcept {
         return static_cast<typename std::underlying_type<E>::type>(e);
+    }
+
+    /**
+     * Gets the socketcan bus name for a CANPort.
+     * @param bus the CANPort
+     * @return the socketcan bus name (e.g. "can_s0")
+     */
+    inline std::string canPortBus(wpi::CANPort bus) {
+        int val = static_cast<int>(bus);
+        if (val <= 4) {
+            return std::format("can_s{}", val);
+        } else {
+            return std::format("can_d{}", val - 5);
+        }
     }
 
 }

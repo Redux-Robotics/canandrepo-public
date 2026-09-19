@@ -3,7 +3,7 @@
 
 #pragma once
 #include <cstdint>
-#include "DigoutSlot.h"
+#include "DigoutSlot.hpp"
 #include <wpi/units/time.hpp>
 
 namespace redux::sensors::canandcolor {

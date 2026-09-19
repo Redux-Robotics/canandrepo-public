@@ -3,7 +3,7 @@
 
 #pragma once
 #include <wpi/units/temperature.hpp>
-#include "redux/sensors/canandcolor/CanandcolorFaults.h"
+#include "redux/sensors/canandcolor/CanandcolorFaults.hpp"
 
 namespace redux::sensors::canandcolor {
 

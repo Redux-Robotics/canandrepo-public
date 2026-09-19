@@ -3,7 +3,7 @@
 
 #pragma once
 #include <cstdint>
-#include "CanandcolorDetails.h"
+#include "CanandcolorDetails.hpp"
 
 namespace redux::sensors::canandcolor {
 

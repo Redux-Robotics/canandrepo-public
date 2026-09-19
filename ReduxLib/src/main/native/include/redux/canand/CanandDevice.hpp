@@ -10,8 +10,8 @@
 #include <utility>
 #include <span>
 #include <inttypes.h>
-#include "redux/canand/CanandAddress.h"
-#include "redux/canand/CanandFirmwareVersion.h"
+#include "redux/canand/CanandAddress.hpp"
+#include "redux/canand/CanandFirmwareVersion.hpp"
 #include <wpi/units/time.hpp>
 #include <string>
 #include <vector>

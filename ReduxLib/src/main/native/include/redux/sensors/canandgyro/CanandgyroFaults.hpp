@@ -3,7 +3,7 @@
 
 #pragma once
 #include <cinttypes>
-#include "redux/sensors/canandgyro/CanandgyroDetails.h"
+#include "redux/sensors/canandgyro/CanandgyroDetails.hpp"
 
 namespace redux::sensors::canandgyro {
 

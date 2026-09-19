@@ -3,7 +3,7 @@
 
 #pragma once
 #include <wpi/units/temperature.hpp>
-#include "redux/sensors/canandgyro/CanandgyroFaults.h"
+#include "redux/sensors/canandgyro/CanandgyroFaults.hpp"
 
 namespace redux::sensors::canandgyro {
 

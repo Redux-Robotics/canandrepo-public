@@ -2,9 +2,9 @@
 // This is open source and can be modified and shared under the Mozilla Public License v2.0.
 
 #pragma once
-#include "MessageBus.h"
-#include "CanandUtils.h"
-#include "CanandMessage.h"
+#include "MessageBus.hpp"
+#include "CanandUtils.hpp"
+#include "CanandMessage.hpp"
 namespace redux::canand {
 /**
  * Class representing the exact combination of CAN bus, product IDs, and device IDs that uniquely correspond to a Redux CAN device on a robot.
