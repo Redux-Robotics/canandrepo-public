@@ -17,11 +17,6 @@ namespace redux {
     namespace canand {};
 
     /**
-     * Namespace holding all classes relating to Redux sensors
-    */
-    namespace sensors {};
-
-    /**
      * Namespace holding classes relating to device data frames
     */
     namespace frames {};

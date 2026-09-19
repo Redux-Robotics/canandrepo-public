@@ -7,7 +7,7 @@ dev_type = 7
 dev_class = 0
 
 [vendordep]
-java_package = "com.reduxrobotics.sensors.canandmag"
+java_package = "com.reduxrobotics.canandmag"
 cpp_namespace = "redux::sensors::canandmag"
 
 [msg]

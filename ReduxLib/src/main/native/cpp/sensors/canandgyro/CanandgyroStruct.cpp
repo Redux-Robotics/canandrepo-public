@@ -1,8 +1,8 @@
 // Copyright (c) Bagholders of Redux Robotics and other contributors.
 // This is open source and can be modified and shared under the Mozilla Public License v2.0.
 
-#include "redux/sensors/Canandgyro.hpp"
-#include "redux/sensors/canandgyro/CanandgyroStruct.hpp"
+#include "redux/Canandgyro.hpp"
+#include "redux/canandgyro/CanandgyroStruct.hpp"
 #include <wpi/util/struct/Struct.hpp>
 
 namespace wpi::util {

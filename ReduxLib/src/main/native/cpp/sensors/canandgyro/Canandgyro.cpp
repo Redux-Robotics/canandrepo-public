@@ -1,7 +1,7 @@
 // Copyright (c) Bagholders of Redux Robotics and other contributors.
 // This is open source and can be modified and shared under the Mozilla Public License v2.0.
 
-#include "redux/sensors/Canandgyro.hpp"
+#include "redux/Canandgyro.hpp"
 #include "redux/canand/CanandUtils.hpp"
 #include "redux/frames/Frame.hpp"
 #include <wpi/system/Timer.hpp>

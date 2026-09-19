@@ -1,7 +1,7 @@
 // Copyright (c) Bagholders of Redux Robotics and other contributors.
 // This is open source and can be modified and shared under the Mozilla Public License v2.0.
 
-#include "redux/sensors/canandcolor/DataSource.hpp"
+#include "redux/canandcolor/DataSource.hpp"
 
 namespace redux::sensors::canandcolor {
 

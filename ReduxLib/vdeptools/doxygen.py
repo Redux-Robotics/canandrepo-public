@@ -104,10 +104,10 @@ def main(doxy_root: Path):
     # namespaces that cannot be "using-ed" for silliness
     namespaces = sorted((p.name[len("namespace"):-len(".html")] for p in doxy_root.glob("namespaceredux*.html")), key=len, reverse=True)
 
-    sensors = [hdr.name for hdr in (doxy_root/"../../../src/main/native/include/redux/sensors/").glob("*.hpp")]
+    sensors = [hdr.name for hdr in (doxy_root/"../../../src/main/native/include/redux/").glob("*.hpp")]
     controllers = [hdr.name for hdr in (doxy_root/"../../../src/main/native/include/redux/motorcontrol/").glob("*.hpp")]
 
-    sensors = "".join([f"#include <redux/sensors/{hdr}>\n" for hdr in sensors])
+    sensors = "".join([f"#include <redux/{hdr}>\n" for hdr in sensors])
     controllers = "".join([f"#include <redux/motorcontrol/{hdr}>\n" for hdr in controllers])
 
     docs_entry: typing.List[DocEntry] = []

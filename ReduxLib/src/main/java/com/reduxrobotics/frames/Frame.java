@@ -125,7 +125,7 @@ public abstract class Frame<T> {
     /// Add a callback that will be run whenever this Frame gets updated.
     /// 
     /// Example application:
-    /// <pre class="include-com_reduxrobotics_sensors_canandmag_Canandmag include-java_util_List include-java_util_ArrayList">
+    /// <pre class="include-com_reduxrobotics_canandmag_Canandmag include-java_util_List include-java_util_ArrayList">
     /// // Log Canandmag position FrameData.
     /// List&lt;FrameData&lt;Double&gt;&gt; data = new ArrayList&lt;&gt;();
     /// Canandmag enc0 = new Canandmag(0);
@@ -186,7 +186,7 @@ public abstract class Frame<T> {
     /// 
     /// Either returns an array of {@link FrameData} representing the data from corresponding frames 
     /// passed in (in the order they are passed in) or null if timeout or interrupt is hit.
-    /// <pre class="include-com_reduxrobotics_sensors_canandmag_Canandmag">
+    /// <pre class="include-com_reduxrobotics_canandmag_Canandmag">
     /// // Keep in mind this code sample will likely cause timing overruns 
     /// // if on the main thread of your robot code.
     /// 
