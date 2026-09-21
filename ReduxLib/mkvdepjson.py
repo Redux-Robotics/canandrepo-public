@@ -67,7 +67,7 @@ if __name__ == "__main__":
                     "linuxarm64",
                     "osxuniversal",
                     "windowsx86-64",
-                    "windowarm64"
+                    "windowsarm64"
                 ]
             }
         ],
@@ -87,7 +87,7 @@ if __name__ == "__main__":
                     "linuxarm64",
                     "osxuniversal",
                     "windowsx86-64",
-                    "windowarm64"
+                    "windowsarm64"
                 ]
             },
             {
@@ -104,7 +104,7 @@ if __name__ == "__main__":
                     "linuxarm64",
                     "osxuniversal",
                     "windowsx86-64",
-                    "windowarm64"
+                    "windowsarm64"
                 ]
             }
         ]

@@ -60,6 +60,9 @@ jobs:
         with:
           name: ReduxLib-${{ matrix.artifact-name }}
           path: ReduxLib/build/repos/releases
+      - if: matrix.artifact-name != 'Systemcore'
+        name: Remove Java files
+        run: rm -rf ReduxLib/build/repos/releases/com/reduxrobotics/frc/ReduxLib-java
       - name: Upload ReduxFIFO artifacts
         uses: actions/upload-artifact@v7
         with:
@@ -79,7 +82,7 @@ jobs:
             reduxfifo-features: "simulation"
             reduxlib-options: "-Ponlywindowsx86-64"
           - os: windows-latest
-            runner: windows-2025-vs2026
+            runner: blacksmith-2vcpu-windows-2025
             artifact-name: WindowsArm64
             java-architecture: x64
             reduxfifo-targets: "windowsarm64"
@@ -105,7 +108,14 @@ jobs:
       - if: runner.os == 'macOS'
         uses: Homebrew/actions/setup-homebrew@main
       - if: runner.os == 'Windows'
+        name: Run git to path on windows
         run: echo "C:\Program Files\Git\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - if: matrix.artifact-name == 'WindowsArm64'
+        name: Install MSVC ARM64 component
+        run: |
+          Invoke-WebRequest -Uri "https://aka.ms/vs/17/release/vs_buildtools.exe" -OutFile "$env:TEMP\vs_buildtools.exe"
+          & "$env:TEMP\vs_buildtools.exe" --quiet --wait --norestart --nocache --add Microsoft.VisualStudio.Workload.VCTools --add Microsoft.VisualStudio.Component.VC.Tools.ARM64
+        shell: pwsh
       - uses: actions-rust-lang/setup-rust-toolchain@v1
         with:
           rustflags: ""
@@ -126,6 +136,9 @@ jobs:
       - name: Build ReduxLib with Gradle
         run: ./gradlew publish -PreleaseMode ${{ matrix.reduxlib-options }}
         working-directory: ReduxLib
+      - name: Remove Java files
+        run: rm -rf ReduxLib/build/repos/releases/com/reduxrobotics/frc/ReduxLib-java
+        shell: bash
       - uses: actions/upload-artifact@v7
         with:
           name: ReduxLib-${{matrix.artifact-name}}

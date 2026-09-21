@@ -28,7 +28,7 @@
         "linuxarm64",
         "osxuniversal",
         "windowsx86-64",
-        "windowarm64"
+        "windowsarm64"
       ]
     }
   ],
@@ -48,7 +48,7 @@
         "linuxarm64",
         "osxuniversal",
         "windowsx86-64",
-        "windowarm64"
+        "windowsarm64"
       ]
     },
     {
@@ -65,7 +65,7 @@
         "linuxarm64",
         "osxuniversal",
         "windowsx86-64",
-        "windowarm64"
+        "windowsarm64"
       ]
     }
   ]
