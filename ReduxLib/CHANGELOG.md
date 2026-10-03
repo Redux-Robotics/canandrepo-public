@@ -1,5 +1,11 @@
 # Unreleased
 
+# 2027.0.0-alpha-7p1
+
+## Fixed
+
+- [Java] Startup race fix
+
 # 2027.0.0-alpha-7
 
 ## Added

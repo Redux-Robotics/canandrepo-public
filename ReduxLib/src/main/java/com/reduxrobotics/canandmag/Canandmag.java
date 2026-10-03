@@ -131,10 +131,11 @@ public class Canandmag extends CanandDevice {
     public Canandmag(int devID, String bus) {
         // 7 is a "gear tooth sensor"
         // the product ID is 0
-        addr = new CanandAddress(bus, 7, devID);
         super();
+        addr = new CanandAddress(bus, 7, devID);
         stg = new CanandSettingsManager<>(this, CanandmagSettings::new);
         CanandUtils.reportUsage("Canandmag", bus, devID);
+        CanandEventLoop.getInstance().addListener(this);
     }
 
     /// Gets the current integrated relative position in rotations. 

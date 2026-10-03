@@ -131,13 +131,14 @@ public class Canandcolor extends CanandDevice {
         // 6 is a "ultrasonic sensor" -- of course neither onboard sensor IC is ultrasonic 
         // (but has similar refresh rates to one ;w;)
         // the product ID is 0
-        addr = new CanandAddress(bus, 6, devID);
         super();
+        addr = new CanandAddress(bus, 6, devID);
         stg = new CanandSettingsManager<>(this, CanandcolorSettings::new);
         digout1 = new DigoutChannel(this, DigoutChannel.Index.CHANNEL_1);
         digout2 = new DigoutChannel(this, DigoutChannel.Index.CHANNEL_2);
 
         CanandUtils.reportUsage("Canandcolor", bus, devID);
+        CanandEventLoop.getInstance().addListener(this);
     }
 
     /// Gets the currently sensed proximity normalized between [0..1] inclusive.

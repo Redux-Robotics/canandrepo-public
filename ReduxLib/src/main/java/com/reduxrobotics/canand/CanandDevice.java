@@ -36,7 +36,6 @@ public abstract class CanandDevice implements AutoCloseable {
 
     /// Default constructor that just adds the device to the incoming CAN message listener. 
     public CanandDevice() {
-        CanandEventLoop.getInstance().addListener(this);
         reachabilityAlert = CanandUtils.canandAlert(this, "firmwareReachability", Alert.Level.MEDIUM);
         firmwareAgeAlert = CanandUtils.canandAlert(this, "firmwareAge", Alert.Level.HIGH);
     }
