@@ -71,6 +71,7 @@ impl Toolchain {
     }
 
     pub fn locate(prefix: String, arch: &str, year: u64) -> Result<Self, ToolchainNotFound> {
+        const ALPHA_SUFFIX: &str = "_alpha7";
         let gcc_name = format!("{prefix}-gcc");
         if let Ok(w) = which::which(&gcc_name) {
             // sometimes the systemcore toolchain is already in PATH (e.g. in buildserver containers)
@@ -84,7 +85,7 @@ impl Toolchain {
         let maybe_home = std::env::home_dir();
         if let Some(home) = &maybe_home {
             // We'll prefer the gradle cache, if it exists.
-            search_path.push(home.join(format!(".gradle/toolchains/first/{year}/{arch}/bin")));
+            search_path.push(home.join(format!(".gradle/toolchains/first/{year}{ALPHA_SUFFIX}/{arch}/bin")));
         }
 
         #[cfg(unix)]
@@ -92,7 +93,7 @@ impl Toolchain {
             if let Some(home) = &maybe_home {
                 // All unicies have their wpilib install in the home directory.
                 // For now.
-                search_path.push(home.join(format!("wpilib/{year}/{arch}/bin")));
+                search_path.push(home.join(format!("wpilib/{year}{ALPHA_SUFFIX}/{arch}/bin")));
             };
             // the cross-compiler container
             search_path.push(PathBuf::from("/usr/local/bin"));
@@ -103,10 +104,10 @@ impl Toolchain {
             // windows typically puts the toolchain in C:\Users\Public for whatever reason
             search_path.push(
                 PathBuf::from(std::env::var("PUBLIC").unwrap_or("C:\\Users\\Public".into()))
-                    .join(format!("wpilib\\{year}\\{arch}\\bin")),
+                    .join(format!("wpilib\\{year}{ALPHA_SUFFIX}\\{arch}\\bin")),
             );
             if let Some(home) = &maybe_home {
-                search_path.push(home.join(format!("wpilib\\{year}\\{arch}\\bin")));
+                search_path.push(home.join(format!("wpilib\\{year}{ALPHA_SUFFIX}\\{arch}\\bin")));
             }
         }
 
@@ -389,8 +390,13 @@ impl Target {
                     .stdout,
             )?;
 
+            let triple = cfg_select! {
+                target_os = "macos" => "aarch64-apple-darwin",
+                not(target_os = "macos") => Target::host().info().triple
+            };
+
             let llvm_strip = Path::new(sysroot.trim())
-                .join(format!("lib/rustlib/{}/bin/llvm-strip", Target::host().info().triple));
+                .join(format!("lib/rustlib/{triple}/bin/llvm-strip"));
 
             eprintln!("Stripping built lib{lib_name}.so with {}", llvm_strip.display());
 
