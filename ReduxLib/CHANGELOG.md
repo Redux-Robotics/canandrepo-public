@@ -2,6 +2,10 @@
 
 # 2027.0.0-alpha-7p1
 
+## Changed
+
+* Removed `.sensors` in `com.reduxrobotics.sensors.canand{gyro,mag,color}`
+
 ## Fixed
 
 - [Java] Startup race fix
