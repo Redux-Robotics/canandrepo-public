@@ -134,8 +134,7 @@ public class Canandmag extends CanandDevice {
         super();
         addr = new CanandAddress(bus, 7, devID);
         stg = new CanandSettingsManager<>(this, CanandmagSettings::new);
-        CanandUtils.reportUsage("Canandmag", bus, devID);
-        CanandEventLoop.getInstance().addListener(this);
+        super.registerDevice(bus, devID);
     }
 
     /// Gets the current integrated relative position in rotations. 

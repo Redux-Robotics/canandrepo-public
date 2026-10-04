@@ -34,10 +34,18 @@ public abstract class CanandDevice implements AutoCloseable {
     /// Firmware age alert storage.
     protected Alert firmwareAgeAlert;
 
-    /// Default constructor that just adds the device to the incoming CAN message listener. 
-    public CanandDevice() {
+    /// Base initializer.
+    protected CanandDevice() {}
+
+    /// Register the device at the end of construction.
+    /// This **MUST** be the last thing in construction to avoid NPEs!
+    /// @param bus the bus name
+    /// @param devId the device ID
+    protected void registerDevice(String bus, int devId) {
+        CanandUtils.reportUsage(this.getClass().getSimpleName(), bus, devId);
         reachabilityAlert = CanandUtils.canandAlert(this, "firmwareReachability", Alert.Level.MEDIUM);
         firmwareAgeAlert = CanandUtils.canandAlert(this, "firmwareAge", Alert.Level.HIGH);
+        CanandEventLoop.getInstance().addListener(this);
     }
 
     /// A callback called when a Redux CAN message is received and should be parsed.

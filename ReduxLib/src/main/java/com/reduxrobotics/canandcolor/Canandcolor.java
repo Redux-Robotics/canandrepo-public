@@ -136,9 +136,7 @@ public class Canandcolor extends CanandDevice {
         stg = new CanandSettingsManager<>(this, CanandcolorSettings::new);
         digout1 = new DigoutChannel(this, DigoutChannel.Index.CHANNEL_1);
         digout2 = new DigoutChannel(this, DigoutChannel.Index.CHANNEL_2);
-
-        CanandUtils.reportUsage("Canandcolor", bus, devID);
-        CanandEventLoop.getInstance().addListener(this);
+        super.registerDevice(bus, devID);
     }
 
     /// Gets the currently sensed proximity normalized between [0..1] inclusive.

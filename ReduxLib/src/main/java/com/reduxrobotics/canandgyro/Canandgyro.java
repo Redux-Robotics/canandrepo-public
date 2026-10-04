@@ -7,7 +7,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 import com.reduxrobotics.canand.CanandAddress;
 import com.reduxrobotics.canand.CanandDevice;
-import com.reduxrobotics.canand.CanandEventLoop;
 import com.reduxrobotics.canand.CanandMessage;
 import com.reduxrobotics.canand.CanandSettingsManager;
 import com.reduxrobotics.canand.CanandUtils;
@@ -149,8 +148,7 @@ public class Canandgyro extends CanandDevice {
         super();
         addr = new CanandAddress(bus, 4, devID);
         stg = new CanandSettingsManager<>(this, CanandgyroSettings::new);
-        CanandUtils.reportUsage("Canandgyro", bus, devID);
-        CanandEventLoop.getInstance().addListener(this);
+        super.registerDevice(bus, devID);
     }
 
     // wpilib helper objects
