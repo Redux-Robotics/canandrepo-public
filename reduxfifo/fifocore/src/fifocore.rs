@@ -99,51 +99,64 @@ impl FIFOCore {
         }
         let next_id = buses.keys().max().map_or(0, |v| *v + 1); //buses.len() as u16;
 
-        let backend: Result<Box<dyn MessageBackend>, Error> = if params.starts_with("socketcan") {
-            #[cfg(target_os = "linux")]
-            {
+        let backend: Result<Box<dyn MessageBackend>, Error> =
+            if params.starts_with("?") && cfg!(not(feature = "systemcore")) {
                 Ok(Box::new(backends::BusController::<
-                    backends::socketcan::SocketCanBackend,
+                    backends::loopback::LoopBackend,
                 >::new(
                     next_id, params, self.runtime.clone()
                 )?))
-            }
-            #[cfg(not(target_os = "linux"))]
-            {
-                crate::log_error!("socketcan backend not supported on non-linux");
-                Err(Error::BusNotSupported)
-            }
-        } else if params.starts_with("rdxusb") {
-            Ok(Box::new(backends::BusController::<
-                backends::rdxusb::RdxUsbBackend,
-            >::new(
-                next_id,
-                params,
-                self.runtime.clone(),
-                self.usb_evloop.clone(),
-            )?))
-        } else if params.starts_with("websocket:") {
-            Ok(Box::new(backends::BusController::<
-                backends::websocket_legacy::WebSocketBackend,
-            >::new(
-                next_id, params, self.runtime.clone()
-            )?))
-        } else if params.starts_with("ws:") {
-            Ok(Box::new(backends::BusController::<
-                backends::websocket::WebSocketBackend,
-            >::new(
-                next_id, params, self.runtime.clone()
-            )?))
-        } else if params.starts_with("slcan:") {
-            Ok(Box::new(backends::BusController::<
-                backends::slcan::SlcanBackend,
-            >::new(
-                next_id, params, self.runtime.clone()
-            )?))
-        } else {
-            crate::log_error!("Unknown bus backend {params}");
-            Err(Error::InvalidBus)
-        };
+            } else if params.starts_with("socketcan") {
+                #[cfg(target_os = "linux")]
+                {
+                    Ok(Box::new(backends::BusController::<
+                        backends::socketcan::SocketCanBackend,
+                    >::new(
+                        next_id, params, self.runtime.clone()
+                    )?))
+                }
+                #[cfg(not(target_os = "linux"))]
+                {
+                    crate::log_error!("socketcan backend not supported on non-linux");
+                    Err(Error::BusNotSupported)
+                }
+            } else if params.starts_with("rdxusb") {
+                Ok(Box::new(backends::BusController::<
+                    backends::rdxusb::RdxUsbBackend,
+                >::new(
+                    next_id,
+                    params,
+                    self.runtime.clone(),
+                    self.usb_evloop.clone(),
+                )?))
+            } else if params.starts_with("canlink:") {
+                Ok(Box::new(backends::BusController::<
+                    backends::canlink::CANLinkBackend,
+                >::new(
+                    next_id, params, self.runtime.clone()
+                )?))
+            } else if params.starts_with("ws:") {
+                Ok(Box::new(backends::BusController::<
+                    backends::websocket::WebSocketBackend,
+                >::new(
+                    next_id, params, self.runtime.clone()
+                )?))
+            } else if params.starts_with("slcan:") {
+                Ok(Box::new(backends::BusController::<
+                    backends::slcan::SlcanBackend,
+                >::new(
+                    next_id, params, self.runtime.clone()
+                )?))
+            } else if params.starts_with("loopback:") {
+                Ok(Box::new(backends::BusController::<
+                    backends::loopback::LoopBackend,
+                >::new(
+                    next_id, params, self.runtime.clone()
+                )?))
+            } else {
+                crate::log_error!("Unknown bus backend {params}");
+                Err(Error::InvalidBus)
+            };
         buses.insert(next_id, backend?);
         Ok(next_id)
     }

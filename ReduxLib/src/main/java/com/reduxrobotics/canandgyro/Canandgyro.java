@@ -122,10 +122,10 @@ public class Canandgyro extends CanandDevice {
     private final CanandSettingsManager<CanandgyroSettings> stg;
     private boolean useYawAngleFrame = true;
 
-    /// Instantiates a new Canandgyro.
+    /// Instantiates a new Canandgyro on bus S0.
     /// @param devID the device id assigned to it.
     public Canandgyro(int devID) {
-        this(devID, "socketcan:can_s0");
+        this(devID, CANPort.CAN_S0);
     }
     /// Instantiates a new Canandgyro object on onboard CAN bus 0.
     /// 
@@ -135,7 +135,7 @@ public class Canandgyro extends CanandDevice {
     /// @param devID the device id to use [0..=63]
     /// @param bus the CAN bus ID to use [0..=4]
     public Canandgyro(int devID, CANPort bus) {
-        this(devID, "socketcan:" + CanandUtils.canPortBus(bus));
+        this(devID, "?socketcan:" + CanandUtils.canPortBus(bus));
     }
 
     /// Instantiates a new Canandgyro with a given bus string.

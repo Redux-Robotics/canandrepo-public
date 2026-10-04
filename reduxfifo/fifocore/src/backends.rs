@@ -1,11 +1,12 @@
 #[cfg(target_os = "linux")]
 pub mod socketcan;
 
+pub mod canlink;
+pub mod loopback;
 pub mod rdxusb;
 pub mod slcan;
 pub mod usb;
 pub mod websocket;
-pub mod websocket_legacy;
 
 use std::sync::Arc;
 

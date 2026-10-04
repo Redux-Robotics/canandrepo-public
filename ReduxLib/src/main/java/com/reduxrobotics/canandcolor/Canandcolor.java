@@ -101,7 +101,7 @@ public class Canandcolor extends CanandDevice {
     private final DigoutChannel digout1;
     private final DigoutChannel digout2;
 
-    /// Instantiates a new Canandcolor object on CAN bus 0.
+    /// Instantiates a new Canandcolor object on CAN bus S0.
     /// 
     /// This object will be constant with respect to whatever CAN id assigned to it, so if a device 
     /// changes id it may change which device this object reads from.
@@ -118,7 +118,7 @@ public class Canandcolor extends CanandDevice {
     /// @param devID the device id to use [0..=63]
     /// @param bus the CAN bus to use.
     public Canandcolor(int devID, CANPort bus) {
-        this(devID, "socketcan:" + CanandUtils.canPortBus(bus));
+        this(devID, "?socketcan:" + CanandUtils.canPortBus(bus));
     }
 
     /// Instantiates a new Canandcolor with a given bus string.

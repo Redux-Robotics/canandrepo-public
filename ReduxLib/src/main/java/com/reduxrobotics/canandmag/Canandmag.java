@@ -102,7 +102,7 @@ public class Canandmag extends CanandDevice {
     /// Conversion factor for number of position packet ticks per rotation.
     public static final double COUNTS_PER_ROTATION = 16384;
 
-    /// Instantiates a new Canandmag object on onboard CAN bus 0.
+    /// Instantiates a new Canandmag object on CAN bus S0.
     /// 
     /// This object will be constant with respect to whatever CAN id assigned to it, so if a device 
     /// changes id it may change which device this object reads from.
@@ -119,7 +119,7 @@ public class Canandmag extends CanandDevice {
     /// @param devID the device id to use [0..=63]
     /// @param bus the CAN bus to use.
     public Canandmag(int devID, CANPort bus) {
-        this(devID, "socketcan:" + CanandUtils.canPortBus(bus));
+        this(devID, "?socketcan:" + CanandUtils.canPortBus(bus));
     }
 
     /// Instantiates a new Canandmag with a given bus string.

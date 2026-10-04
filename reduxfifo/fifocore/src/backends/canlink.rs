@@ -10,7 +10,7 @@ use tokio_tungstenite::{connect_async, tungstenite::Message as WsMessage};
 use url::Url;
 
 #[derive(Debug)]
-pub struct WebSocketBackend {
+pub struct CANLinkBackend {
     base_url: String,
     #[allow(unused)]
     bus_id: u16,
@@ -18,11 +18,11 @@ pub struct WebSocketBackend {
     read_task: tokio::task::JoinHandle<()>,
 }
 
-impl WebSocketBackend {
+impl CANLinkBackend {
     fn parse_params(s: &str) -> Result<String, Error> {
-        // websocket:ws://host:port/path or websocket:wss://host:port/path
+        // canlink:ws://host:port/path
         let (backend_type, url) = s.split_once(':').ok_or(Error::InvalidBus)?;
-        if backend_type != "websocket" {
+        if backend_type != "canlink" {
             return Err(Error::BusNotSupported);
         }
         Ok(url.to_string())
@@ -34,7 +34,7 @@ impl WebSocketBackend {
         runtime: tokio::runtime::Handle,
         ses_table: Arc<Mutex<SessionTable<()>>>,
     ) -> Result<Self, Error> {
-        log_debug!("[ws] open websocket: {bus_id}");
+        log_debug!("[canlink] open websocket: {bus_id}");
         let url = Self::parse_params(params)?;
 
         log_debug!("websocket url: {url}");
@@ -187,7 +187,7 @@ impl WebSocketBackend {
     }
 }
 
-impl Backend for WebSocketBackend {
+impl Backend for CANLinkBackend {
     type State = ();
 
     fn start_session(
@@ -221,7 +221,7 @@ impl Backend for WebSocketBackend {
     }
 }
 
-impl BackendOpen for WebSocketBackend {
+impl BackendOpen for CANLinkBackend {
     fn open(
         bus_id: u16,
         params: &str,
@@ -232,7 +232,7 @@ impl BackendOpen for WebSocketBackend {
     }
 }
 
-impl Drop for WebSocketBackend {
+impl Drop for CANLinkBackend {
     fn drop(&mut self) {
         self.read_task.abort();
     }
