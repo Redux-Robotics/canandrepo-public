@@ -129,12 +129,6 @@ impl FIFOCore {
                     self.runtime.clone(),
                     self.usb_evloop.clone(),
                 )?))
-            } else if params.starts_with("canlink:") {
-                Ok(Box::new(backends::BusController::<
-                    backends::canlink::CANLinkBackend,
-                >::new(
-                    next_id, params, self.runtime.clone()
-                )?))
             } else if params.starts_with("ws:") {
                 Ok(Box::new(backends::BusController::<
                     backends::websocket::WebSocketBackend,

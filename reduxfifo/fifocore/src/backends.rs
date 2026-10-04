@@ -1,7 +1,6 @@
 #[cfg(target_os = "linux")]
 pub mod socketcan;
 
-pub mod canlink;
 pub mod loopback;
 pub mod rdxusb;
 pub mod slcan;

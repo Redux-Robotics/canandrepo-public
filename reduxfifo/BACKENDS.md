@@ -31,12 +31,6 @@ All SLCAN buses are assumed to be 2.0B @ 1 Mbps.
 Any messages sent on loopback will be received by any session listening on loopback.
 This may cause issues with simulated devices that assume CAN ID conflicts by receiving messages they expected to be the only ones sending.
 
-## CANLink (legacy)
-
-`canlink:ws://10.43.22.2:7244`
-
-This will connect to pre-ReduxFIFO ReduxLib instances (pre-2026) that provided a CAN websocket.
-
 ## ReduxFIFO Websocket
 
 `ws://host:port/path` e.g. `ws://robot.local:7244/ws/0`
