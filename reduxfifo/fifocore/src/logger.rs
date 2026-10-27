@@ -1,8 +1,10 @@
 use crate::ReduxFIFOMessage;
 use tokio::{fs::OpenOptions, io::AsyncWriteExt, runtime::Handle, task::JoinHandle};
 
+/// logger tx
 pub type LoggerTx = Option<tokio::sync::mpsc::Sender<ReduxFIFOMessage>>;
 
+/// byte log header
 #[derive(Clone, Copy, PartialEq, Eq, bytemuck::Pod, bytemuck::Zeroable)]
 #[repr(C)]
 pub struct LogHeader {
@@ -48,6 +50,7 @@ macro_rules! log_err_and_bail {
     }};
 }
 
+/// logging task
 #[derive(Debug)]
 pub struct Logger {
     task: JoinHandle<()>,
@@ -55,6 +58,7 @@ pub struct Logger {
 }
 
 impl Logger {
+    /// destination
     pub fn new(fname: std::path::PathBuf, runtime: Handle) -> Self {
         let (sender, receiver) = tokio::sync::mpsc::channel(128);
         Self {
@@ -63,6 +67,7 @@ impl Logger {
         }
     }
 
+    /// sender
     pub fn sender(&self) -> LoggerTx {
         Some(self.tx.clone())
     }

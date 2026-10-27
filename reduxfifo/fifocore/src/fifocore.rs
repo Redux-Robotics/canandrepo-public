@@ -1,17 +1,20 @@
-use std::sync::{Arc, atomic::AtomicU32};
+use std::sync::Arc;
 
+use parking_lot::{Mutex, MutexGuard};
 use rustc_hash::FxHashMap;
 use tokio::{sync::watch, task::JoinHandle};
 
+use crate::BusId;
 use crate::{
     ReadBuffer, ReduxFIFOMessage, ReduxFIFOSession, ReduxFIFOSessionConfig, Session, WriteBuffer,
-    backends::{self, MessageBackend},
     error::Error,
 };
 
+use crate::backends::{self, Backend, BackendOpenParams, MessageBackend, ReadBarrierCtx};
+
 #[allow(unused)]
-#[derive(Debug, Clone)]
-struct DropAbortHandle(Arc<JoinHandle<()>>);
+#[derive(Debug)]
+struct DropAbortHandle(JoinHandle<()>);
 impl Drop for DropAbortHandle {
     fn drop(&mut self) {
         self.0.abort();
@@ -23,56 +26,49 @@ impl Drop for DropAbortHandle {
 /// Be warned that its raw APIs are un-ergonomic for any programming language.
 ///
 /// Including Rust, unfortunately.
-#[derive(Debug, Clone)]
+#[derive(Debug)]
 pub struct FIFOCore {
     /// we wrap this in a Mutex so that FIFOCore can be [`Sync`]
-    buses: Arc<parking_lot::Mutex<FxHashMap<u16, Box<dyn MessageBackend>>>>,
+    buses: Mutex<FxHashMap<BusId, Box<dyn MessageBackend>>>,
     runtime: tokio::runtime::Handle,
-    id: u32,
-    usb_evloop: Arc<parking_lot::Mutex<backends::usb::UsbEventLoop>>,
+    usb_evloop: Arc<Mutex<backends::usb::UsbEventLoop>>,
     #[allow(unused)]
     usb_hotplug: DropAbortHandle,
-    loggers: Arc<parking_lot::Mutex<FxHashMap<u16, crate::logger::Logger>>>,
+    loopback_buses: backends::loopback::LoopbackBusMatrix,
+    loggers: Mutex<FxHashMap<BusId, crate::logger::Logger>>,
 }
-
-impl PartialEq for FIFOCore {
-    fn eq(&self, other: &Self) -> bool {
-        self.id == other.id
-    }
-}
-impl Eq for FIFOCore {}
-
-static FIFOCORE_ID: AtomicU32 = AtomicU32::new(0);
 
 impl FIFOCore {
+    /// create a new fifocore.
     pub fn new(runtime: tokio::runtime::Handle) -> Self {
         crate::timebase::init_program_epoch();
         let (usb_evloop, usb_hotplug) = {
-            let usb_evloop = Arc::new(parking_lot::Mutex::new(backends::usb::UsbEventLoop::new()));
-            let usb_hotplug = DropAbortHandle(Arc::new(
+            let usb_evloop = Arc::new(Mutex::new(backends::usb::UsbEventLoop::new()));
+            let usb_hotplug = DropAbortHandle(
                 runtime.spawn(backends::usb::UsbEventLoop::hotplug(usb_evloop.clone())),
-            ));
+            );
             (usb_evloop, usb_hotplug)
         };
 
         let inst = Self {
             buses: Default::default(),
             runtime,
-            id: FIFOCORE_ID.fetch_add(1, core::sync::atomic::Ordering::SeqCst),
             usb_evloop,
             usb_hotplug,
+            loopback_buses: Default::default(),
             loggers: Default::default(),
         };
 
         inst
     }
 
+    /// gets the tokio runtime
     pub fn runtime(&self) -> tokio::runtime::Handle {
         self.runtime.clone()
     }
 
     /// Searches for a bus matching the parameters.
-    pub fn bus_matching_params(&self, params: &str) -> Option<u16> {
+    pub fn bus_matching_params(&self, params: &str) -> Option<BusId> {
         let buses = self.buses.lock();
 
         for ent in buses.values() {
@@ -84,105 +80,98 @@ impl FIFOCore {
     }
 
     /// Opens a new bus with the given parameters or returns an error..
-    pub fn open_or_get_bus(&self, params: &str) -> Result<u16, Error> {
+    pub fn open_or_get_bus(&self, params: &str) -> Result<BusId, Error> {
         if let Some(id) = self.bus_matching_params(params) {
             return Ok(id);
         }
         self.open_bus(params)
     }
 
+    fn dyn_open<B: Backend + 'static>(
+        &self,
+        next_id: BusId,
+        params: &str,
+        open: impl FnOnce(BackendOpenParams) -> Result<B, Error>,
+    ) -> Result<Box<dyn MessageBackend>, Error> {
+        Ok(Box::new(backends::BusController::new(
+            next_id,
+            params,
+            self.runtime.clone(),
+            open,
+        )?))
+    }
+
     /// Underlying open bus machinery.
-    fn open_bus(&self, params: &str) -> Result<u16, Error> {
+    fn open_bus(&self, params: &str) -> Result<BusId, Error> {
         let mut buses = self.buses.lock();
-        if buses.len() >= u16::MAX as usize {
+        if buses.len() >= BusId::MAX as usize {
             return Err(Error::MaxBusesOpened);
         }
-        let next_id = buses.keys().max().map_or(0, |v| *v + 1); //buses.len() as u16;
+        let next_id = buses.keys().max().map_or(0, |v| *v + 1);
 
-        let backend: Result<Box<dyn MessageBackend>, Error> =
-            if params.starts_with("?") && cfg!(not(feature = "systemcore")) {
-                Ok(Box::new(backends::BusController::<
-                    backends::loopback::LoopBackend,
-                >::new(
-                    next_id, params, self.runtime.clone()
-                )?))
-            } else if params.starts_with("socketcan") {
-                #[cfg(target_os = "linux")]
-                {
-                    Ok(Box::new(backends::BusController::<
-                        backends::socketcan::SocketCanBackend,
-                    >::new(
-                        next_id, params, self.runtime.clone()
-                    )?))
+        let backend: Box<dyn MessageBackend> = if params.starts_with("socketcan") {
+            cfg_select! {
+                target_os = "linux" => {
+                    self.dyn_open(next_id, params, backends::socketcan::SocketCanBackend::open)
                 }
-                #[cfg(not(target_os = "linux"))]
-                {
+                _ => {
                     crate::log_error!("socketcan backend not supported on non-linux");
                     Err(Error::BusNotSupported)
                 }
-            } else if params.starts_with("rdxusb") {
-                Ok(Box::new(backends::BusController::<
-                    backends::rdxusb::RdxUsbBackend,
-                >::new(
-                    next_id,
-                    params,
-                    self.runtime.clone(),
-                    self.usb_evloop.clone(),
-                )?))
-            } else if params.starts_with("ws:") {
-                Ok(Box::new(backends::BusController::<
-                    backends::websocket::WebSocketBackend,
-                >::new(
-                    next_id, params, self.runtime.clone()
-                )?))
-            } else if params.starts_with("slcan:") {
-                Ok(Box::new(backends::BusController::<
-                    backends::slcan::SlcanBackend,
-                >::new(
-                    next_id, params, self.runtime.clone()
-                )?))
-            } else if params.starts_with("loopback:") {
-                Ok(Box::new(backends::BusController::<
-                    backends::loopback::LoopBackend,
-                >::new(
-                    next_id, params, self.runtime.clone()
-                )?))
-            } else {
-                crate::log_error!("Unknown bus backend {params}");
-                Err(Error::InvalidBus)
-            };
-        buses.insert(next_id, backend?);
+            }
+        } else if params.starts_with("rdxusb") {
+            let usb_evloop = self.usb_evloop.clone();
+            self.dyn_open(next_id, params, move |p| {
+                backends::rdxusb::RdxUsbBackend::open(p, usb_evloop)
+            })
+        } else if params.starts_with("ws:") {
+            self.dyn_open(next_id, params, backends::websocket::WebSocketBackend::open)
+        } else if params.starts_with("slcan:") {
+            self.dyn_open(next_id, params, backends::slcan::SlcanBackend::open)
+        } else if params.starts_with("lo:") {
+            self.dyn_open(next_id, params, move |p| {
+                backends::loopback::LoopBackend::open(p, &self.loopback_buses)
+            })
+        } else {
+            crate::log_error!("Unknown bus backend {params}");
+            Err(Error::InvalidBus)
+        }?;
+        buses.insert(next_id, backend);
         Ok(next_id)
     }
 
     /// Closes a bus if exists
     /// Accomplished by dropping the SessionController, which will in turn drop the Backend
-    pub fn close_bus(&self, bus_id: u16) -> Result<(), Error> {
+    pub fn close_bus(&self, bus_id: BusId) -> Result<(), Error> {
         let mut buses = self.buses.lock();
         buses.remove(&bus_id).ok_or(Error::BusClosed)?;
         Ok(())
     }
 
     /// Describe a bus if it exists
-    pub fn describe_bus(&self, bus_id: u16) -> Option<String> {
+    pub fn describe_bus(&self, bus_id: BusId) -> Option<String> {
         let buses = self.buses.lock();
         Some(buses.get(&bus_id)?.describe())
     }
 
-    pub fn buses(&self) -> Vec<u16> {
+    /// List of all buses
+    pub fn buses(&self) -> Vec<BusId> {
         let buses = self.buses.lock();
         buses.keys().cloned().collect()
     }
 
-    /// this is an Escape Hatch to let you do things in a locked fifocore context
+    /// this is an Escape Hatch to let you do things in a locked fifocore context.
+    ///
+    /// Have fun!
     pub fn with_buses<'a, T>(
         &'a self,
-        mut f: impl FnMut(parking_lot::MutexGuard<'a, FxHashMap<u16, Box<dyn MessageBackend>>>) -> T,
+        mut f: impl FnMut(MutexGuard<'a, FxHashMap<BusId, Box<dyn MessageBackend>>>) -> T,
     ) -> T {
         f(self.buses.lock())
     }
 
-    pub fn max_packet_size(&self, bus_id: u16) -> Result<usize, Error> {
+    /// Maximum packet size for this transport layer
+    pub fn max_packet_size(&self, bus_id: BusId) -> Result<usize, Error> {
         let buses = self.buses.lock();
         buses
             .get(&bus_id)
@@ -190,7 +179,8 @@ impl FIFOCore {
             .map(|b| b.max_packet_size())
     }
 
-    pub fn sessions(&self, bus_id: u16) -> Vec<ReduxFIFOSession> {
+    /// list session for a bus id
+    pub fn sessions(&self, bus_id: BusId) -> Vec<ReduxFIFOSession> {
         let buses = self.buses.lock();
         buses
             .get(&bus_id)
@@ -201,8 +191,8 @@ impl FIFOCore {
     /// Opens a new session with the given initial read buffer.
     pub fn open_session(
         &self,
-        bus_id: u16,
-        msg_count: u32,
+        bus_id: BusId,
+        msg_count: usize,
         config: ReduxFIFOSessionConfig,
     ) -> Result<ReduxFIFOSession, Error> {
         let mut buses = self.buses.lock();
@@ -210,10 +200,11 @@ impl FIFOCore {
         bus.open_session(msg_count, config)
     }
 
+    /// open managed session
     pub fn open_managed_session(
-        &self,
-        bus_id: u16,
-        msg_count: u32,
+        self: &Arc<Self>,
+        bus_id: BusId,
+        msg_count: usize,
         config: ReduxFIFOSessionConfig,
     ) -> Result<Session, Error> {
         unsafe {
@@ -224,10 +215,11 @@ impl FIFOCore {
         }
     }
 
+    /// open a managed session by string
     pub fn open_managed_session_by_str(
-        &self,
+        self: &Arc<Self>,
         bus_str: &str,
-        msg_count: u32,
+        msg_count: usize,
         config: ReduxFIFOSessionConfig,
     ) -> Result<Session, Error> {
         let bus_id = self.open_or_get_bus(bus_str)?;
@@ -244,46 +236,84 @@ impl FIFOCore {
 
     /// Executes a read barrier.
     /// This assumes all [`ReadBuffer`]s are passed in are associated with the same bus.
-    pub fn read_barrier(&self, bus_id: u16, data: &mut [ReadBuffer]) -> Result<(), Error> {
+    ///
+    /// Returns [`Error::InvalidBus`] if bus not present.
+    pub fn read_barrier(
+        &self,
+        bus_id: BusId,
+        rb: impl FnOnce(&mut ReadBarrierCtx<'_>),
+    ) -> Result<(), Error> {
         let mut buses = self.buses.lock();
         let bus = buses.get_mut(&bus_id).ok_or(Error::InvalidBus)?;
-        bus.read_barrier(data);
+        let mut read_barrier = bus.read_barrier();
+        rb(&mut read_barrier);
+        read_barrier.finish();
 
         Ok(())
+    }
+
+    /// Shorthand for [`Self::read_barrier`] with a single buffer.
+    pub fn read_barrier_single(&self, bus_id: BusId, buffer: &mut ReadBuffer) -> Result<(), Error> {
+        self.read_barrier(bus_id, |ctx| ctx.swap(buffer))
+    }
+
+    /// Issue a read barrier for each `(bus_id, Iterator<Type = read_buffers>)` pair.
+    /// Invalid buses will be skipped.
+    pub fn read_barrier_for_each<'a, I>(&self, sessions: impl Iterator<Item = (BusId, I)>)
+    where
+        I: Iterator<Item = &'a mut ReadBuffer>,
+    {
+        let mut buses = self.buses.lock();
+        for (bus_id, buffers) in sessions {
+            if let Some(bus) = buses.get_mut(&bus_id) {
+                bus.read_barrier().swap_all(buffers);
+            }
+        }
     }
 
     /// Executes a multi-bus read barrier.
-    /// For each slice in the read buffer, the bus ID is determined from the first entry.
-    pub fn read_barrier_multibus<'a>(
+    ///
+    /// This locks all buses simultaneously before performing swaps.
+    /// ## Performance
+    /// uhhh your sessions closure should be good idk
+    pub fn read_multi_barrier<I>(
         &self,
-        data: impl Iterator<Item = &'a mut [ReadBuffer]>,
-    ) -> Result<(), Error> {
+        input: &mut I,
+        bus_to_lock: impl Fn(&I, BusId) -> bool,
+        barrier_fn: impl Fn(&mut I, BusId, ReadBarrierCtx),
+    ) {
         let mut buses = self.buses.lock();
-        for buffer_list in data {
-            let Some(buf0) = buffer_list.get(0) else {
-                continue;
-            };
-            let bus_id = buf0.session().bus_id();
-
-            let bus = buses.get_mut(&bus_id).ok_or(Error::InvalidBus)?;
-            bus.read_barrier(buffer_list);
+        let mut queued_tasks = smallvec::SmallVec::<[(BusId, ReadBarrierCtx); 8]>::new();
+        // lock all buses
+        for (bus_id, bus) in buses.iter_mut() {
+            if bus_to_lock(input, *bus_id) {
+                queued_tasks.push((*bus_id, bus.read_barrier()));
+            }
         }
-        Ok(())
+        // perform swaps
+        for (bus_id, rb) in queued_tasks {
+            barrier_fn(input, bus_id, rb);
+        }
     }
 
-    pub fn write_barrier(&self, data: &mut [WriteBuffer]) {
+    /// Executes a write barrier.
+    pub fn write_barrier<'a, A: core::ops::DerefMut<Target = WriteBuffer>>(
+        &self,
+        data: impl Iterator<Item = A>,
+    ) {
         let mut buses = self.buses.lock();
-        for buffer in data {
-            let bus_id = buffer.meta.bus_id as u16;
+        for mut buffer in data {
+            let bus_id = buffer.meta.bus_id as BusId;
             buffer.ready_for_write();
             let Some(bus) = buses.get_mut(&bus_id) else {
                 buffer.set_status(Err(Error::InvalidBus));
                 return;
             };
-            bus.write_barrier(buffer);
+            bus.write_barrier(&mut buffer);
         }
     }
 
+    /// Writes a single message.
     pub fn write_single(&self, msg: &ReduxFIFOMessage) -> Result<(), Error> {
         let mut buses = self.buses.lock();
         let bus = buses.get_mut(&msg.bus_id).ok_or(Error::InvalidBus)?;
@@ -293,7 +323,7 @@ impl FIFOCore {
     /// Returns an RX buffer size listener.
     /// Return a [`watch::Receiver`] to wait on until ready.
     /// If the session is invalid, return [`Error`]
-    pub fn rx_notifier(&self, ses: ReduxFIFOSession) -> Result<watch::Receiver<u32>, Error> {
+    pub fn rx_notifier(&self, ses: ReduxFIFOSession) -> Result<watch::Receiver<usize>, Error> {
         let mut buses = self.buses.lock();
         let bus = buses.get_mut(&ses.bus_id()).ok_or(Error::InvalidBus)?;
         bus.rx_notifier(ses)
@@ -304,7 +334,8 @@ impl FIFOCore {
     /// Needs:
     /// * auto-renaming
     /// * ability to hook multiple buses into one logger
-    pub fn open_log(&self, log_path: std::path::PathBuf, bus: u16) -> Result<(), Error> {
+    /// * wait why is this not a handle with an autodrop why are we just leaking this everywhere wtf
+    pub fn open_log(&self, log_path: std::path::PathBuf, bus: BusId) -> Result<(), Error> {
         let time_sec = crate::timebase::now_us() as f64 / 1_000_000.0_f64;
         let actual_log_path = if log_path.is_dir() {
             if !log_path.exists() {
@@ -329,7 +360,8 @@ impl FIFOCore {
         Ok(())
     }
 
-    pub fn close_log(&self, bus_id: u16) -> Result<(), Error> {
+    /// Close the log
+    pub fn close_log(&self, bus_id: BusId) -> Result<(), Error> {
         let mut loggers = self.loggers.lock();
         loggers.remove(&bus_id);
         drop(loggers);

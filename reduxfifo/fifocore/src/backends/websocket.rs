@@ -1,6 +1,6 @@
 use std::{sync::Arc, time::Duration};
 
-use crate::backends::{Backend, BackendOpen, SessionTable};
+use crate::backends::{Backend, BackendOpenParams, SessionTable};
 use crate::error::Error;
 use crate::{ReduxFIFOMessage, ReduxFIFOSessionConfig, log_debug, log_error, log_trace, timebase};
 use futures::{SinkExt, StreamExt};
@@ -9,6 +9,7 @@ use tokio::sync::mpsc;
 use tokio_tungstenite::{connect_async, tungstenite::Message as WsMessage};
 use url::Url;
 
+/// backend? backend.
 #[derive(Debug)]
 pub struct WebSocketBackend {
     url: String,
@@ -17,9 +18,6 @@ pub struct WebSocketBackend {
     tx_sender: mpsc::Sender<ReduxFIFOMessage>,
     read_task: tokio::task::JoinHandle<()>,
 }
-
-#[derive(Debug)]
-pub struct WebSocketSessionState {}
 
 impl WebSocketBackend {
     fn parse_params(s: &str) -> Result<String, Error> {
@@ -31,11 +29,14 @@ impl WebSocketBackend {
         Ok(s.to_string())
     }
 
+    /// opener
     pub fn open(
-        bus_id: u16,
-        params: &str,
-        runtime: tokio::runtime::Handle,
-        ses_table: Arc<Mutex<SessionTable<WebSocketSessionState>>>,
+        BackendOpenParams {
+            bus_id,
+            params,
+            runtime,
+            ses_table,
+        }: BackendOpenParams<'_>,
     ) -> Result<Self, Error> {
         log_debug!("open websocket: {bus_id}");
         let url = Self::parse_params(params)?;
@@ -63,7 +64,7 @@ impl WebSocketBackend {
     async fn websocket_loop(
         url: String,
         bus_id: u16,
-        ses_table: Arc<Mutex<SessionTable<WebSocketSessionState>>>,
+        ses_table: Arc<Mutex<SessionTable>>,
         mut tx_receiver: mpsc::Receiver<ReduxFIFOMessage>,
     ) {
         log_trace!("websocket: start new eventloop for {}", url);
@@ -154,7 +155,7 @@ impl WebSocketBackend {
                 tokio_tungstenite::MaybeTlsStream<tokio::net::TcpStream>,
             >,
         >,
-        ses_table: Arc<Mutex<SessionTable<WebSocketSessionState>>>,
+        ses_table: Arc<Mutex<SessionTable>>,
         bus_id: u16,
     ) {
         while let Some(msg_result) = ws_rx.next().await {
@@ -191,14 +192,12 @@ impl WebSocketBackend {
 }
 
 impl Backend for WebSocketBackend {
-    type State = WebSocketSessionState;
-
     fn start_session(
         &mut self,
-        _msg_count: u32,
+        _msg_count: usize,
         _config: &ReduxFIFOSessionConfig,
-    ) -> Result<Self::State, Error> {
-        Ok(WebSocketSessionState {})
+    ) -> Result<(), Error> {
+        Ok(())
     }
 
     fn write_single(&mut self, msg: &ReduxFIFOMessage) -> Result<(), Error> {
@@ -221,17 +220,6 @@ impl Backend for WebSocketBackend {
 
     fn describe(&self) -> String {
         format!("ws:{}", self.url)
-    }
-}
-
-impl BackendOpen for WebSocketBackend {
-    fn open(
-        bus_id: u16,
-        params: &str,
-        runtime: tokio::runtime::Handle,
-        ses_table: Arc<Mutex<SessionTable<Self::State>>>,
-    ) -> Result<Self, Error> {
-        Self::open(bus_id, params, runtime, ses_table)
     }
 }
 

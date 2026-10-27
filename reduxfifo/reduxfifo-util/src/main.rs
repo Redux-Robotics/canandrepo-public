@@ -1,5 +1,8 @@
 #![allow(unused)]
+use std::sync::Arc;
+
 use fifocore::{FIFOCore, ReduxFIFOSessionConfig};
+use first_can_id::{DeviceType, FirstCanId, Manufacturer};
 
 fn main() -> anyhow::Result<()> {
     env_logger::init_from_env(
@@ -12,11 +15,11 @@ fn main() -> anyhow::Result<()> {
         .build()
         .expect("could not start ReduxFIFO");
 
-    let fifocore = FIFOCore::new(rt.handle().clone());
+    let fifocore = Arc::new(FIFOCore::new(rt.handle().clone()));
     rt.block_on(async_main(fifocore))
 }
 
-async fn async_main(fifocore: FIFOCore) -> anyhow::Result<()> {
+async fn async_main(fifocore: Arc<FIFOCore>) -> anyhow::Result<()> {
     // 4 ok, 6 fail?
     let can_device_id = 0;
     println!("Connect to websocket...");
@@ -26,8 +29,14 @@ async fn async_main(fifocore: FIFOCore) -> anyhow::Result<()> {
         bus_id,
         256,
         ReduxFIFOSessionConfig::new(
-            frc_can_id::build_frc_can_id(0x2, 0xe, 0x0, can_device_id),
-            frc_can_id::build_frc_can_id(0x1f, 0xff, 0x0, 0x00),
+            FirstCanId::build(
+                DeviceType::MotorController,
+                Manufacturer::Redux,
+                0x0,
+                can_device_id,
+            )
+            .as_u32(),
+            FirstCanId::new(0x1fff_0000).as_u32(),
         ),
     )?;
 

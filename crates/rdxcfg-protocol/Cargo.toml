@@ -1,0 +1,13 @@
+[package]
+name = "rdxcfg-protocol"
+version = "0.1.0"
+edition.workspace = true
+documentation.workspace = true
+repository.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+first-can-id = { path = "../first-can-id" }
+serial-numer = { path = "../serial-numer", features = ["serde"]}

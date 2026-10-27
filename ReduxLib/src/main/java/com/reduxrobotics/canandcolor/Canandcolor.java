@@ -115,19 +115,20 @@ public class Canandcolor extends CanandDevice {
     /// This object will be constant with respect to whatever CAN id assigned to it, so if a device 
     /// changes id it may change which device this object reads from.
     /// 
+    /// The {@link CANPort} will delegate to a loopback bus in desktop simulation.
+    /// For more information, see {@link MessageBus#fromHostCANPort(CANPort)}.
+    /// 
     /// @param devID the device id to use [0..=63]
     /// @param bus the CAN bus to use.
     public Canandcolor(int devID, CANPort bus) {
-        this(devID, "?socketcan:" + CanandUtils.canPortBus(bus));
+        this(devID, MessageBus.fromHostCANPort(bus));
     }
 
-    /// Instantiates a new Canandcolor with a given bus string.
-    /// 
-    /// This is primarily meant for non-robot users; you probably want the override that takes `CANPort`.
+    /// Instantiates a new Canandcolor with a given {@link MessageBus}.
     /// 
     /// @param devID the device id assigned to it.
     /// @param bus a bus string.
-    public Canandcolor(int devID, String bus) {
+    public Canandcolor(int devID, MessageBus bus) {
         // 6 is a "ultrasonic sensor" -- of course neither onboard sensor IC is ultrasonic 
         // (but has similar refresh rates to one ;w;)
         // the product ID is 0
@@ -136,7 +137,7 @@ public class Canandcolor extends CanandDevice {
         stg = new CanandSettingsManager<>(this, CanandcolorSettings::new);
         digout1 = new DigoutChannel(this, DigoutChannel.Index.CHANNEL_1);
         digout2 = new DigoutChannel(this, DigoutChannel.Index.CHANNEL_2);
-        super.registerDevice(bus, devID);
+        super.registerDevice(bus.describe(), devID);
     }
 
     /// Gets the currently sensed proximity normalized between [0..1] inclusive.

@@ -29,9 +29,7 @@
  * Redux Robotics is not responsible if your program segfaults from use with memory not allocated from ReduxFIFO.
  * 
  * ## Bus IDs
- * If the device ReduxFIFO is compiled for is the roboRIO, bus index 0 is *guarenteed* to be the Rio's CAN bus.
- * 
- * If the device ReduxFIFO is compiled for is SystemCore, bus indexes 0..4 are guarenteed to be SocketCAN buses 
+ * If the device ReduxFIFO is compiled for is SystemCore, bus indexes 0..4 are guaranteed to be SocketCAN buses 
  * `can_s0` through `can_s4`.
  * 
  */
@@ -42,23 +40,15 @@ extern "C" {
 /**
  * Core message struct message.
  */
-#ifdef _MSC_VER
-#pragma pack(push, 4)
 struct ReduxFIFO_Message
-#else
-struct __attribute__((packed, aligned(4))) ReduxFIFO_Message
-#endif
 {
     uint32_t message_id; // full 32-bit message id
     uint16_t bus_id; // index of the message bus the message is pulled from.
     uint8_t pad; // pad byte (reserved)
     uint8_t data_size; // length of the data (0-64)
-    uint64_t timestamp; // 64-bit timestamp relative to the FPGA clock (microseconds)
+    uint64_t timestamp; // 64-bit timestamp relative to the monotonic clock (microseconds)
     uint8_t data[64]; // CAN packet data
 };
-#ifdef _MSC_VER
-#pragma pack(pop)
-#endif
 
 typedef uint64_t ReduxFIFO_Session;
 typedef int32_t ReduxFIFO_Status;
@@ -69,12 +59,7 @@ typedef int32_t ReduxFIFO_Status;
  * This struct should ONLY be allocated from ReduxFIFO_AllocateReadBuffer 
  * or handed back from ReduxFIFO_ReadBarrier.
  */
-#ifdef _MSC_VER
-#pragma pack(push, 4)
 struct ReduxFIFO_ReadBufferMeta
-#else
-struct __attribute__((packed, aligned(4))) ReduxFIFO_ReadBufferMeta
-#endif
 {
     /** 
      * [const] Session handle associated with the memory.
@@ -93,37 +78,29 @@ struct __attribute__((packed, aligned(4))) ReduxFIFO_ReadBufferMeta
      * If max_length == valid_length, then this is also where the oldest element is to be read from.
      * Else the oldest element lives at index 0.
      */
-    uint32_t next_idx;
+    size_t next_idx;
     /**
      * [output] The number of valid messages in the buffer.
      */
-    uint32_t valid_length;
+    size_t valid_length;
     /** 
      * [const] The maximum length of the messages buffer, in number of messages.
      */ 
-    uint32_t max_length;
+    size_t max_length;
 };
-#ifdef _MSC_VER
-#pragma pack(pop)
-#endif
 
 /**
  * Write buffer metadata.
  * This must ONLY be allocated by the associated functions.
  */
-#ifdef _MSC_VER
-#pragma pack(push, 4)
 struct ReduxFIFO_WriteBufferMeta
-#else
-struct __attribute__((packed, aligned(4))) ReduxFIFO_WriteBufferMeta
-#endif
 {
     /**
      * [input] The bus ID to transmit on.
      * 
      * This can be set by the end-user.
      */
-    uint32_t bus_id;
+    uint16_t bus_id;
 
     /** 
      * [output] Where the status value from the last write barrier operation gets written to.
@@ -137,34 +114,23 @@ struct __attribute__((packed, aligned(4))) ReduxFIFO_WriteBufferMeta
     /**
      * [output] This is where the number of messages that actually get written gets updated.
      */
-    uint32_t messages_written;
+    size_t messages_written;
     /**
      * [input] The number of valid messages in the buffer.
      * Write barriers use this to determine how many messages to write.
      */
-    uint32_t length;
+    size_t length;
 };
-#ifdef _MSC_VER
-#pragma pack(pop)
-#endif
 
-
-#ifdef _MSC_VER
-#pragma pack(push, 4)
 struct ReduxFIFO_SessionConfig
-#else
-struct __attribute__((packed, aligned(4))) ReduxFIFO_SessionConfig
-#endif
 {
     /** The filter ID to match with */
     uint32_t filter_id;
     /** The filter mask to AND incoming messages with */
     uint32_t filter_mask;
-
+    /** Whether transmitted messages should also be received on this session */
+    uint8_t echo_tx;
 };
-#ifdef _MSC_VER
-#pragma pack(pop)
-#endif
 
 
 #define REDUXFIFO_OK                            0
@@ -257,7 +223,7 @@ ReduxFIFO_Status ReduxFIFO_CloseBus(const uint16_t bus_id);
  */
 ReduxFIFO_Status ReduxFIFO_OpenSession(
     uint16_t bus_id,
-    uint32_t msg_count,
+    size_t msg_count,
     const struct ReduxFIFO_SessionConfig* session_config,
     ReduxFIFO_Session* session_id
 );
@@ -297,14 +263,14 @@ struct ReduxFIFO_WriteBuffer {
  * @param[in] msg_count number of messages to make space for
  * @return a struct with the pointers for allocated data
  */
-struct ReduxFIFO_ReadBuffer ReduxFIFO_AllocateReadBuffer(ReduxFIFO_Session session, const uint32_t msg_count);
+struct ReduxFIFO_ReadBuffer ReduxFIFO_AllocateReadBuffer(ReduxFIFO_Session session, const size_t msg_count);
 
 /**
  * Frees the pointers referenced in the read buffer struct.
  */
 void ReduxFIFO_FreeReadBuffer(struct ReduxFIFO_ReadBuffer buffer);
 
-struct ReduxFIFO_WriteBuffer ReduxFIFO_AllocateWriteBuffer(uint16_t bus_id, uint32_t msg_count);
+struct ReduxFIFO_WriteBuffer ReduxFIFO_AllocateWriteBuffer(uint16_t bus_id, size_t msg_count);
 void ReduxFIFO_FreeWriteBuffer(struct ReduxFIFO_WriteBuffer buffer);
 
 /**
@@ -366,7 +332,7 @@ ReduxFIFO_Status ReduxFIFO_WriteBarrier(
 /**
  * Writes a single message onto the bus ID specified by the message body.
  */
-ReduxFIFO_Status ReduxFIFO_WriteSingle(ReduxFIFO_Message* msg);
+ReduxFIFO_Status ReduxFIFO_WriteSingle(struct ReduxFIFO_Message* msg);
 
 /**
  * 
@@ -376,7 +342,7 @@ ReduxFIFO_Status ReduxFIFO_WriteSingle(ReduxFIFO_Message* msg);
  * @param[in] messages the number of messages when threshold reached. may be set to NULL. only valid if the return status is 0.
  * @return status
  */
-ReduxFIFO_Status ReduxFIFO_WaitForThreshold(ReduxFIFO_Session session, uint32_t threshold, uint64_t timeout_ms, uint32_t* messages);
+ReduxFIFO_Status ReduxFIFO_WaitForThreshold(ReduxFIFO_Session session, size_t threshold, uint64_t timeout_ms, size_t* messages);
 
 #ifdef __cplusplus
 }  // extern "C"

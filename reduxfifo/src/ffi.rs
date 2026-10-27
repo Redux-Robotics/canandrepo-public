@@ -1,8 +1,11 @@
 #![allow(non_snake_case)]
+use core::ptr::NonNull;
 use std::{ffi::CStr, time::Duration};
 
 use crate::INSTANCE;
 use crate::log_debug;
+
+use fifocore::backends::ReadBarrierCtx;
 
 use fifocore::{
     ReadBuffer, ReduxFIFOMessage, ReduxFIFOReadBuffer, ReduxFIFOSession, ReduxFIFOSessionConfig,
@@ -13,6 +16,16 @@ use fifocore::{
 struct ReduxFIFOReadBufferFFI {
     meta: *mut ReduxFIFOReadBuffer,
     data: *mut ReduxFIFOMessage,
+}
+
+impl ReduxFIFOReadBufferFFI {
+    fn read_barrier(&mut self, ctx: &mut ReadBarrierCtx<'_>) {
+        let mut rb = unsafe { ReadBuffer::from_parts(self.meta, self.data) };
+        ctx.swap(&mut rb);
+        let (meta, data, _) = rb.into_parts();
+        self.meta = meta;
+        self.data = data;
+    }
 }
 
 #[repr(C)]
@@ -92,7 +105,7 @@ extern "C" fn ReduxFIFO_CloseBus(bus_id: u16) -> ReduxFIFOStatus {
 #[unsafe(no_mangle)]
 extern "C" fn ReduxFIFO_OpenSession(
     bus_id: u16,
-    msg_count: u32,
+    msg_count: usize,
     config: *const ReduxFIFOSessionConfig,
     session_id: *mut ReduxFIFOSession,
 ) -> ReduxFIFOStatus {
@@ -101,7 +114,7 @@ extern "C" fn ReduxFIFO_OpenSession(
     }
 
     INSTANCE
-        .open_session(bus_id, msg_count, unsafe { config.read() })
+        .open_session(bus_id, msg_count as usize, unsafe { config.read() })
         .map(|ses| unsafe {
             *session_id = ses;
         })
@@ -116,9 +129,9 @@ extern "C" fn ReduxFIFO_CloseSession(session: ReduxFIFOSession) -> ReduxFIFOStat
 #[unsafe(no_mangle)]
 extern "C" fn ReduxFIFO_AllocateReadBuffer(
     session: ReduxFIFOSession,
-    msg_count: u32,
+    msg_count: usize,
 ) -> ReduxFIFOReadBufferFFI {
-    let (meta, data, _len) = unsafe { ReadBuffer::new(session, msg_count).into_parts() };
+    let (meta, data, _len) = ReadBuffer::new(session, msg_count).into_parts();
     ReduxFIFOReadBufferFFI { meta, data }
 }
 
@@ -132,15 +145,10 @@ extern "C" fn ReduxFIFO_FreeReadBuffer(buffer: ReduxFIFOReadBufferFFI) {
 #[unsafe(no_mangle)]
 extern "C" fn ReduxFIFO_AllocateWriteBuffer(
     bus_id: u16,
-    msg_count: u32,
+    msg_count: usize,
 ) -> ReduxFIFOWriteBufferFFI {
-    let (meta, data, _len) = unsafe {
-        WriteBuffer::new(
-            bus_id,
-            vec![ReduxFIFOMessage::default(); msg_count as usize],
-        )
-        .into_parts()
-    };
+    let (meta, data, _len) =
+        WriteBuffer::new(bus_id, ReduxFIFOMessage::new_boxed_slice(msg_count)).into_parts();
     ReduxFIFOWriteBufferFFI { meta, data }
 }
 
@@ -151,50 +159,82 @@ extern "C" fn ReduxFIFO_FreeWriteBuffer(buffer: ReduxFIFOWriteBufferFFI) {
     }
 }
 
+/// Serves as a read barrier; this yields filled message buffers to the user program while
+/// accepting new buffers to write to until the next ReduxFIFO_ReadBarrier call.
+///
+/// For each ReduxFIFO_Buffer struct, the driver will swap the buffer currently associated for the session with
+/// the new passed in buffer and will start filling that memory with new messages.
+///
+/// The previous buffer will have its `valid_length` and `next_idx` and `status` header fields updated with relevant data.
+/// These can be used with the `buf.data` pointer to read out messages.
+///
+/// This message buffer swapping technique allows for double-buffering without excessive copy operations.
+/// To ensure memory safety, the user application should not touch a buffer currently in use by the driver; in Rust terms, the memory
+/// should be "forgotten" until it is returned via the next read barrier call.
+///
+/// @param[in] bus_id The bus that all read buffers will attempt to get swapped with.
+/// @param[in] buffers the array of buffers to swap in
+/// @param[in] buffers_len the length of buffers
+/// @return current time in microseconds
 #[unsafe(no_mangle)]
 extern "C" fn ReduxFIFO_ReadBarrier(
     bus_id: u16,
     buffers: *mut ReduxFIFOReadBufferFFI,
     session_count: libc::size_t,
 ) -> ReduxFIFOStatus {
-    if buffers.is_null() {
+    let Some(buffers) = NonNull::new(buffers) else {
         return Err(Error::NullArgument).into();
-    }
-    let meta = unsafe { core::slice::from_raw_parts_mut(buffers, session_count as usize) };
-    let mut data: Vec<ReadBuffer> = meta
-        .iter()
-        .map(|m| unsafe { ReadBuffer::from_parts(m.meta, m.data) })
-        .collect();
+    };
+    // SAFETY: don't lie to me pls
+    let meta = unsafe { NonNull::slice_from_raw_parts(buffers, session_count as usize).as_mut() };
 
-    INSTANCE.read_barrier(bus_id, &mut data).into()
+    INSTANCE
+        .read_barrier(bus_id, |ctx| {
+            for buffer_ffi in meta {
+                buffer_ffi.read_barrier(ctx);
+            }
+        })
+        .into()
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn ReduxFIFO_ReadBarrierMultiBus(
-    buffers: *const *const ReduxFIFOReadBufferFFI,
+    buffers: *const *mut ReduxFIFOReadBufferFFI,
     buffers_lengths: *const libc::size_t,
     buffer_count: libc::size_t,
 ) -> ReduxFIFOStatus {
     if buffers.is_null() || buffers_lengths.is_null() {
         return Err(Error::NullArgument).into();
     }
-    let meta = unsafe { core::slice::from_raw_parts(buffers, buffer_count as usize) };
+    let metas = unsafe { core::slice::from_raw_parts(buffers, buffer_count as usize) };
     let lengths = unsafe { core::slice::from_raw_parts(buffers_lengths, buffer_count as usize) };
 
-    let mut data: Vec<Vec<ReadBuffer>> = meta
-        .iter()
-        .zip(lengths)
-        .map(|(m, &len)| {
-            let sub_meta = unsafe { core::slice::from_raw_parts(*m, len) };
-            sub_meta
-                .iter()
-                .map(|m| unsafe { ReadBuffer::from_parts(m.meta, m.data) })
-                .collect()
-        })
-        .collect();
-
     INSTANCE
-        .read_barrier_multibus(data.iter_mut().map(|m| m.as_mut_slice()))
+        .with_buses::<'_, Result<(), Error>>(|mut buses| {
+            for meta_slice in metas
+                .iter()
+                .zip(lengths)
+                .map(|(meta_ptr, len)| unsafe { core::slice::from_raw_parts_mut(*meta_ptr, *len) })
+            {
+                let Some(bus_id) = meta_slice
+                    .first()
+                    .and_then(|v| unsafe { v.meta.as_ref() })
+                    .map(|v| v.session.bus_id())
+                else {
+                    continue;
+                };
+                let Some(bus) = buses.get_mut(&bus_id) else {
+                    return Err(Error::InvalidBus);
+                };
+                let mut rb = bus.read_barrier();
+                for meta in meta_slice {
+                    meta.read_barrier(&mut rb);
+                }
+                rb.finish();
+            }
+
+            Ok(())
+        })
         .into()
 }
 
@@ -207,12 +247,12 @@ extern "C" fn ReduxFIFO_WriteBarrier(
         return Err(Error::NullArgument).into();
     }
     let meta = unsafe { core::slice::from_raw_parts_mut(meta, session_count as usize) };
-    let mut data: Vec<WriteBuffer> = meta
-        .iter()
-        .map(|m| unsafe { WriteBuffer::from_parts(m.meta, m.data) })
-        .collect();
+    INSTANCE.write_barrier(
+        meta.iter().map(|m| {
+            core::mem::ManuallyDrop::new(unsafe { WriteBuffer::from_parts(m.meta, m.data) })
+        }),
+    );
 
-    INSTANCE.write_barrier(&mut data);
     Ok(()).into()
 }
 
@@ -226,9 +266,9 @@ extern "C" fn ReduxFIFO_WriteSingle(msg: *const ReduxFIFOMessage) -> ReduxFIFOSt
 #[unsafe(no_mangle)]
 extern "C" fn ReduxFIFO_WaitForThreshold(
     session: ReduxFIFOSession,
-    threshold: u32,
+    threshold: usize,
     timeout_ms: u64,
-    msg_count: *mut u32,
+    msg_count: *mut usize,
 ) -> ReduxFIFOStatus {
     let msg_count = unsafe { msg_count.as_mut() };
     let mut notifier = match INSTANCE.rx_notifier(session) {

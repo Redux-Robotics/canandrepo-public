@@ -119,22 +119,20 @@ public class Canandmag extends CanandDevice {
     /// @param devID the device id to use [0..=63]
     /// @param bus the CAN bus to use.
     public Canandmag(int devID, CANPort bus) {
-        this(devID, "?socketcan:" + CanandUtils.canPortBus(bus));
+        this(devID, MessageBus.fromHostCANPort(bus));
     }
 
-    /// Instantiates a new Canandmag with a given bus string.
-    /// 
-    /// This is primarily meant for non-robot users; you probably want the override that takes `CANPort`.
+    /// Instantiates a new Canandcolor with a given {@link MessageBus}.
     /// 
     /// @param devID the device id assigned to it.
     /// @param bus a bus string.
-    public Canandmag(int devID, String bus) {
+    public Canandmag(int devID, MessageBus bus) {
         // 7 is a "gear tooth sensor"
         // the product ID is 0
         super();
         addr = new CanandAddress(bus, 7, devID);
         stg = new CanandSettingsManager<>(this, CanandmagSettings::new);
-        super.registerDevice(bus, devID);
+        super.registerDevice(bus.describe(), devID);
     }
 
     /// Gets the current integrated relative position in rotations. 

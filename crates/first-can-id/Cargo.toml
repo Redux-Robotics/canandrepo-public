@@ -1,11 +1,9 @@
 [package]
-name = "frc-can-id"
-version = "0.1.0"
-description = "FRC CAN ID definition helper crate"
-authors.workspace = true
+name = "first-can-id"
+version = "1.0.0"
+description = "FIRST Robotics CAN ID definition helper crate"
 edition.workspace = true
 documentation.workspace = true
-homepage.workspace = true
 repository.workspace = true
 license.workspace = true
 publish.workspace = true

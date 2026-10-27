@@ -2,10 +2,8 @@
 name = "rdxusb-protocol"
 version = "0.2.0"
 description = "Definitions for the Redux CANLink websocket protocol"
-authors.workspace = true
 edition.workspace = true
 documentation.workspace = true
-homepage.workspace = true
 repository.workspace = true
 license.workspace = true
 publish.workspace = true

@@ -7,7 +7,6 @@ authors = ["guineawheek <guineawheek@gmail.com>"]
 #version = "4.2.0"
 version.workspace = true
 documentation.workspace = true
-homepage.workspace = true
 repository.workspace = true
 license.workspace = true
 publish.workspace = true

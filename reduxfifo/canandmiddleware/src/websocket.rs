@@ -1,4 +1,4 @@
-use std::time::Duration;
+use std::{sync::Arc, time::Duration};
 
 use axum::extract::ws::{Message, WebSocket};
 use futures::{
@@ -9,7 +9,7 @@ use futures::{
 use crate::log::log_error;
 use fifocore::{FIFOCore, ReduxFIFOMessage, ReduxFIFOSessionConfig};
 
-pub async fn handle_socket(socket: WebSocket, fifocore: FIFOCore, bus_id: u16) {
+pub async fn handle_socket(socket: WebSocket, fifocore: Arc<FIFOCore>, bus_id: u16) {
     let (sender, receiver) = socket.split();
 
     let config = ReduxFIFOSessionConfig::new(0x0e0000, 0xff0000);
@@ -22,7 +22,7 @@ pub async fn handle_socket(socket: WebSocket, fifocore: FIFOCore, bus_id: u16) {
 
 pub async fn websocket_tx(
     mut ws_tx: SplitSink<WebSocket, Message>,
-    fifocore: FIFOCore,
+    fifocore: Arc<FIFOCore>,
     bus_id: u16,
     config: ReduxFIFOSessionConfig,
 ) {
@@ -71,7 +71,7 @@ pub async fn websocket_tx(
     }
 }
 
-pub async fn websocket_rx(mut ws_rx: SplitStream<WebSocket>, fifocore: FIFOCore, bus_id: u16) {
+pub async fn websocket_rx(mut ws_rx: SplitStream<WebSocket>, fifocore: Arc<FIFOCore>, bus_id: u16) {
     loop {
         match ws_rx.next().await {
             Some(Ok(Message::Binary(msg))) => {

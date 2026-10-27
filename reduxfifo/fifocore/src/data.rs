@@ -2,7 +2,7 @@ use std::time::Duration;
 
 use rdxota_client::ControlMessage;
 
-use crate::error::Error;
+use crate::{BusId, error::Error};
 
 /// Struct indicating the version of ReduxFIFO
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
@@ -16,6 +16,7 @@ pub struct ReduxFIFOVersion {
 }
 
 impl ReduxFIFOVersion {
+    /// new version from cargo metadata
     pub const fn version() -> Self {
         let year = const_str::parse!(env!("CARGO_PKG_VERSION_MAJOR"), u16);
         let minor = const_str::parse!(env!("CARGO_PKG_VERSION_MINOR"), u8);
@@ -23,6 +24,7 @@ impl ReduxFIFOVersion {
         Self { year, minor, patch }
     }
 
+    /// pack the version
     pub const fn serialized(&self) -> u32 {
         ((self.year as u32) << 16) | ((self.minor as u32) << 8) | (self.patch as u32)
     }
@@ -30,7 +32,7 @@ impl ReduxFIFOVersion {
 
 /// Message struct.
 #[derive(Clone, Copy, PartialEq, Eq, bytemuck::Pod, bytemuck::Zeroable)]
-#[repr(C, align(4))]
+#[repr(C)]
 pub struct ReduxFIFOMessage {
     /// 29-bit message ID. This is typically a CAN message ID.
     pub message_id: u32,
@@ -38,15 +40,12 @@ pub struct ReduxFIFOMessage {
     ///
     /// This may not necessarily be a CAN bus. It could be a USB connection, a web connection, or some other backend.
     pub bus_id: u16,
-
     /// Padding byte
     pub flags: u8,
-
     /// Valid data size in bytes.
     /// Some buses may only allow specific sizes of data.
     pub data_size: u8,
-    /// Timestamp in microseconds, synchronized to some time base.
-    /// On the roboRIO this will be to the FPGA time, on other platforms it will typically be CLOCK_MONOTONIC
+    /// Timestamp in microseconds, synchronized to the monotonic clock
     pub timestamp: u64,
     /// Message data in bytes.
     pub data: [u8; 64],
@@ -116,65 +115,60 @@ impl ReduxFIFOMessage {
         }
     }
 
+    /// raw CAN id
     pub const fn id(&self) -> u32 {
         self.message_id & 0x1fff_ffff
     }
 
+    /// whether this is a remote frame
     pub const fn rtr(&self) -> bool {
         self.message_id & MessageIdBuilder::ID_FLAG_RTR != 0
     }
 
+    /// whether this is an error frame
     pub const fn err(&self) -> bool {
         self.message_id & MessageIdBuilder::ID_FLAG_ERR != 0
     }
 
+    /// whether this uses CAN 2.0A ids
     pub const fn short_id(&self) -> bool {
         self.message_id & MessageIdBuilder::ID_FLAG_11BIT != 0
     }
 
+    /// whether this does not have BRS despite being on FD
     pub const fn no_brs(&self) -> bool {
         self.flags & Self::FLAG_NO_BRS != 0
     }
 
+    /// whether this is forcibly not FD
     pub const fn no_fd(&self) -> bool {
         self.flags & Self::FLAG_NO_FD != 0
     }
 
+    /// whether this is a device message
     pub const fn device(&self) -> bool {
         self.flags & Self::FLAG_DEV != 0
     }
 
+    /// Whether this is a tx message
     pub const fn tx(&self) -> bool {
         self.flags & Self::FLAG_TX != 0
     }
 
+    /// data slice
     pub fn data_slice(&self) -> &[u8] {
         let data_size = (self.data_size as usize).min(64);
         &self.data[..data_size]
     }
-}
 
-#[cfg(feature = "canandmessage")]
-impl canandmessage::CanandMessage<ReduxFIFOMessage> for ReduxFIFOMessage {
-    fn get_data(&self) -> &[u8] {
-        self.data_slice()
-    }
-    fn get_len(&self) -> u8 {
-        self.data_slice().len() as u8
-    }
-    fn get_id(&self) -> u32 {
-        self.id()
-    }
-    fn try_from_data(id: u32, data: &[u8]) -> Result<Self, canandmessage::CanandMessageError> {
-        if data.len() > 64 {
-            return Err(canandmessage::CanandMessageError::DataTooLarge(data.len()));
-        }
-        let mut new_data = [0u8; 64];
-        new_data[..data.len()].copy_from_slice(data);
-        Ok(Self::id_data(0, id, new_data, data.len() as u8, 0))
+    /// Create a new boxed slice with fully zeroed contents.
+    pub fn new_boxed_slice(count: usize) -> Box<[Self]> {
+        // SAFETY: the body is zero-safe.
+        unsafe { Box::new_zeroed_slice(count).assume_init() }
     }
 }
 
+/// id builder
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[repr(transparent)]
 pub struct MessageIdBuilder(u32);
@@ -186,10 +180,12 @@ impl MessageIdBuilder {
     /// Set in the ID field if the message is an RTR frame.
     pub const ID_FLAG_RTR: u32 = 0x8000_0000;
 
+    /// new with all defaults
     pub const fn new(id: u32) -> Self {
         Self(id & 0x1fff_ffff)
     }
 
+    /// error
     pub const fn err(self, is_err: bool) -> Self {
         if is_err {
             Self(self.0 | Self::ID_FLAG_ERR)
@@ -198,6 +194,7 @@ impl MessageIdBuilder {
         }
     }
 
+    /// 2.0a
     pub const fn short_id(self, is_short_id: bool) -> Self {
         if is_short_id {
             Self(self.0 | Self::ID_FLAG_11BIT)
@@ -206,6 +203,7 @@ impl MessageIdBuilder {
         }
     }
 
+    /// remote
     pub const fn rtr(self, is_rtr: bool) -> Self {
         if is_rtr {
             Self(self.0 | Self::ID_FLAG_RTR)
@@ -214,6 +212,7 @@ impl MessageIdBuilder {
         }
     }
 
+    /// finalize
     pub const fn build(self) -> u32 {
         self.0
     }
@@ -251,49 +250,54 @@ impl ReduxFIFOSession {
 ///
 /// These just get written out on bus.
 #[derive(Debug, PartialEq, Eq, Clone)]
-#[repr(C, align(4))]
+#[repr(C)]
 pub struct ReduxFIFOWriteBuffer {
     /// Bus ID to write messages out onto
-    pub bus_id: u32,
+    pub bus_id: BusId,
     /// The status code of the result.
-    pub status: i32,
+    pub status: ReduxFIFOStatus,
     /// The number of messages written onto bus (output)
-    pub messages_written: u32,
+    pub messages_written: usize,
     /// The number of messages in this buffer.
-    pub length: u32,
+    pub length: usize,
 }
 
 /// This is a metadata struct for a buffer that ReduxFIFO acts on.
 ///
 /// Buffers are treated as ringbuffers that when pushed-at-full erase their oldest entry.
 #[derive(Debug, PartialEq, Eq, Clone)]
-#[repr(C, align(4))]
+#[repr(C)]
 pub struct ReduxFIFOReadBuffer {
     /// Session ID associated with this buffer metadata object.
     pub session: ReduxFIFOSession,
     /// The status code of the result.
-    pub status: i32,
+    pub status: ReduxFIFOStatus,
     /// The next index where the newest message would be written during a read operation.
     /// If valid_length == max_length, then this is the oldest message in the buffer.
-    pub next_idx: u32,
+    pub next_idx: usize,
     /// The number of valid messages in this buffer.
     /// This is supplied by ReduxFIFO.
-    pub valid_length: u32,
+    pub valid_length: usize,
     /// The absolute max length of the buffer.
-    pub max_length: u32,
+    pub max_length: usize,
 }
 
+/// session configuration
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(C)]
 #[non_exhaustive]
 pub struct ReduxFIFOSessionConfig {
+    /// base filter id.
     pub filter_id: u32,
+    /// filter mask
     pub filter_mask: u32,
+    /// ???
     pub echo_tx: bool,
 }
 
 impl ReduxFIFOSessionConfig {
-    pub fn new(filter_id: u32, filter_mask: u32) -> Self {
+    /// new
+    pub const fn new(filter_id: u32, filter_mask: u32) -> Self {
         Self {
             filter_id,
             filter_mask,
@@ -301,8 +305,14 @@ impl ReduxFIFOSessionConfig {
         }
     }
 
+    /// function
     pub const fn message_matches(&self, msg: &ReduxFIFOMessage) -> bool {
         msg.message_id & self.filter_mask == self.filter_id
+    }
+
+    /// this lets all IDs through
+    pub const fn unitary(&self) -> bool {
+        self.filter_mask >= 0x1fff_ffff
     }
 }
 
@@ -325,6 +335,7 @@ impl From<ReduxFIFOMessage> for ControlMessage {
     }
 }
 
+/// wrapper type for i32
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
 #[repr(transparent)]
 pub struct ReduxFIFOStatus(pub i32);
@@ -332,5 +343,11 @@ pub struct ReduxFIFOStatus(pub i32);
 impl From<Result<(), Error>> for ReduxFIFOStatus {
     fn from(value: Result<(), Error>) -> Self {
         Self(value.err().map_or(0, i32::from))
+    }
+}
+
+impl From<ReduxFIFOStatus> for Result<(), Error> {
+    fn from(value: ReduxFIFOStatus) -> Self {
+        Error::from_code(value.0)
     }
 }

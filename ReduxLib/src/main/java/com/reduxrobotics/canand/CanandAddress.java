@@ -65,7 +65,7 @@ public class CanandAddress {
             throw new IllegalArgumentException("devType must be between 0 and 31");
         }
         if (devId < 0 || devId > 63) {
-            throw new IllegalArgumentException("CAN Device ID must be between 0 and 63");
+            throw new IllegalArgumentException("CAN device ID must be between 0 and 63");
         }
         this.bus = bus;
         this.devType = devType;
@@ -79,17 +79,14 @@ public class CanandAddress {
     /// @param devType device type (0..=31)
     /// @param devId device id (0..=63)
     public CanandAddress(String busString, int devType, int devId) {
-        this.bus = MessageBus.byBusString(busString);
-        this.devType = devType;
-        this.devId = devId;
-        this.baseMsgId = CanandUtils.constructMessageId(devType, devId, 0, 0);
+        this(MessageBus.byBusString(busString), devType, devId);
     }
 
     /// Constructor with implicit usage of can_s0.
     /// @param devType the device type
     /// @param devId the device CAN id
     public CanandAddress(int devType, int devId)  {
-        this(MessageBus.fromCanPort(CANPort.CAN_S0), devType, devId);
+        this(MessageBus.fromHostCANPort(CANPort.CAN_S0), devType, devId);
     }
 
     /// Checks if a CAN message matches against the device type, product id, and device can id

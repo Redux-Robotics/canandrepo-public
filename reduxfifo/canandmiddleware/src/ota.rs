@@ -4,22 +4,18 @@ use std::{
     time::{Duration, Instant},
 };
 
-use axum::{
-    extract::{Path, State},
-    http::{HeaderValue, StatusCode},
-    response::IntoResponse,
-};
+use rdxcfg_protocol::{OtaFlashState, OtaFlashStatus};
 use rdxota_client::{ControlMessage, RdxOtaClient, RdxOtaClientIO, RdxOtaIOError};
 use tokio::{sync::watch, task::JoinHandle};
 
-use crate::{log::*, rest_server::AppState};
+use crate::log::*;
 use fifocore::{
     FIFOCore, ReadBuffer, ReduxFIFOMessage, ReduxFIFOSessionConfig, Session, error::Error,
 };
 
 /// Glue between reduxfifo and rdxota-client
 pub struct ClientIO {
-    fifocore: FIFOCore,
+    fifocore: Arc<FIFOCore>,
     session: Session,
     bus: u16,
     polling_interval: Duration,
@@ -32,7 +28,7 @@ pub struct ClientIO {
 
 impl ClientIO {
     pub fn open(
-        fifocore: FIFOCore,
+        fifocore: Arc<FIFOCore>,
         bus: u16,
         id: u32,
         status: Arc<watch::Sender<OtaFlashStatus>>,
@@ -175,11 +171,17 @@ impl RdxOtaClientIO for ClientIO {
     }
 
     async fn update_progress(&mut self, written: usize, pct_progress: f32, speed: f32) {
+        // serde_json cannot represent NaN/inf and emits null, which the configurator
+        // cannot deserialize as f64. A zero-length interval can make speed inf.
         self.status.send_replace(OtaFlashStatus {
             state: OtaFlashState::Running,
             written,
-            pct_progress: pct_progress as f64,
-            speed: speed as f64,
+            pct_progress: if pct_progress.is_finite() {
+                pct_progress as f64
+            } else {
+                0.0
+            },
+            speed: if speed.is_finite() { speed as f64 } else { 0.0 },
             error_text: None,
         });
     }
@@ -190,7 +192,7 @@ impl RdxOtaClientIO for ClientIO {
 }
 
 async fn run_ota(
-    fifocore: FIFOCore,
+    fifocore: Arc<FIFOCore>,
     bus: u16,
     id: u32,
     payload: Vec<u8>,
@@ -240,16 +242,6 @@ impl OtaAddress {
     pub fn valid(&self) -> bool {
         (self.device_id >> 16 & 0xff) == 0xe
     }
-
-    pub fn parse_path(bus_str: &str, id_str: &str) -> Result<Self, axum::response::Response> {
-        let Ok(bus) = u16::from_str_radix(bus_str, 16) else {
-            return Err((StatusCode::BAD_REQUEST, "Invalid bus parameter").into_response());
-        };
-        let Ok(id) = u32::from_str_radix(id_str, 16) else {
-            return Err((StatusCode::BAD_REQUEST, "Invalid ID parameter").into_response());
-        };
-        Ok(Self::new(bus, id))
-    }
 }
 
 pub(crate) struct OtaTask {
@@ -259,7 +251,7 @@ pub(crate) struct OtaTask {
 }
 
 impl OtaTask {
-    pub fn new(fifocore: FIFOCore, address: OtaAddress, payload: Vec<u8>) -> Self {
+    pub fn new(fifocore: Arc<FIFOCore>, address: OtaAddress, payload: Vec<u8>) -> Self {
         let (status_sender, status_recv) = watch::channel(OtaFlashStatus::default());
         let status_send = Arc::new(status_sender);
         Self {
@@ -298,119 +290,4 @@ impl Drop for OtaTask {
             error_text: None,
         });
     }
-}
-
-#[derive(
-    Debug,
-    Clone,
-    Copy,
-    PartialEq,
-    Eq,
-    PartialOrd,
-    Ord,
-    Default,
-    serde::Serialize,
-    serde::Deserialize,
-)]
-#[repr(u8)]
-pub enum OtaFlashState {
-    #[default]
-    None = 0,
-    Running = 1,
-    Fail = 2,
-    Abort = 3,
-    Finished = 4,
-}
-
-#[derive(Debug, Clone, PartialEq, PartialOrd, Default, serde::Serialize, serde::Deserialize)]
-pub struct OtaFlashStatus {
-    /// flashing state
-    state: OtaFlashState,
-    /// bytes written
-    written: usize,
-    /// percent progress
-    pct_progress: f64,
-    /// speed (bytes/s)
-    speed: f64,
-    /// error text
-    error_text: Option<String>,
-}
-
-impl OtaFlashStatus {
-    pub fn swap_state(&self, new_state: OtaFlashState, error_text: Option<String>) -> Self {
-        Self {
-            state: new_state,
-            written: self.written,
-            pct_progress: self.pct_progress,
-            speed: self.speed,
-            error_text,
-        }
-    }
-}
-
-/// ------- Web server endpoints
-
-pub(crate) async fn ota_start_handler(
-    State(state): State<AppState>,
-    Path((bus_str, id_str)): Path<(String, String)>,
-    body: axum::body::Bytes,
-) -> axum::response::Response {
-    let addr = match OtaAddress::parse_path(&bus_str, &id_str) {
-        Ok(a) => a,
-        Err(e) => {
-            return e;
-        }
-    };
-
-    if !addr.valid() {
-        return (StatusCode::BAD_REQUEST, "-_-").into_response();
-    }
-    let mut ota_clients = state.ota_clients.lock();
-    ota_clients.insert(addr, OtaTask::new(state.fifocore, addr, body.to_vec()));
-    (StatusCode::OK, ":3c").into_response()
-}
-
-pub(crate) async fn ota_status_handler(
-    State(state): State<AppState>,
-    Path((bus_str, id_str)): Path<(String, String)>,
-) -> axum::response::Response {
-    let addr = match OtaAddress::parse_path(&bus_str, &id_str) {
-        Ok(a) => a,
-        Err(e) => {
-            return e;
-        }
-    };
-
-    let json = state
-        .ota_clients
-        .lock()
-        .get(&addr)
-        .map(|inst| inst.status_recv.borrow().clone())
-        .unwrap_or_default();
-
-    let mut response = (StatusCode::OK, axum::Json(json)).into_response();
-    response
-        .headers_mut()
-        .insert("Content-Type", HeaderValue::from_static("application/json"));
-    response
-}
-
-pub(crate) async fn ota_abort_handler(
-    State(state): State<AppState>,
-    Path((bus_str, id_str)): Path<(String, String)>,
-) -> axum::response::Response {
-    let addr = match OtaAddress::parse_path(&bus_str, &id_str) {
-        Ok(a) => a,
-        Err(e) => {
-            return e;
-        }
-    };
-    match state.ota_clients.lock().remove(&addr) {
-        Some(inst) => {
-            inst.abort();
-            (StatusCode::OK, ">w<")
-        }
-        None => (StatusCode::OK, "-w-"),
-    }
-    .into_response()
 }

@@ -1,4 +1,3 @@
-use anyhow::anyhow;
 use sha1::Digest;
 use std::{
     ffi::OsString,
@@ -15,7 +14,8 @@ fn zip_options() -> SimpleFileOptions {
 }
 
 #[derive(Debug)]
-pub struct ReduxFIFOCrate {
+pub struct ReduxFIFOBuild {
+    pub targets: Vec<crate::Compileable>,
     /// workspace root
     pub workspace_root: PathBuf,
     /// target directory
@@ -26,35 +26,10 @@ pub struct ReduxFIFOCrate {
     pub version: semver::Version,
     /// derive the year to get the version of the wpilib toolchain to use.
     pub year: u64,
-}
-
-impl ReduxFIFOCrate {
-    pub fn new(workspace_root: &Path) -> anyhow::Result<Self> {
-        let workspace_root = workspace_root.to_path_buf();
-        let manifest = cargo_toml::Manifest::from_path(workspace_root.join("Cargo.toml"))?;
-        let version = manifest
-            .workspace
-            .as_ref()
-            .ok_or(anyhow!("ReduxFIFO Cargo.toml isn't a workspace"))?
-            .package
-            .as_ref()
-            .ok_or(anyhow!("ReduxFIFO Cargo.toml lacks top-level package"))?
-            .version
-            .clone()
-            .ok_or(anyhow!(
-                "ReduxFIFO Cargo.toml is not in 'year-semver' format"
-            ))?;
-        let year = version.major;
-        let target_dir = workspace_root.join("target");
-
-        Ok(Self {
-            workspace_root,
-            target_dir,
-            manifest,
-            version,
-            year,
-        })
-    }
+    /// cargo build flags
+    pub cargo_flags: Vec<String>,
+    /// whether to skip building the configurator
+    pub skip_configurator: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -85,7 +60,9 @@ impl Toolchain {
         let maybe_home = std::env::home_dir();
         if let Some(home) = &maybe_home {
             // We'll prefer the gradle cache, if it exists.
-            search_path.push(home.join(format!(".gradle/toolchains/first/{year}{ALPHA_SUFFIX}/{arch}/bin")));
+            search_path.push(home.join(format!(
+                ".gradle/toolchains/first/{year}{ALPHA_SUFFIX}/{arch}/bin"
+            )));
         }
 
         #[cfg(unix)]
@@ -337,14 +314,11 @@ impl Target {
         target
     }
 
-    pub fn build(
-        &self,
-        crate_info: &ReduxFIFOCrate,
-        cargo_flags: &Vec<String>,
-    ) -> anyhow::Result<()> {
+    pub fn build(&self, crate_info: &ReduxFIFOBuild) -> anyhow::Result<()> {
         let lib_name = crate_info.manifest.clone().lib.unwrap().name.unwrap();
         let dir = crate_info.workspace_root.as_path();
         let info = self.info();
+        let cargo_flags = &crate_info.cargo_flags;
 
         match self {
             Target::LinuxSystemCore => {
@@ -392,13 +366,16 @@ impl Target {
 
             let triple = cfg_select! {
                 target_os = "macos" => "aarch64-apple-darwin",
-                not(target_os = "macos") => Target::host().info().triple
+                not(target_os = "macos") => Target::host().info().triple,
             };
 
-            let llvm_strip = Path::new(sysroot.trim())
-                .join(format!("lib/rustlib/{triple}/bin/llvm-strip"));
+            let llvm_strip =
+                Path::new(sysroot.trim()).join(format!("lib/rustlib/{triple}/bin/llvm-strip"));
 
-            eprintln!("Stripping built lib{lib_name}.so with {}", llvm_strip.display());
+            eprintln!(
+                "Stripping built lib{lib_name}.so with {}",
+                llvm_strip.display()
+            );
 
             let mut strip = Command::new(&llvm_strip);
             let release_dir = dir.join(format!("target/{}/release", info.triple));
@@ -425,11 +402,11 @@ fn lipo(dir: &Path, artifact_path: &str) -> anyhow::Result<()> {
     Ok(())
 }
 
-fn cargo_build(
+pub(crate) fn cargo_build(
     dir: &Path,
     triple: &str,
     link_toolchain: Option<&Toolchain>,
-    flags: &Vec<String>,
+    flags: &[String],
 ) -> anyhow::Result<()> {
     let cargo = std::env::var_os("CARGO").unwrap_or_else(|| "cargo".into());
     let mut cargo = Command::new(cargo);
@@ -515,11 +492,10 @@ const PATH_SEP: &str = "/";
 const PATH_SEP: &str = "\\";
 
 pub fn build_maven(
-    crate_info: &ReduxFIFOCrate,
+    crate_info: &ReduxFIFOBuild,
     target: Target,
     group_id: &str,
     artifact_id: &str,
-    cargo_flags: &Vec<String>,
 ) -> anyhow::Result<()> {
     eprintln!("Building target {target:?}");
     let version = crate_info.version.to_string();
@@ -543,7 +519,7 @@ pub fn build_maven(
     eprintln!("Creating maven target {maven:?}");
 
     std::fs::create_dir_all(&maven).ok();
-    target.build(crate_info, cargo_flags)?;
+    target.build(crate_info)?;
 
     for is_debug in [false, true] {
         let zipfname = maven.join(format!(
@@ -603,7 +579,7 @@ fn build_maven_binary_zip(
 }
 
 pub fn build_maven_zip(
-    crate_info: &ReduxFIFOCrate,
+    crate_info: &ReduxFIFOBuild,
     root_path: &Path,
     group_id: &str,
     artifact_id: &str,
@@ -623,7 +599,10 @@ pub fn build_maven_zip(
     let zipf = File::create(zipfname)?;
     let mut zip = zip::ZipWriter::new(zipf);
     zip.start_file("LICENSE.txt", zip_options())?;
-    std::io::copy(&mut File::open(crate_info.workspace_root.join("LICENSE.txt"))?, &mut zip)?;
+    std::io::copy(
+        &mut File::open(crate_info.workspace_root.join("LICENSE.txt"))?,
+        &mut zip,
+    )?;
 
     for entry in walkdir::WalkDir::new(root_path).into_iter() {
         let ent = entry?;
@@ -647,7 +626,7 @@ pub fn build_maven_zip(
 }
 
 pub fn build_maven_metadata(
-    crate_info: &ReduxFIFOCrate,
+    crate_info: &ReduxFIFOBuild,
     group_id: &str,
     artifact_id: &str,
 ) -> anyhow::Result<()> {
@@ -686,7 +665,7 @@ pub fn build_maven_metadata(
 }
 
 pub fn build_maven_pom(
-    crate_info: &ReduxFIFOCrate,
+    crate_info: &ReduxFIFOBuild,
     group_id: &str,
     artifact_id: &str,
 ) -> anyhow::Result<()> {

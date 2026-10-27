@@ -1,6 +1,6 @@
 //! ReduxCore emulation core event loop
 //!
-use std::time::Duration;
+use std::{sync::Arc, time::Duration};
 
 use crate::log_error;
 use fifocore::{ReadBuffer, ReduxFIFOSessionConfig, Session, fifocore::FIFOCore};
@@ -19,20 +19,9 @@ struct BusSession {
 
 const BUFFER_SIZE: usize = 128;
 pub async fn run_reduxcore(
-    fifocore: FIFOCore,
+    fifocore: Arc<FIFOCore>,
     mut bus_req: tokio::sync::mpsc::Receiver<BusRequest>,
 ) {
-    // ram is free
-    //wpihal_rio::threads::set_current_thread_priority(wpihal_rio::threads::ThreadPriority {
-    //    priority: 30,
-    //    real_time: true,
-    //})
-    //.ok();
-
-    //let mut rx_notifier = session
-    //    .rx_notifier()
-    //    .expect("[ReduxCore] FIFO session has already died...?");
-
     let (send, recv) = tokio::sync::mpsc::channel(BUFFER_SIZE * 4);
     super::put_recv(recv);
 
@@ -54,13 +43,15 @@ pub async fn run_reduxcore(
             }
         }
 
-        if let Err(e) = fifocore.read_barrier_multibus(
-            sessions
-                .iter_mut()
-                .map(|bs| &mut core::array::from_mut(&mut bs.buf)[..]),
-        ) {
-            log_error!("[ReduxCore] failed to read buffer: {e}");
-        }
+        fifocore.with_buses(|mut buses| {
+            for ses in sessions.iter_mut() {
+                let Some(bus) = buses.get_mut(&ses.bus_id) else {
+                    log_error!("[ReduxCore] Invalid bus id: {}", ses.bus_id);
+                    continue;
+                };
+                bus.read_barrier().swap(&mut ses.buf);
+            }
+        });
 
         for bs in &sessions {
             for msg in bs.buf.iter() {
@@ -80,11 +71,11 @@ pub async fn run_reduxcore(
     }
 }
 
-async fn open_session(fifocore: &FIFOCore, bus_id: u16) -> (Session, ReadBuffer) {
+async fn open_session(fifocore: &Arc<FIFOCore>, bus_id: u16) -> (Session, ReadBuffer) {
     let mut tried_to_open = false;
     let session_cfg = ReduxFIFOSessionConfig::new(0x0e0000, 0xff0000);
     let session = loop {
-        match fifocore.open_managed_session(bus_id, BUFFER_SIZE as u32, session_cfg) {
+        match fifocore.open_managed_session(bus_id, BUFFER_SIZE, session_cfg) {
             Ok(ses) => {
                 break ses;
             }
@@ -99,6 +90,6 @@ async fn open_session(fifocore: &FIFOCore, bus_id: u16) -> (Session, ReadBuffer)
             }
         }
     };
-    let next_buf = session.read_buffer(BUFFER_SIZE as u32);
+    let next_buf = session.read_buffer(BUFFER_SIZE);
     (session, next_buf)
 }

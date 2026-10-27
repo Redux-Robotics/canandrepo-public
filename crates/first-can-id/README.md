@@ -1,6 +1,6 @@
-# frc-can-id
+# first-can-id
 
-Generic definitions for FRC CAN arbitration IDs.
+Generic definitions for FIRST Robotics CAN arbitration IDs.
 
 All CAN IDs are 29-bit extended IDs.
 

@@ -163,10 +163,10 @@ impl SerialNumer {
 
     /// Converts the [`SerialNumer`] into a padded 64-bit array, suitable for transmission over CAN for things like
     /// ID arbitration packets.
-    pub fn into_msg_padded(&self) -> [u8; 8] {
-        let mut s = [0u8; 8];
-        s[..6].copy_from_slice(&self.0);
-        s
+    pub const fn into_msg_padded(&self) -> [u8; 8] {
+        [
+            self.0[0], self.0[1], self.0[2], self.0[3], self.0[4], self.0[5], 0, 0,
+        ]
     }
 
     // convert a nibble to binary coded hex
@@ -302,5 +302,11 @@ impl From<SerialNumer> for [u8; 6] {
 impl From<SerialNumer> for [u8; 8] {
     fn from(value: SerialNumer) -> Self {
         value.into_msg_padded()
+    }
+}
+
+impl core::fmt::Display for SerialNumer {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        f.write_str(self.to_readable_str(&mut [0_u8; _]))
     }
 }

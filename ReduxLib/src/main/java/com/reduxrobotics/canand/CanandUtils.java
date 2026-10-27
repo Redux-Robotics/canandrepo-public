@@ -255,7 +255,7 @@ public class CanandUtils {
     /// @param level the severity of the Alert
     /// @return Alert with no message.
     public static Alert canandAlert(CanandDevice device, String identifier, Alert.Level level) {
-        return new Alert("CanandAlerts/" + device.toString(), identifier, "", level);
+        return new Alert("CanandAlerts/" + device.toString().replace(':', ';'), identifier, "", level);
     }
 
     /// Make a new [Alert] with the vendor-specific group and pre-baked message.
@@ -266,7 +266,7 @@ public class CanandUtils {
     /// @param level the severity of the Alert
     /// @return Alert
     public static Alert canandAlert(CanandDevice device, String identifier, String message, Alert.Level level) {
-        return new Alert("CanandAlerts/" + device.toString(), identifier, message, level);
+        return new Alert("CanandAlerts/" + device.toString().replace(':', ';'), identifier, message, level);
     }
 
     /// Gets the socketcan bus name.

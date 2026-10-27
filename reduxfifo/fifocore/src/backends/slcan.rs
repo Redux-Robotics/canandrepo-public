@@ -5,11 +5,12 @@ use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
 
 use crate::{
     MessageIdBuilder, ReduxFIFOMessage,
-    backends::{Backend, BackendOpen, SessionTable},
+    backends::{Backend, BackendOpenParams, SessionTable},
     error::Error,
     log_debug, log_error, log_trace,
 };
 
+/// SLCAN backend (cringe!)
 #[derive(Debug)]
 pub struct SlcanBackend {
     params: Params,
@@ -41,48 +42,15 @@ impl SlcanBackend {
             baud,
         })
     }
-}
 
-impl Backend for SlcanBackend {
-    type State = ();
-
-    fn start_session(
-        &mut self,
-        _msg_count: u32,
-        _config: &crate::ReduxFIFOSessionConfig,
-    ) -> Result<Self::State, crate::error::Error> {
-        Ok(())
-    }
-
-    fn write_single(&mut self, msg: &crate::ReduxFIFOMessage) -> Result<(), crate::error::Error> {
-        self.tx_queue
-            .try_send(*msg)
-            .map_err(|_| Error::BusBufferFull)
-    }
-
-    fn params_match(&self, params: &str) -> bool {
-        if let Ok(params) = Self::parse_params(params) {
-            params == self.params
-        } else {
-            false
-        }
-    }
-
-    fn max_packet_size(&self) -> usize {
-        8
-    }
-
-    fn describe(&self) -> String {
-        format!("slcan:{}.{}", self.params.baud, self.params.path)
-    }
-}
-
-impl BackendOpen for SlcanBackend {
-    fn open(
-        bus_id: u16,
-        params: &str,
-        runtime: tokio::runtime::Handle,
-        ses_table: Arc<Mutex<SessionTable<Self::State>>>,
+    /// Opener.
+    pub fn open(
+        BackendOpenParams {
+            bus_id,
+            params,
+            runtime,
+            ses_table,
+        }: BackendOpenParams<'_>,
     ) -> Result<Self, Error> {
         log_debug!("Attempt to open slcan...");
         let params = Self::parse_params(params)?;
@@ -115,6 +83,38 @@ impl BackendOpen for SlcanBackend {
     }
 }
 
+impl Backend for SlcanBackend {
+    fn start_session(
+        &mut self,
+        _msg_count: usize,
+        _config: &crate::ReduxFIFOSessionConfig,
+    ) -> Result<(), crate::error::Error> {
+        Ok(())
+    }
+
+    fn write_single(&mut self, msg: &crate::ReduxFIFOMessage) -> Result<(), crate::error::Error> {
+        self.tx_queue
+            .try_send(*msg)
+            .map_err(|_| Error::BusBufferFull)
+    }
+
+    fn params_match(&self, params: &str) -> bool {
+        if let Ok(params) = Self::parse_params(params) {
+            params == self.params
+        } else {
+            false
+        }
+    }
+
+    fn max_packet_size(&self) -> usize {
+        8
+    }
+
+    fn describe(&self) -> String {
+        format!("slcan:{}.{}", self.params.baud, self.params.path)
+    }
+}
+
 impl Drop for SlcanBackend {
     fn drop(&mut self) {
         self.run_task.abort();
@@ -131,7 +131,7 @@ async fn run_backend_wrapper(
     stream: tokio_serial::SerialStream,
     tx_queue: tokio::sync::mpsc::Receiver<ReduxFIFOMessage>,
     bus_id: u16,
-    sessions: Arc<Mutex<SessionTable<()>>>,
+    sessions: Arc<Mutex<SessionTable>>,
 ) {
     if let Err(e) = run_backend(stream, tx_queue, bus_id, sessions).await {
         log_error!(
@@ -146,7 +146,7 @@ async fn run_backend(
     mut stream: tokio_serial::SerialStream,
     mut tx_queue: tokio::sync::mpsc::Receiver<ReduxFIFOMessage>,
     bus_id: u16,
-    sessions: Arc<Mutex<SessionTable<()>>>,
+    sessions: Arc<Mutex<SessionTable>>,
 ) -> Result<(), anyhow::Error> {
     log_trace!("slcan: start backend for {bus_id}");
     let mut buf = bytes::BytesMut::with_capacity(1024);

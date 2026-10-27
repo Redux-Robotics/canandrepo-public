@@ -20,9 +20,9 @@ use socketcan::{
 
 use crate::{
     MessageIdBuilder, ReduxFIFOMessage, ReduxFIFOSessionConfig, WriteBuffer,
-    backends::{Backend, BackendOpen, SessionTable},
+    backends::{Backend, BackendOpenParams, SessionTable},
     error::Error,
-    log_debug, log_error, log_trace,
+    log_debug, log_error,
     timebase::now_us,
 };
 use embedded_can::Frame as _;
@@ -113,11 +113,11 @@ impl CanBus {
 
     pub fn open(bus: &str) -> Result<CanBus, Error> {
         let open_fail = |e| {
-            log_trace!("Failed to open socketcan iface `{bus}`: {e}");
+            log_error!("Failed to open socketcan iface `{bus}`: {e}");
             Error::FailedToOpenBus
         };
         let addr = socketcan::CanAddr::from_iface(bus).map_err(|e| {
-            log_trace!("Failed to acquire socketcan iface `{bus}`: {e}");
+            log_error!("Failed to acquire socketcan iface `{bus}`: {e}");
             Error::InvalidBus
         })?;
 
@@ -242,7 +242,7 @@ struct SocketCanBackendState {
 async fn socketcan_read_loop(
     state: SocketCanBackendState,
     write_bus: Arc<Mutex<Option<Arc<CanBus>>>>,
-    ses_table: Arc<Mutex<SessionTable<()>>>,
+    ses_table: Arc<Mutex<SessionTable>>,
 ) {
     log_debug!("Opened SocketCAN bus `{}`", state.bus_str);
     let maybe_bus = write_bus.lock().clone();
@@ -250,7 +250,7 @@ async fn socketcan_read_loop(
         Some(bus) => bus,
         None => {
             let new_bus = Arc::new(CanBus::reopen_bus(&state).await);
-            state.fd.store(new_bus.is_fd(), Ordering::Relaxed);
+            state.fd.store(new_bus.is_fd(), Ordering::Release);
             write_bus.lock().replace(new_bus.clone());
             new_bus
         }
@@ -264,42 +264,51 @@ async fn socketcan_read_loop(
                     "Failed to read msg: {e}; attempting to open SocketCAN bus `{}`",
                     state.bus_str
                 );
+                // invalidate the old bus
                 write_bus.lock().take();
                 bus = Arc::new(CanBus::reopen_bus(&state).await);
+                // insert new bus
                 write_bus.lock().replace(bus.clone());
                 continue;
             }
         };
 
-        let mut ses_lock = ses_table.lock();
-        ses_lock.ingest_message(msg);
-        drop(ses_lock);
+        ses_table.lock().ingest_message(msg);
     }
 }
 
+/// SocketCAN backend.
 #[derive(Debug)]
 pub struct SocketCanBackend {
     /// we need this for the write path
     state: SocketCanBackendState,
     /// read loop task
     read_task: tokio::task::JoinHandle<()>,
-    /// bus
+    /// Be not afraid. This (unfortunately) exists for good reason.
+    ///
+    /// * the inner `Arc<CanBus>` exists so the read loop can hold a `CanBus` alias without locking.
+    ///   It clones the `Arc` to shove into this variable for the sake of the write path.
+    /// * the `Option` is `None` if the bus is invalid/not open yet
+    /// * the outer `Arc` exists for data sharing with the read loop.
     write_bus: Arc<Mutex<Option<Arc<CanBus>>>>,
 }
 
-impl BackendOpen for SocketCanBackend {
-    fn open(
-        bus_number: u16,
-        params: &str,
-        runtime: tokio::runtime::Handle,
-        ses_table: Arc<Mutex<SessionTable<()>>>,
+impl SocketCanBackend {
+    /// Opener
+    pub fn open(
+        BackendOpenParams {
+            bus_id,
+            params,
+            runtime,
+            ses_table,
+        }: BackendOpenParams<'_>,
     ) -> Result<Self, Error> {
-        log_debug!("open socketcan: {bus_number}");
+        log_debug!("open socketcan: {bus_id}");
         let is_fd = Arc::new(AtomicBool::new(false));
         let state = match params.split_once(":") {
             Some(("socketcan", bus)) => SocketCanBackendState {
                 bus_str: bus.to_string(),
-                bus_id: bus_number,
+                bus_id,
                 fd: is_fd.clone(),
             },
             Some((invalid_0, invalid_1)) => {
@@ -316,7 +325,7 @@ impl BackendOpen for SocketCanBackend {
             // if we're in a tokio runtime, open it directly to avoid double-block
             CanBus::open(&state.bus_str)
                 .map(|cb| {
-                    state.fd.store(cb.is_fd(), Ordering::SeqCst);
+                    state.fd.store(cb.is_fd(), Ordering::Release);
                     Arc::new(cb)
                 })
                 .ok()
@@ -344,14 +353,13 @@ impl BackendOpen for SocketCanBackend {
 }
 
 impl Backend for SocketCanBackend {
-    type State = ();
     fn params_match(&self, params: &str) -> bool {
         matches!(params.split_once(":"), Some(("socketcan", bus)) if bus == self.state.bus_str)
     }
 
     fn start_session(
         &mut self,
-        _msg_count: u32,
+        _msg_count: usize,
         _config: &ReduxFIFOSessionConfig,
     ) -> Result<(), crate::error::Error> {
         Ok(())
@@ -360,7 +368,7 @@ impl Backend for SocketCanBackend {
     fn write_messages(&mut self, messages: &mut WriteBuffer) {
         let mut status = Ok(());
         let mut written = 0_usize;
-        let write_bus = self.write_bus.lock(); //.as_ref().ok_or(Error::BusWriteFail)?.write(msg)
+        let write_bus = self.write_bus.lock();
         if let Some(bus) = write_bus.as_ref() {
             for msg in messages.messages() {
                 match bus.write(msg) {
@@ -377,7 +385,7 @@ impl Backend for SocketCanBackend {
             status = Err(Error::BusWriteFail);
         };
 
-        messages.meta.messages_written = written as u32;
+        messages.meta.messages_written = written;
         messages.set_status(status);
     }
 
@@ -390,7 +398,7 @@ impl Backend for SocketCanBackend {
     }
 
     fn max_packet_size(&self) -> usize {
-        if self.state.fd.load(Ordering::Relaxed) {
+        if self.state.fd.load(Ordering::Acquire) {
             64
         } else {
             8

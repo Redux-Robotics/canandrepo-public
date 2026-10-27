@@ -11,6 +11,33 @@ on:
       - 'canandmessage/**'
 
 jobs:
+  build-configurator:
+    name: "Build Configurator WASM"
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    container: wpilib/systemcore-cross-debian:trixie
+    steps:
+      - name: Install build dependencies
+        run: apt-get update && apt-get install -y build-essential libclang-dev
+      - uses: actions/checkout@v6
+        with:
+          submodules: true
+          fetch-depth: 0
+      - name: Fetch all history and metadata
+        run: |
+          git config --global --add safe.directory /__w/${{ github.event.repository.name }}/${{ github.event.repository.name }}
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          rustflags: "" # just put the artifacts in the bag
+          cache-key: ${{ matrix.artifact-name }}
+          cache-workspaces: "crates -> target\nreduxfifo/configurator -> target"
+      - name: Build configurator
+        run: cd reduxfifo/configurator && cargo build --release --target=wasm32-unknown-unknown
+      - name: Upload ReduxFIFO artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: configurator.wasm
+          path: reduxfifo/configurator/target/wasm32-unknown-unknown/release/configurator.wasm
+
   build-vendordep-linux:
     strategy:
       fail-fast: false
@@ -33,6 +60,7 @@ jobs:
             reduxlib-options: "-Pskiplinuxsystemcore"
 
     name: "Build Vendordep - ${{ matrix.artifact-name }}"
+    needs: [build-configurator]
     runs-on: blacksmith-4vcpu-ubuntu-2404
     container: ${{ matrix.container }}
     steps:
@@ -50,8 +78,22 @@ jobs:
           rustflags: "" # just put the artifacts in the bag
           cache-key: ${{ matrix.artifact-name }}
           cache-workspaces: "crates -> target\nreduxfifo -> target\nreduxfifo/xtask -> target"
+      - name: Resolve wasm-bindgen-cli version
+        id: wasm-bindgen
+        shell: bash
+        run: |
+          version=$(cargo pkgid --locked --manifest-path reduxfifo/configurator/Cargo.toml wasm-bindgen)
+          echo "version=${version##*@}" >> "$GITHUB_OUTPUT"
+      - name: Install wasm-bindgen
+        shell: bash
+        run: cargo install wasm-bindgen-cli --version "${{ steps.wasm-bindgen.outputs.version }}" --locked
+      - uses: actions/download-artifact@v8
+        with:
+          name: configurator.wasm
+          path: reduxfifo/configurator/target/wasm32-unknown-unknown/release
       - name: Build maven artifact
-        run: echo "$PATH" && cd reduxfifo && cargo xtask headers ${{ matrix.reduxfifo-targets }} -- --no-default-features --features ${{ matrix.reduxfifo-features }}
+        run: cargo xtask --skip-configurator headers ${{ matrix.reduxfifo-targets }} -- --no-default-features --features ${{ matrix.reduxfifo-features }}
+        working-directory: reduxfifo
       - name: Build with Gradle
         run: ./gradlew publish -PreleaseMode -Pskiplinuxarm32 ${{ matrix.reduxlib-options }}
         working-directory: ReduxLib
@@ -96,6 +138,7 @@ jobs:
             reduxfifo-features: "simulation"
             reduxlib-options: "-Pbuildalldesktop"
     name: "Build Vendordep - ${{ matrix.artifact-name }}"
+    needs: [build-configurator]
     runs-on: "${{ matrix.runner }}"
     steps:
       - if: runner.os == 'Windows'
@@ -126,8 +169,21 @@ jobs:
           distribution: 'temurin'
           java-version: 25
           architecture: ${{ matrix.java-architecture }}
+      - name: Resolve wasm-bindgen-cli version
+        id: wasm-bindgen
+        shell: bash
+        run: |
+          version=$(cargo pkgid --locked --manifest-path reduxfifo/configurator/Cargo.toml wasm-bindgen)
+          echo "version=${version##*@}" >> "$GITHUB_OUTPUT"
+      - name: Install wasm-bindgen
+        shell: bash
+        run: cargo install wasm-bindgen-cli --version "${{ steps.wasm-bindgen.outputs.version }}" --locked
+      - uses: actions/download-artifact@v8
+        with:
+          name: configurator.wasm
+          path: reduxfifo/configurator/target/wasm32-unknown-unknown/release
       - name: Build ReduxFIFO
-        run: cargo xtask headers ${{ matrix.reduxfifo-targets }} -- --no-default-features --features ${{ matrix.reduxfifo-features }}
+        run: cargo xtask --skip-configurator headers ${{ matrix.reduxfifo-targets }} -- --no-default-features --features ${{ matrix.reduxfifo-features }}
         working-directory: reduxfifo
       - uses: actions/upload-artifact@v7
         with:

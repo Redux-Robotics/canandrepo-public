@@ -37,5 +37,5 @@ static RUNTIME: std::sync::LazyLock<tokio::runtime::Runtime> = std::sync::LazyLo
 });
 
 #[cfg(feature = "singleton")]
-pub static INSTANCE: std::sync::LazyLock<FIFOCore> =
-    std::sync::LazyLock::new(|| FIFOCore::new(RUNTIME.handle().clone()));
+pub static INSTANCE: std::sync::LazyLock<std::sync::Arc<FIFOCore>> =
+    std::sync::LazyLock::new(|| std::sync::Arc::new(FIFOCore::new(RUNTIME.handle().clone())));

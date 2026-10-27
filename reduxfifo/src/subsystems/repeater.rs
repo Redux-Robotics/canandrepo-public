@@ -1,4 +1,4 @@
-use std::{time::Duration, u64};
+use std::{sync::Arc, time::Duration};
 
 use tokio::{sync::watch, task::JoinHandle};
 
@@ -26,7 +26,7 @@ impl Drop for Repeater {
 }
 
 impl Repeater {
-    pub fn new_stopped(fifocore: FIFOCore) -> Repeater {
+    pub fn new_stopped(fifocore: Arc<FIFOCore>) -> Repeater {
         Self::new(
             ReduxFIFOMessage::default(),
             Duration::from_secs(u32::MAX as u64),
@@ -39,7 +39,7 @@ impl Repeater {
         message: ReduxFIFOMessage,
         period: Duration,
         times: u64,
-        fifocore: FIFOCore,
+        fifocore: Arc<FIFOCore>,
     ) -> Repeater {
         let (control, watcher) = watch::channel(RepeaterState {
             message,
@@ -61,7 +61,7 @@ impl Repeater {
     }
 }
 
-pub async fn run_repeater(fifocore: FIFOCore, mut watcher: watch::Receiver<RepeaterState>) {
+pub async fn run_repeater(fifocore: Arc<FIFOCore>, mut watcher: watch::Receiver<RepeaterState>) {
     let mut state = *watcher.borrow_and_update();
     loop {
         tokio::select! {

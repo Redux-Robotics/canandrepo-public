@@ -37,7 +37,7 @@ pub fn default_uint_max(width: usize) -> u64 {
     if width < 64 {
         (1u64 << width) - 1
     } else {
-        std::u64::MAX
+        u64::MAX
     }
 }
 
@@ -45,7 +45,7 @@ pub fn default_sint_min(width: usize) -> i64 {
     if width < 64 {
         -(1i64 << (width - 1))
     } else {
-        std::i64::MIN
+        i64::MIN
     }
 }
 
@@ -53,7 +53,7 @@ pub fn default_sint_max(width: usize) -> i64 {
     if width < 64 {
         (1i64 << (width - 1)) - 1
     } else {
-        std::i64::MAX
+        i64::MAX
     }
 }
 

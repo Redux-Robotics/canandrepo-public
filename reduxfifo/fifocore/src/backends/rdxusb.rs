@@ -15,11 +15,8 @@ use tokio::{
 use crate::{
     MessageIdBuilder, ReduxFIFOMessage,
     backends::{
-        Backend, SessionTable,
-        usb::{
-            BulkIn, BulkOut, UsbDevice, UsbDeviceId, UsbError, UsbEventLoop, UsbSession,
-            UsbSessionState,
-        },
+        Backend, BackendOpenParams, SessionTable,
+        usb::{BulkIn, BulkOut, UsbDevice, UsbDeviceId, UsbError, UsbEventLoop, UsbSession},
     },
     error::Error,
     log_debug, log_error, log_trace,
@@ -70,7 +67,7 @@ impl From<RdxUsbPacket> for ReduxFIFOMessage {
 async fn rdxusb_loop(
     mut usb_ses: UsbDevice,
     mut tx_msgs: tokio::sync::mpsc::Receiver<(ReduxFIFOMessage, u16)>,
-    sessions: Arc<Mutex<FxHashMap<u16, Arc<Mutex<SessionTable<UsbSessionState>>>>>>,
+    sessions: Arc<Mutex<FxHashMap<u16, Arc<Mutex<SessionTable>>>>>,
 ) {
     log_trace!("rdxusb: start new eventloop for {:?}", usb_ses.device_id);
     loop {
@@ -111,22 +108,22 @@ async fn run_device(device_info: DeviceInfo) -> Result<(BulkOut, BulkIn), UsbErr
     };
     let iface_idx = iface.interface_number();
 
-    let mut handle = Err(UsbError::Other);
+    let mut handle = None;
     for _ in 0..3 {
         match device_info.open().await {
             Ok(o) => {
-                handle = Ok(o);
+                handle = Some(Ok(o));
                 break;
             }
             Err(e) => {
                 log_error!("rdxusb: Could not open device: {e}");
-                handle = Err(UsbError::Nusb(e));
+                handle = Some(Err(UsbError::Nusb(e)));
                 tokio::time::sleep(Duration::from_millis(10)).await;
                 continue;
             }
         }
     }
-    let handle = handle?;
+    let handle = handle.unwrap()?;
     // not all platforms will do this successfully, so this is a best-faith effort.
     handle.detach_kernel_driver(iface_idx).ok();
     let iface = handle.claim_interface(iface_idx).await?;
@@ -210,7 +207,7 @@ async fn run_tx(
 
 async fn run_rx(
     rx_ep: BulkIn,
-    sessions: Arc<Mutex<FxHashMap<u16, Arc<Mutex<SessionTable<UsbSessionState>>>>>>,
+    sessions: Arc<Mutex<FxHashMap<u16, Arc<Mutex<SessionTable>>>>>,
 ) -> Result<(), UsbError> {
     let reader = rx_ep.reader(64).with_num_transfers(2);
     let mut buf_reader = tokio::io::BufReader::new(reader);
@@ -245,6 +242,7 @@ fn split_once<'a>(s: &'a str, d: &str) -> Result<(&'a str, &'a str), Error> {
     s.split_once(d).ok_or(Error::InvalidBus)
 }
 
+/// USB backend.
 #[derive(Debug)]
 pub struct RdxUsbBackend {
     params: Params,
@@ -282,11 +280,14 @@ impl RdxUsbBackend {
         })
     }
 
+    /// Raw opener.
     pub fn open(
-        bus_id: u16,
-        params: &str,
-        runtime: tokio::runtime::Handle,
-        ses_table: Arc<Mutex<SessionTable<<Self as Backend>::State>>>,
+        BackendOpenParams {
+            bus_id,
+            params,
+            runtime,
+            ses_table,
+        }: BackendOpenParams<'_>,
         usb_event_loop: Arc<Mutex<UsbEventLoop>>,
     ) -> Result<Self, crate::error::Error> {
         log_debug!("open rdxusb: {bus_id}");
@@ -327,16 +328,12 @@ impl RdxUsbBackend {
 }
 
 impl Backend for RdxUsbBackend {
-    type State = UsbSessionState;
-
     fn start_session(
         &mut self,
-        _msg_count: u32,
+        _msg_count: usize,
         _config: &crate::ReduxFIFOSessionConfig,
-    ) -> Result<Self::State, Error> {
-        Ok(UsbSessionState {
-            channel: self.params.channel,
-        })
+    ) -> Result<(), Error> {
+        Ok(())
     }
 
     fn write_single(&mut self, msg: &crate::ReduxFIFOMessage) -> Result<(), Error> {

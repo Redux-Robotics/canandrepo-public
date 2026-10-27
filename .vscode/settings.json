@@ -5,6 +5,7 @@
         "canandmessage/Cargo.toml",
         "reduxfifo/Cargo.toml",
         "reduxfifo/xtask/Cargo.toml",
+        "reduxfifo/configurator/Cargo.toml",
         "crates/Cargo.toml",
     ],
     "C_Cpp.errorSquiggles": "disabled",

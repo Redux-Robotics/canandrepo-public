@@ -149,7 +149,7 @@ pub extern "C" fn ReduxCore_EnqueueCANMessage(
  * @param[in] messageCount number of messages to queue
  * @param[out] messagesSent number of messages actually sent
  * @return 0 on success, negative on failure.
-*/
+ */
 #[unsafe(no_mangle)]
 pub extern "C" fn ReduxCore_BatchEnqueueCANMessages(
     messages: *const ReduxFIFOMessage,
@@ -165,8 +165,8 @@ pub extern "C" fn ReduxCore_BatchEnqueueCANMessages(
         return 0;
     };
     let bus_id = msg0.bus_id;
-    let mut write_buffer = WriteBuffer::new(bus_id, Vec::from(msg_slice));
-    INSTANCE.write_barrier(core::array::from_mut(&mut write_buffer));
+    let mut write_buffer = WriteBuffer::new(bus_id, msg_slice.into());
+    INSTANCE.write_barrier(Some(&mut write_buffer).into_iter());
 
     unsafe {
         *messages_sent = write_buffer.messages_written() as usize;
@@ -185,7 +185,7 @@ pub extern "C" fn ReduxCore_BatchEnqueueCANMessages(
  * @param[in] messageCount the maximum number of messages to receive
  * @param[out] messagesSent number of messages actually received
  * @return 0 on success, negative on failure.
-*/
+ */
 #[unsafe(no_mangle)]
 pub extern "C" fn ReduxCore_BatchWaitForCANMessages(
     messages: *mut ReduxFIFOMessage,
@@ -221,7 +221,7 @@ pub extern "C" fn ReduxCore_BatchWaitForCANMessages(
  *
  * @param[out] msgBuf message pointer to receive into
  * @return 0 on success, negative on failure. A value of -1 indicates the server has shut down.
-*/
+ */
 #[unsafe(no_mangle)]
 pub extern "C" fn ReduxCore_WaitForCANMessage(msg_buf: *mut ReduxFIFOMessage) -> i32 {
     let mut recv = RECEIVER.0.lock();

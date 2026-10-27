@@ -3,11 +3,9 @@ members = ["canandmiddleware", "fifocore", "reduxfifo-standalone", "reduxfifo-ut
 
 [workspace.package]
 version = "2027.0.0-alpha-7p1"
-license = "LGPL-3.0-only"
-authors = ["Bagholders of Redux Robotics"]
+license = "MPL-2.0"
 edition = "2024"
 documentation = "https://github.com/Redux-Robotics/canandrepo-public"
-homepage = "https://github.com/Redux-Robotics/canandrepo-public"
 repository = "https://github.com/Redux-Robotics/canandrepo-public"
 publish = false
 
@@ -15,10 +13,8 @@ publish = false
 name = "reduxfifo"
 version.workspace = true
 license.workspace = true
-authors.workspace = true
 edition.workspace = true
 documentation.workspace = true
-homepage.workspace = true
 repository.workspace = true
 publish.workspace = true
 
@@ -59,16 +55,13 @@ simulation = ["reduxcore"]
 fifocore = { path = "fifocore" }
 canandmiddleware = { path = "canandmiddleware" }
 
-futures = "0.3.32"
+futures = "0.3.34"
 jni = { version = "0.21.1", optional = true }
 libc = "0.2"
 serde = { version = "1", features = ["derive"] }
-tokio = { version = "1.52.3", features = ["full"] }
-frc-can-id = { path = "../crates/frc-can-id" }
-log = "0.4.33"
-parking_lot = { version = "0.12.5", features = [] }
+tokio = { version = "1.54.1", features = ["full"] }
+first-can-id = { path = "../crates/first-can-id" }
+log = "0.4.34"
+parking_lot = { version = "0.13.0", features = [] }
 env_logger = "0.11.11"
 console-subscriber = { version = "0.5.0", features = ["parking_lot"], optional = true }
-
-[build-dependencies]
-build-data = "0.3.3"

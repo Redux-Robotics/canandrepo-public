@@ -11,16 +11,20 @@ use tokio::{sync::watch, task::JoinHandle};
 
 use crate::{ReduxFIFOMessage, backends::SessionTable, error::Error, log_trace};
 
+/// USB device id
 #[derive(Debug, PartialEq, Eq, Clone, Hash)]
 pub struct UsbDeviceId {
+    /// Vendor ID
     pub vid: u16,
+    /// Device ID
     pub pid: u16,
-    // Serial number of the device.
-    // This is mandatory to disambiguate devices.
+    /// Serial number of the device.
+    /// This is mandatory to disambiguate devices.
     pub serial_numer: String,
 }
 
 impl UsbDeviceId {
+    /// new
     pub const fn new(vid: u16, pid: u16, serial: String) -> Self {
         Self {
             vid,
@@ -29,36 +33,39 @@ impl UsbDeviceId {
         }
     }
 
+    /// Checks if it matches nusb description
     pub fn matches_devinfo(&self, info: &DeviceInfo) -> bool {
         self.vid == info.vendor_id()
             && self.pid == info.product_id()
-            && (info
-                .serial_number()
-                .map_or(false, |ins| self.serial_numer == ins))
+            && match info.serial_number() {
+                Some(serial) => self.serial_numer == serial,
+                // no serial string: only an empty requested serial can match.
+                None => self.serial_numer.is_empty(),
+            }
     }
 }
 
 /// USB session handle runtime data
 pub struct UsbDevice {
+    /// Device id
     pub device_id: UsbDeviceId,
+    /// Watcher of new devinfo
     pub devinfo_watch: watch::Receiver<Option<DeviceInfo>>,
 }
 
 impl UsbDevice {
+    /// wait for new devinfo
     pub async fn devinfo(&mut self) -> Result<DeviceInfo, Error> {
         if let Some(info) = self.rescan().await {
             return Ok(info);
         }
         loop {
             match tokio::time::timeout(Duration::from_secs(1), self.devinfo_watch.changed()).await {
-                Ok(Ok(())) => match self.devinfo_watch.borrow_and_update().clone() {
-                    Some(d) => {
+                Ok(Ok(())) => {
+                    if let Some(d) = self.devinfo_watch.borrow_and_update().clone() {
                         return Ok(d);
                     }
-                    None => {
-                        continue;
-                    }
-                },
+                }
                 Ok(Err(_)) => {
                     return Err(Error::UsbClosed);
                 }
@@ -66,12 +73,12 @@ impl UsbDevice {
                     if let Some(devinfo) = self.rescan().await {
                         return Ok(devinfo);
                     }
-                    continue;
                 }
             }
         }
     }
 
+    /// scan for matching devices.
     async fn rescan(&self) -> Option<DeviceInfo> {
         log::trace!(target: "reduxfifo::usb", "Scan devices triggered");
         if let Ok(device_iter) = nusb::list_devices().await {
@@ -88,7 +95,7 @@ impl UsbDevice {
 
 pub(crate) type BulkOut = Endpoint<nusb::transfer::Bulk, nusb::transfer::Out>;
 pub(crate) type BulkIn = Endpoint<nusb::transfer::Bulk, nusb::transfer::In>;
-pub(crate) type Sessions = Arc<Mutex<FxHashMap<u16, Arc<Mutex<SessionTable<UsbSessionState>>>>>>;
+pub(crate) type Sessions = Arc<Mutex<FxHashMap<u16, Arc<Mutex<SessionTable>>>>>;
 type TxSender = tokio::sync::mpsc::Sender<(ReduxFIFOMessage, u16)>;
 type TxReceiver = tokio::sync::mpsc::Receiver<(ReduxFIFOMessage, u16)>;
 
@@ -104,14 +111,17 @@ pub struct UsbSession {
 }
 
 impl UsbSession {
+    /// devid matches
     pub fn device_id_matches(&self, other: &UsbDeviceId) -> bool {
         &self.device_id == other
     }
 
+    /// message tx sender
     pub fn msg_tx(&self) -> &TxSender {
         &self.msg_tx
     }
 
+    /// debug usage?
     pub fn tag(&self) -> &str {
         &self.tag
     }
@@ -127,10 +137,12 @@ impl Drop for UsbSession {
 /// Dropping the [`UsbSession`] will stop hotplug watching for that device.
 #[derive(Debug)]
 pub struct UsbEventLoop {
+    /// usb devices list?
     pub devices: Vec<Weak<UsbSession>>,
 }
 
 impl UsbEventLoop {
+    /// new
     pub const fn new() -> Self {
         Self {
             devices: Vec::new(),
@@ -146,7 +158,7 @@ impl UsbEventLoop {
         device_id: UsbDeviceId,
         channel_id: u16,
         runtime: tokio::runtime::Handle,
-        sessions: Arc<Mutex<SessionTable<UsbSessionState>>>,
+        sessions: Arc<Mutex<SessionTable>>,
         tag: &str,
         f: F,
     ) -> Arc<UsbSession> {
@@ -225,27 +237,32 @@ impl UsbEventLoop {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct UsbSessionState {
-    pub channel: u16,
-}
+//#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+//pub struct UsbSessionState {
+//    pub channel: u16,
+//}
+//
+//impl UsbSessionState {
+//    pub fn new(channel: u16) -> Self {
+//        Self { channel }
+//    }
+//}
 
-impl UsbSessionState {
-    pub fn new(channel: u16) -> Self {
-        Self { channel }
-    }
-}
-
-#[allow(unused)]
+/// usb errors
 #[derive(Debug)]
 pub enum UsbError {
+    /// interface missing
     InterfaceMissing,
+    /// nusb error
     Nusb(nusb::Error),
+    /// nusb transfer error
     NusbXfer(nusb::transfer::TransferError),
+    /// stdio error
     IoError(std::io::Error),
+    /// wrong protocol version
     WrongProtocolVersion(u16, u16),
+    /// invalid device info
     InvalidDevInfo,
-    Other,
 }
 
 impl From<nusb::Error> for UsbError {
@@ -263,5 +280,25 @@ impl From<nusb::transfer::TransferError> for UsbError {
 impl From<std::io::Error> for UsbError {
     fn from(value: std::io::Error) -> Self {
         Self::IoError(value)
+    }
+}
+
+impl core::error::Error for UsbError {}
+
+impl core::fmt::Display for UsbError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::InterfaceMissing => write!(
+                f,
+                "USB device exists but does not have the requested functionality"
+            ),
+            Self::Nusb(error) => write!(f, "nusb error: {error}"),
+            Self::NusbXfer(transfer_error) => write!(f, "nusb xfer error: {transfer_error}"),
+            Self::IoError(error) => write!(f, "OS error: {error}"),
+            Self::WrongProtocolVersion(major, minor) => {
+                write!(f, "Wrong protocol version: {major}.{minor}")
+            }
+            Self::InvalidDevInfo => write!(f, "Device answered with invalid metadata"),
+        }
     }
 }

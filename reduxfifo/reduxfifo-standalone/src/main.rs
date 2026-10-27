@@ -1,3 +1,5 @@
+use std::sync::Arc;
+
 use clap::Parser as _;
 use fifocore::FIFOCore;
 
@@ -24,11 +26,11 @@ fn main() -> anyhow::Result<()> {
         .build()
         .expect("could not start ReduxFIFO");
 
-    let fifocore = FIFOCore::new(rt.handle().clone());
+    let fifocore = Arc::new(FIFOCore::new(rt.handle().clone()));
     rt.block_on(async_main(fifocore, cli))
 }
 
-async fn async_main(fifocore: FIFOCore, cli: Cli) -> anyhow::Result<()> {
+async fn async_main(fifocore: Arc<FIFOCore>, cli: Cli) -> anyhow::Result<()> {
     let (shutdown_send, shutdown_recv) = tokio::sync::watch::channel(false);
     let web_task = fifocore
         .runtime()

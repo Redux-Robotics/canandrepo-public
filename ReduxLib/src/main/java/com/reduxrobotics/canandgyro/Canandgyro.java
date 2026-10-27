@@ -9,7 +9,7 @@ import com.reduxrobotics.canand.CanandAddress;
 import com.reduxrobotics.canand.CanandDevice;
 import com.reduxrobotics.canand.CanandMessage;
 import com.reduxrobotics.canand.CanandSettingsManager;
-import com.reduxrobotics.canand.CanandUtils;
+import com.reduxrobotics.canand.MessageBus;
 import com.reduxrobotics.frames.ByteArrayFrame;
 import com.reduxrobotics.frames.DoubleFrame;
 import com.reduxrobotics.frames.Frame;
@@ -132,23 +132,24 @@ public class Canandgyro extends CanandDevice {
     /// This object will be constant with respect to whatever CAN id assigned to it, so if a device 
     /// changes id it may change which device this object reads from.
     /// 
+    /// The {@link CANPort} will delegate to a loopback bus in desktop simulation.
+    /// For more information, see {@link MessageBus#fromHostCANPort(CANPort)}.
+    /// 
     /// @param devID the device id to use [0..=63]
     /// @param bus the CAN bus ID to use [0..=4]
     public Canandgyro(int devID, CANPort bus) {
-        this(devID, "?socketcan:" + CanandUtils.canPortBus(bus));
+        this(devID, MessageBus.fromHostCANPort(bus));
     }
 
-    /// Instantiates a new Canandgyro with a given bus string.
-    /// 
-    /// This is primarily meant for non-robot users; you probably want the override that takes `CANPort`.
+    /// Instantiates a new Canandcolor with a given {@link MessageBus}.
     /// 
     /// @param devID the device id assigned to it.
     /// @param bus a bus string.
-    public Canandgyro(int devID, String bus) {
+    public Canandgyro(int devID, MessageBus bus) {
         super();
         addr = new CanandAddress(bus, 4, devID);
         stg = new CanandSettingsManager<>(this, CanandgyroSettings::new);
-        super.registerDevice(bus, devID);
+        super.registerDevice(bus.describe(), devID);
     }
 
     // wpilib helper objects

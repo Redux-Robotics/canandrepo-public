@@ -26,10 +26,14 @@ All SLCAN buses are assumed to be 2.0B @ 1 Mbps.
 
 ## Loopback
 
-`loopback:{any name here}`
+`lo:{port}.{net}`, e.g. `lo:host.socketcan:can_s0`.
 
-Any messages sent on loopback will be received by any session listening on loopback.
-This may cause issues with simulated devices that assume CAN ID conflicts by receiving messages they expected to be the only ones sending.
+Buses that share a `net` see each other's messages; messages sent on a bus are delivered to every other
+port on the same net, but never back to the sending port. Delivered messages are retagged with the
+receiving bus's ID and given the current monotonic timestamp if the sender left it zero.
+
+This is the backend used by ReduxLib in desktop simulation.
+
 
 ## ReduxFIFO Websocket
 
@@ -39,6 +43,10 @@ This will connect to another ReduxFIFO instance.
 
 ## Simulation
 
-When ReduxFIFO is compiled with the `simulation` feature, bus strings prefixed with `?` will be aliased to a loopback-based backend. This is to allow desktop sim to run user code unmodified, as ReduxLib will always open buses with the `?` prefix. 
+ReduxLib's `MessageBus.fromHostCANPort` opens `lo:host.socketcan:{bus}` on simulation platforms and
+`socketcan:{bus}` on Systemcore, so code that uses it runs unmodified in both places.
 
-To force the specific use of a backend, you must manually include the relevant string.
+Simulated devices should open `lo:device.{net}` (or any other port name) on the same `net` to exchange
+messages with the host.
+
+To use a real backend anyway, pass an explicit bus string via `MessageBus.byBusString`.
