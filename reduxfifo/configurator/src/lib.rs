@@ -224,7 +224,14 @@ async fn post_file(url: &str, file: &web_sys::File) -> Result<(), JsValue> {
     let req = Request::new_with_str_and_init(url, &opts)?;
     req.headers()
         .set("Content-Type", "application/octet-stream")?;
-    JsFuture::from(window().fetch_with_request(&req)).await?;
+    let response: Response = JsFuture::from(window().fetch_with_request(&req))
+        .await?
+        .dyn_into()?;
+    if !response.ok() {
+        let status = response.status();
+        log_http_error(url, &response).await;
+        return Err(JsValue::from_str(&format!("HTTP {status}")));
+    }
     Ok(())
 }
 
@@ -827,6 +834,18 @@ async fn set_device_id(state: &Rc<RefCell<AppState>>) {
     let Ok(new_id) = new_id_val.parse::<u8>() else {
         return;
     };
+    if new_id > 63 {
+        set_display("#can-id-would-conflict", "block");
+        set_text_content(
+            "#can-id-would-conflict",
+            "Error: Device ID must be between 0 and 63.",
+        );
+        return;
+    }
+    set_text_content(
+        "#can-id-would-conflict",
+        "Error: There is already a device with this ID + device class combo.",
+    );
 
     // Conflict check
     let conflict = state
@@ -860,9 +879,16 @@ async fn set_blink(state: &Rc<RefCell<AppState>>, on: bool) {
         full_id_hex,
         u8::from(on)
     );
-    fetch_ok(&url).await;
+    let success = fetch_ok(&url).await;
     queue_re_hide("#device-blink-status", 1000);
-    set_text_content("#device-blink-status", "Success");
+    set_text_content(
+        "#device-blink-status",
+        if success {
+            "Success"
+        } else {
+            "Failed to set blink"
+        },
+    );
 }
 
 async fn set_name(state: &Rc<RefCell<AppState>>) {
@@ -882,8 +908,16 @@ async fn set_name(state: &Rc<RefCell<AppState>>) {
         full_id_hex,
         js_sys::encode_uri_component(&name)
     );
-    fetch_ok(&url).await;
-    refresh_settings(state, Some("Set name successfully")).await;
+    let success = fetch_ok(&url).await;
+    refresh_settings(
+        state,
+        Some(if success {
+            "Set name successfully"
+        } else {
+            "Failed to set name"
+        }),
+    )
+    .await;
 }
 
 async fn reboot_firmware(state: &Rc<RefCell<AppState>>) {
