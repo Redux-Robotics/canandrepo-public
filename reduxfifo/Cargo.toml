@@ -58,10 +58,10 @@ canandmiddleware = { path = "canandmiddleware" }
 futures = "0.3.34"
 jni = { version = "0.21.1", optional = true }
 libc = "0.2"
-serde = { version = "1", features = ["derive"] }
+serde = { version = "1.0.229", features = ["derive"] }
 tokio = { version = "1.54.1", features = ["full"] }
 first-can-id = { path = "../crates/first-can-id" }
-log = "0.4.34"
+log = "0.4.35"
 parking_lot = { version = "0.13.0", features = [] }
 env_logger = "0.11.11"
 console-subscriber = { version = "0.5.0", features = ["parking_lot"], optional = true }

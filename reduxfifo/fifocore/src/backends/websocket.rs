@@ -7,7 +7,6 @@ use futures::{SinkExt, StreamExt};
 use parking_lot::Mutex;
 use tokio::sync::mpsc;
 use tokio_tungstenite::{connect_async, tungstenite::Message as WsMessage};
-use url::Url;
 
 /// backend? backend.
 #[derive(Debug)]
@@ -42,7 +41,7 @@ impl WebSocketBackend {
         let url = Self::parse_params(params)?;
 
         // Validate URL format
-        let _parsed_url = Url::parse(&url).map_err(|_| Error::InvalidBus)?;
+        let _parsed_url = url.parse::<http::Uri>().map_err(|_| Error::InvalidBus)?;
 
         let (tx_sender, tx_receiver) = mpsc::channel::<ReduxFIFOMessage>(100);
 
