@@ -51,3 +51,8 @@ pub(crate) async fn open(
             })
     })
 }
+
+/// List detected available buses.
+pub(crate) async fn available(State(state): State<AppState>) -> JsonResult<Vec<String>> {
+    json_result(|| Ok(state.fifocore.available_buses()))
+}

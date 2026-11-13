@@ -44,9 +44,9 @@ impl FIFOCore {
         crate::timebase::init_program_epoch();
         let (usb_evloop, usb_hotplug) = {
             let usb_evloop = Arc::new(Mutex::new(backends::usb::UsbEventLoop::new()));
-            let usb_hotplug = DropAbortHandle(
-                runtime.spawn(backends::usb::UsbEventLoop::hotplug(usb_evloop.clone())),
-            );
+            let usb_hotplug = DropAbortHandle(runtime.spawn(backends::usb::UsbEventLoop::hotplug(
+                Arc::downgrade(&usb_evloop),
+            )));
             (usb_evloop, usb_hotplug)
         };
 
@@ -77,6 +77,15 @@ impl FIFOCore {
             }
         }
         None
+    }
+
+    /// Lists bus parameter strings that backends can currently discover.
+    pub fn available_buses(&self) -> Vec<String> {
+        let mut list = Vec::new();
+        #[cfg(target_os = "linux")]
+        list.extend(backends::socketcan::available_buses());
+        list.sort();
+        list
     }
 
     /// Opens a new bus with the given parameters or returns an error..

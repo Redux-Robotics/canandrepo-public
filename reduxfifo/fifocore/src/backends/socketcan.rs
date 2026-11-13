@@ -415,3 +415,24 @@ impl Drop for SocketCanBackend {
         self.read_task.abort();
     }
 }
+
+/// Lists every SocketCAN bus-string interface present on the system.
+pub fn available_buses() -> Vec<String> {
+    // go find the right ARPHRD type in /sys/class/net
+    const ARPHRD_CAN: &str = "280";
+    const SYS_CLASS_NET: &str = "/sys/class/net";
+
+    let Ok(entries) = std::fs::read_dir(SYS_CLASS_NET) else {
+        return Vec::new();
+    };
+
+    entries
+        .flatten()
+        .filter(|entry| {
+            std::fs::read_to_string(entry.path().join("type"))
+                .is_ok_and(|kind| kind.trim() == ARPHRD_CAN)
+        })
+        .filter_map(|entry| entry.file_name().into_string().ok())
+        .map(|interface| format!("socketcan:{interface}"))
+        .collect()
+}

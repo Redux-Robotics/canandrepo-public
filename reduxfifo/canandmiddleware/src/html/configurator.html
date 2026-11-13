@@ -79,6 +79,25 @@ with this file, You can obtain one at http://mozilla.org/MPL/2.0/.
             <select name="bus" id="bus-select" class="bus-select">
                 <option value="" class="bus-select-option">--No bus selected--</option>
             </select>
+            <div id="bus-open-controls">
+            <label for="bus-open">Select a bus to open: </label>
+            <select name="bus-open" id="bus-open-option" class="bus-select">
+                <option value="systemcore" class="bus-select-option">Systemcore CAN bus</option>
+                <option value="motioncore" class="bus-select-option">Motioncore CAN bus</option>
+                <option value="available" class="bus-select-option">Available detected buses</option>
+                <option value="manual" class="bus-select-option">Manual bus string</option>
+            </select>
+            <select name="bus-open-select" id="bus-open-select" class="bus-list-select">
+                <option value="socketcan:can_s0" class="bus-select-option">CAN S0</option>
+                <option value="socketcan:can_s1" class="bus-select-option">CAN S1</option>
+                <option value="socketcan:can_s2" class="bus-select-option">CAN S2</option>
+                <option value="socketcan:can_s3" class="bus-select-option">CAN S3</option>
+                <option value="socketcan:can_s4" class="bus-select-option">CAN S4</option>
+            </select>
+            <input type="text" id="manual-bus-param" value="">
+            <button id="open-bus">Open bus</button>
+            <p id="bus-open-error" class="error-text" style="display:none"></p>
+            </div>
         </p>
         <div id="active-bus" class="active-bus">
             <div class="bus-pane">

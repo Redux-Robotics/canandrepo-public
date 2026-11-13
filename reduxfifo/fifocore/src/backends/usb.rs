@@ -33,6 +33,17 @@ impl UsbDeviceId {
         }
     }
 
+    /// Maybe create a device ID from device info.
+    ///
+    /// (Fails if there's no serial number.)
+    pub fn from_devinfo(value: &DeviceInfo) -> Option<Self> {
+        Some(Self {
+            vid: value.vendor_id(),
+            pid: value.product_id(),
+            serial_numer: value.serial_number()?.to_string(),
+        })
+    }
+
     /// Checks if it matches nusb description
     pub fn matches_devinfo(&self, info: &DeviceInfo) -> bool {
         self.vid == info.vendor_id()
@@ -139,13 +150,16 @@ impl Drop for UsbSession {
 pub struct UsbEventLoop {
     /// usb devices list?
     pub devices: Vec<Weak<UsbSession>>,
+    /// Known USB device IDs
+    pub known: FxHashMap<nusb::DeviceId, UsbDeviceId>,
 }
 
 impl UsbEventLoop {
     /// new
-    pub const fn new() -> Self {
+    pub fn new() -> Self {
         Self {
             devices: Vec::new(),
+            known: FxHashMap::default(),
         }
     }
 
@@ -205,10 +219,17 @@ impl UsbEventLoop {
     }
 
     /// Hotplug task.
-    pub async fn hotplug(event_loop: Arc<Mutex<Self>>) {
+    pub async fn hotplug(event_loop: Weak<Mutex<Self>>) {
         if let Ok(devices) = nusb::list_devices().await {
+            let Some(a_evloop) = event_loop.upgrade() else {
+                return;
+            };
+            let mut eloop = a_evloop.lock();
             for dev in devices {
                 log_trace!("Found USB device: {dev:?}");
+                if let Some(device_id) = UsbDeviceId::from_devinfo(&dev) {
+                    eloop.known.insert(dev.id(), device_id);
+                }
             }
         }
 
@@ -218,7 +239,10 @@ impl UsbEventLoop {
             match event {
                 HotplugEvent::Connected(device_info) => {
                     log::debug!(target: "reduxfifo::usb", "Device connected: {device_info:?}");
-                    let mut eloop = event_loop.lock();
+                    let Some(a_evloop) = event_loop.upgrade() else {
+                        return;
+                    };
+                    let mut eloop = a_evloop.lock();
                     for maybe_device in &eloop.devices {
                         if let Some(dev) = maybe_device.upgrade()
                             && dev.device_id.matches_devinfo(&device_info)
@@ -228,25 +252,24 @@ impl UsbEventLoop {
                     }
                     // garbage collect.
                     eloop.devices.retain(|ses| ses.upgrade().is_some());
+                    if let Some(device_id) = UsbDeviceId::from_devinfo(&device_info) {
+                        eloop.known.insert(device_info.id(), device_id);
+                    }
                 }
                 HotplugEvent::Disconnected(device_id) => {
                     log::debug!(target: "reduxfifo::usb", "Device disconnected: {device_id:?}");
+                    let Some(a_evloop) = event_loop.upgrade() else {
+                        return;
+                    };
+                    let mut eloop = a_evloop.lock();
+                    eloop.known.remove(&device_id);
                 }
             }
         }
     }
-}
 
-//#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-//pub struct UsbSessionState {
-//    pub channel: u16,
-//}
-//
-//impl UsbSessionState {
-//    pub fn new(channel: u16) -> Self {
-//        Self { channel }
-//    }
-//}
+    // TODO(after-ota): go list available devices from here
+}
 
 /// usb errors
 #[derive(Debug)]

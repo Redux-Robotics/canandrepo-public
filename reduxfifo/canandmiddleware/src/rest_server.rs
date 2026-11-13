@@ -133,6 +133,7 @@ pub async fn run_web_server(mut shutdown_pipe: watch::Receiver<bool>, fifocore: 
         .route("/ws/{bus}", axum::routing::any(websocket_handler))
         .route("/buses", get(buses::list))
         .route("/buses/open", get(buses::open))
+        .route("/buses/available", get(buses::available))
         // Open a bus for session monitoring. You need to explicitly open one to do anything else.
         .route("/sessions/open/{bus}", get(sessions::open_bus))
         // Close a session monitoring session

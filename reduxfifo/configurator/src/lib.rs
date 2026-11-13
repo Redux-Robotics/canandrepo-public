@@ -9,7 +9,9 @@ use std::collections::HashMap;
 use std::collections::HashSet;
 use std::rc::Rc;
 
+use rdxcfg_protocol::BusOpenSuccess;
 use rdxcfg_protocol::DeviceListEntry;
+use rdxcfg_protocol::FIFOCoreError;
 use rdxcfg_protocol::FetchSetting;
 use rdxcfg_protocol::InConflict;
 use rdxcfg_protocol::ListBuses;
@@ -995,6 +997,192 @@ fn resolve_selected(state: &Rc<RefCell<AppState>>) -> (String, Option<String>) {
 }
 
 // ---------------------------------------------------------------------------
+// Bus opening
+// ---------------------------------------------------------------------------
+
+const SYSTEMCORE_BUS_COUNT: usize = 5;
+const MOTIONCORE_BUS_COUNT: usize = 20;
+
+fn sync_bus_open_controls() {
+    let mode = get_element_by_id::<HtmlSelectElement>("bus-open-option").value();
+    let select = get_element_by_id::<HtmlSelectElement>("bus-open-select");
+    let manual = get_element_by_id::<HtmlInputElement>("manual-bus-param");
+
+    clear_bus_open_error();
+
+    if mode == "manual" {
+        select.style().set_property("display", "none").unwrap();
+        manual
+            .style()
+            .set_property("display", "inline-block")
+            .unwrap();
+        return;
+    }
+
+    manual.style().set_property("display", "none").unwrap();
+    select
+        .style()
+        .set_property("display", "inline-block")
+        .unwrap();
+
+    if mode == "available" {
+        select.set_inner_html("");
+        append_bus_open_option("", "Detecting buses...");
+        spawn_local(populate_available_buses());
+        return;
+    }
+
+    let (prefix, letter, count) = if mode == "motioncore" {
+        ("can_d", "D", MOTIONCORE_BUS_COUNT)
+    } else {
+        ("can_s", "S", SYSTEMCORE_BUS_COUNT)
+    };
+
+    select.set_inner_html("");
+    for index in 0..count {
+        let value = format!("socketcan:{prefix}{index}");
+        append_bus_open_option(&value, &format!("CAN {letter}{index}"));
+    }
+}
+
+fn append_bus_open_option(value: &str, text: &str) {
+    let option = document()
+        .create_element("option")
+        .unwrap()
+        .dyn_into::<HtmlOptionElement>()
+        .unwrap();
+    option.set_value(value);
+    option.set_text(text);
+    get_element_by_id::<HtmlSelectElement>("bus-open-select")
+        .append_child(&option)
+        .unwrap();
+}
+
+async fn populate_available_buses() {
+    let buses = match fetch_text("/buses/available").await {
+        Ok(text) => match serde_json::from_str::<Vec<String>>(&text) {
+            Ok(buses) => buses,
+            Err(e) => {
+                show_bus_open_error(&format!("Invalid /buses/available response: {e}"));
+                return;
+            }
+        },
+        Err(_) => {
+            show_bus_open_error("Could not list available buses.");
+            return;
+        }
+    };
+
+    // The user may have changed the mode while the request was in flight.
+    if get_element_by_id::<HtmlSelectElement>("bus-open-option").value() != "available" {
+        return;
+    }
+
+    get_element_by_id::<HtmlSelectElement>("bus-open-select").set_inner_html("");
+    if buses.is_empty() {
+        append_bus_open_option("", "No buses detected");
+        return;
+    }
+
+    for bus in buses {
+        append_bus_open_option(&bus, &bus);
+    }
+}
+
+fn clear_bus_open_error() {
+    set_display("#bus-open-error", "none");
+    set_text_content("#bus-open-error", "");
+}
+
+fn show_bus_open_error(message: &str) {
+    set_text_content("#bus-open-error", message);
+    set_display("#bus-open-error", "block");
+}
+
+fn update_bus_open_visibility() {
+    if get_element_by_id::<HtmlSelectElement>("bus-select")
+        .value()
+        .is_empty()
+    {
+        set_display("#bus-open-controls", "block");
+    } else {
+        set_display("#bus-open-controls", "none");
+        clear_bus_open_error();
+    }
+}
+
+async fn open_bus(state: &Rc<RefCell<AppState>>) {
+    clear_bus_open_error();
+
+    let mode = get_element_by_id::<HtmlSelectElement>("bus-open-option").value();
+    let params = if mode == "manual" {
+        get_element_by_id::<HtmlInputElement>("manual-bus-param").value()
+    } else {
+        get_element_by_id::<HtmlSelectElement>("bus-open-select").value()
+    };
+    let params = params.trim().to_string();
+    if params.is_empty() {
+        show_bus_open_error("Enter a bus string.");
+        return;
+    }
+
+    let url = format!(
+        "/buses/open?params={}",
+        js_sys::encode_uri_component(&params)
+    );
+    let resp = match fetch_response(&url).await {
+        Ok(resp) => resp,
+        Err(_) => {
+            show_bus_open_error("Could not reach ReduxFIFO.");
+            return;
+        }
+    };
+    let text = match JsFuture::from(resp.text().unwrap()).await {
+        Ok(text) => text.as_string().unwrap_or_default(),
+        Err(_) => {
+            show_bus_open_error("Could not read the response.");
+            return;
+        }
+    };
+
+    if !resp.ok() {
+        let message = serde_json::from_str::<FIFOCoreError>(&text)
+            .map(|err| format!("{} (error {})", err.reason, err.error_id))
+            .unwrap_or_else(|_| text.trim().to_string());
+        show_bus_open_error(&format!("Could not open {params}: {message}"));
+        return;
+    }
+
+    let opened = match serde_json::from_str::<BusOpenSuccess>(&text) {
+        Ok(opened) => opened,
+        Err(e) => {
+            show_bus_open_error(&format!("Invalid /buses/open response: {e}"));
+            return;
+        }
+    };
+
+    populate_buses(state).await;
+
+    let bus_select = get_element_by_id::<HtmlSelectElement>("bus-select");
+    let id = opened.id.to_string();
+    bus_select.set_value(&id);
+    if bus_select.value() != id {
+        let option = document()
+            .create_element("option")
+            .unwrap()
+            .dyn_into::<HtmlOptionElement>()
+            .unwrap();
+        option.set_value(&id);
+        option.set_text(&format!("{}: {}", opened.id, opened.params));
+        bus_select.append_child(&option).unwrap();
+        bus_select.set_value(&id);
+    }
+
+    update_bus_open_visibility();
+    activate_bus(state).await;
+}
+
+// ---------------------------------------------------------------------------
 // Bus list population
 // ---------------------------------------------------------------------------
 
@@ -1038,6 +1226,8 @@ async fn populate_buses(state: &Rc<RefCell<AppState>>) {
             set_display("#disconnected-banner", "block");
         }
     }
+
+    update_bus_open_visibility();
 }
 
 // ---------------------------------------------------------------------------
@@ -1052,6 +1242,7 @@ pub fn start() {
     {
         let s = state.clone();
         let cb = Closure::wrap(Box::new(move || {
+            update_bus_open_visibility();
             let s = s.clone();
             spawn_local(async move { activate_bus(&s).await });
         }) as Box<dyn Fn()>);
@@ -1062,6 +1253,23 @@ pub fn start() {
             .unwrap();
         cb.forget();
     }
+
+    // Bus open controls
+    {
+        let cb = Closure::wrap(Box::new(sync_bus_open_controls) as Box<dyn Fn()>);
+        document()
+            .get_element_by_id("bus-open-option")
+            .unwrap()
+            .add_event_listener_with_callback("change", cb.as_ref().unchecked_ref())
+            .unwrap();
+        cb.forget();
+    }
+    attach_click_async("open-bus", &state, |s| {
+        Box::pin(async move { open_bus(&s).await })
+    });
+    sync_bus_open_controls();
+    update_bus_open_visibility();
+    clear_bus_open_error();
 
     // Button: renumerate
     attach_click_async("renumerate-button", &state, |s| {
