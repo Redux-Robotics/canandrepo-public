@@ -176,7 +176,7 @@ public abstract class Frame<T> {
     public abstract boolean hasData();
 
     /// Gets the timestamp in seconds of when this value was updated.
-    /// The time base is relative to the FPGA timestamp.
+    /// The time base is relative to the monotonic timestamp.
     /// @return the timestamp in seconds.
     public synchronized double getTimestamp() {
         return ts;

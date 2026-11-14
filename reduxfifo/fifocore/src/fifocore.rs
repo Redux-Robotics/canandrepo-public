@@ -345,7 +345,7 @@ impl FIFOCore {
     /// * ability to hook multiple buses into one logger
     /// * wait why is this not a handle with an autodrop why are we just leaking this everywhere wtf
     pub fn open_log(&self, log_path: std::path::PathBuf, bus: BusId) -> Result<(), Error> {
-        let time_sec = crate::timebase::now_us() as f64 / 1_000_000.0_f64;
+        let time_sec = crate::timebase::now_ns() as f64 * 1e-9_f64;
         let actual_log_path = if log_path.is_dir() {
             if !log_path.exists() {
                 crate::log_error!("Log file folder {} doesn't exist!!!", log_path.display());

@@ -30,7 +30,7 @@ class CanandMessage {
    * Construct a new CanandMessage from a bunch of parts -- not intended to be instantiated directly
    * @param busDescriptor bus descriptor value
    * @param id arbitration message id
-   * @param timestamp message timestamp (milliseconds)
+   * @param timestamp message timestamp (nanoseconds)
    * @param dataLen data size (0-64)
    * @param dataBuf pointer to data buffer
   */
@@ -98,10 +98,10 @@ class CanandMessage {
 
   /**
    * Gets the CAN message timestamp, in seconds.
-   * The time base is relative to the FPGA timestamp.
+   * The time base is relative to the monotonic timestamp.
    * @return timestamp in seconds.
    */
-  inline wpi::units::second_t GetTimestamp() { return wpi::units::microsecond_t{static_cast<double>(timestamp)}; }
+  inline wpi::units::second_t GetTimestamp() { return wpi::units::nanosecond_t{static_cast<double>(timestamp)}; }
 
   /**
    * Gets an object representing the CAN bus that received the message

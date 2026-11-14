@@ -175,7 +175,7 @@ extern "C" fn ReduxFIFO_FreeWriteBuffer(buffer: ReduxFIFOWriteBufferFFI) {
 /// @param[in] bus_id The bus that all read buffers will attempt to get swapped with.
 /// @param[in] buffers the array of buffers to swap in
 /// @param[in] buffers_len the length of buffers
-/// @return current time in microseconds
+/// @return status 
 #[unsafe(no_mangle)]
 extern "C" fn ReduxFIFO_ReadBarrier(
     bus_id: u16,

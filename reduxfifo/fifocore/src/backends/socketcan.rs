@@ -23,7 +23,7 @@ use crate::{
     backends::{Backend, BackendOpenParams, SessionTable},
     error::Error,
     log_debug, log_error,
-    timebase::now_us,
+    timebase::now_ns,
 };
 use embedded_can::Frame as _;
 
@@ -144,8 +144,8 @@ impl CanBus {
             CanBus::Can2(sock) => sock
                 .read_frame()
                 .await
-                .map(|frame| (frame.into(), now_us())),
-            CanBus::CanFd(sock) => sock.read_frame().await.map(|frame| (frame, now_us())),
+                .map(|frame| (frame.into(), now_ns())),
+            CanBus::CanFd(sock) => sock.read_frame().await.map(|frame| (frame, now_ns())),
         }
     }
 

@@ -25,8 +25,8 @@ pub(crate) async fn list(State(state): State<AppState>) -> Json<ListBuses> {
 
         ListBuses {
             buses,
-            time_now: fifocore::timebase::now_us(),
-            time_mono: fifocore::timebase::monotonic_us(),
+            time_now: fifocore::timebase::now_ns(),
+            time_mono: fifocore::timebase::monotonic_ns(),
         }
     }))
 }

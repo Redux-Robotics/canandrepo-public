@@ -11,8 +11,9 @@ use jni::{
 use crate::{
     error::REDUXFIFO_JAVA_INVALID_BYTEBUFFER,
     ffi::{self, INSTANCE},
-    time_us, ReduxFIFOBuffer, ReduxFIFOBufferPointer, ReduxFIFOMessage, ReduxFIFOVersion,
+    ReduxFIFOBuffer, ReduxFIFOBufferPointer, ReduxFIFOMessage, ReduxFIFOVersion,
 };
+use fifocore::timebase::monotonic_ns;
 
 //
 //#[unsafe(no_mangle)]
@@ -173,7 +174,7 @@ pub extern "system" fn Java_com_reduxrobotics_canand_ReduxFIFOJNI_readBarrier<'l
     }
 
     INSTANCE.read_barrier(&bufs);
-    time_us() as jlong
+    monotonic_ns() as jlong
 }
 
 #[unsafe(no_mangle)]
@@ -204,7 +205,7 @@ pub extern "system" fn Java_com_reduxrobotics_canand_ReduxFIFOJNI_writeBarrier<'
     }
 
     INSTANCE.write_barrier(&bufs);
-    time_us() as jlong
+    monotonic_ns() as jlong
 }
 
 //#[unsafe(no_mangle)]

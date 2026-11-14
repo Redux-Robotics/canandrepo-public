@@ -36,7 +36,7 @@ class FrameData {
 
     /**
      * Gets the timestamp in seconds of when this value was updated.
-     * The time base is relative to the FPGA timestamp.
+     * The time base is relative to the monotonic timestamp.
      * @return the timestamp in seconds.
      */
     inline wpi::units::second_t GetTimestamp() { return ts; }

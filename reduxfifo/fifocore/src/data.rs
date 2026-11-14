@@ -45,7 +45,7 @@ pub struct ReduxFIFOMessage {
     /// Valid data size in bytes.
     /// Some buses may only allow specific sizes of data.
     pub data_size: u8,
-    /// Timestamp in microseconds, synchronized to the monotonic clock
+    /// Timestamp in nanoseconds, synchronized to the monotonic clock
     pub timestamp: u64,
     /// Message data in bytes.
     pub data: [u8; 64],
@@ -71,7 +71,7 @@ impl core::fmt::Debug for ReduxFIFOMessage {
             "ReduxFIFOMessage {{ message_id: {:08x}, bus_id: {}, ts: {:.06}, dlc: {}, data: {:02x?} }}",
             self.message_id,
             self.bus_id,
-            Duration::from_micros(self.timestamp).as_secs_f64(),
+            Duration::from_nanos(self.timestamp).as_secs_f64(),
             self.data_size,
             self.data_slice(),
         )

@@ -21,8 +21,8 @@ pub struct LogHeader {
     /// Valid data size in bytes.
     /// Some buses may only allow specific sizes of data.
     pub data_size: u8,
-    /// Timestamp in microseconds, synchronized to some time base.
-    /// On the roboRIO this will be to the FPGA time, on other platforms it will typically be CLOCK_MONOTONIC
+    /// Timestamp in nanoseconds, synchronized to some time base.
+    /// This will typically be CLOCK_MONOTONIC.
     pub timestamp: u64,
 }
 

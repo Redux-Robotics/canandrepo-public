@@ -137,7 +137,7 @@ class CanandDevice {
 
   /**
    * The last received message timestamp.
-   * This is timed with respect to the FPGA timer and is updated before HandleMessage gets called
+   * This is timed with respect to the monotonic timer and is updated before HandleMessage gets called
    * (it's updated in preHandleMessage).
   */
     std::optional<wpi::units::second_t> lastMessageTs{std::nullopt};

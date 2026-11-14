@@ -25,7 +25,7 @@ public abstract class CanandDevice implements AutoCloseable {
     private CanandFirmwareVersion receivedFirmwareVersion = null;
 
     /// The last received message timestamp. 
-    /// This is timed with respect to the FPGA timer, and is updated before {@link #handleMessage}
+    /// This is timed with respect to the monotonic timer, and is updated before {@link #handleMessage}
     /// gets called in {@link #preHandleMessage}.
     protected double lastMessageTs = Double.NEGATIVE_INFINITY;
 

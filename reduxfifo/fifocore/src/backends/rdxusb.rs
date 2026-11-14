@@ -58,7 +58,7 @@ impl From<RdxUsbPacket> for ReduxFIFOMessage {
             bus_id: value.channel,
             flags: 0,
             data_size: value.data_size,
-            timestamp: value.timestamp_ns / 1000,
+            timestamp: value.timestamp_ns,
             data: value.data,
         }
     }
@@ -223,7 +223,7 @@ async fn run_rx(
             .await?;
 
         let mut msg: ReduxFIFOMessage = (*RdxUsbPacket::from_buf(&packet)).into();
-        msg.timestamp = crate::timebase::now_us() as u64;
+        msg.timestamp = crate::timebase::now_ns() as u64;
         let channel_id = msg.bus_id;
 
         let meta_ses = sessions.lock();

@@ -34,7 +34,7 @@ pub struct CANLinkRxMessage {
     pub bus_id: u16,
     /// Flags (reserved)
     pub flags: u16,
-    /// Timestamp in microseconds from the FPGA timebase
+    /// Timestamp in nanoseconds from the robot timebase
     pub timestamp: u64,
 
     // ===== do not reorder lines above this comment =====

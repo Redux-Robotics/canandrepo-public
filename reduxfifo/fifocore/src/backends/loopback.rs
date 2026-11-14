@@ -7,7 +7,7 @@ use crate::{
     backends::{Backend, BackendOpenParams, SessionTable},
     error::Error,
     log_debug,
-    timebase::now_us,
+    timebase::now_ns,
 };
 
 /// Bus matrix
@@ -104,7 +104,7 @@ impl Backend for LoopBackend {
                 // Messages arrive on the receiving bus, not the sending one.
                 msg.bus_id = bus_id;
                 if msg.timestamp == 0 {
-                    msg.timestamp = now_us() as u64;
+                    msg.timestamp = now_ns() as u64;
                 }
                 ses_table.ingest_message(msg);
             }
@@ -119,7 +119,7 @@ impl Backend for LoopBackend {
             let mut msg = *msg;
             msg.bus_id = ses_table.bus_id;
             if msg.timestamp == 0 {
-                msg.timestamp = now_us() as u64;
+                msg.timestamp = now_ns() as u64;
             }
             ses_table.ingest_message(msg);
         });

@@ -46,7 +46,7 @@ struct ReduxFIFO_Message
     uint16_t bus_id; // index of the message bus the message is pulled from.
     uint8_t pad; // pad byte (reserved)
     uint8_t data_size; // length of the data (0-64)
-    uint64_t timestamp; // 64-bit timestamp relative to the monotonic clock (microseconds)
+    uint64_t timestamp; // 64-bit timestamp relative to the monotonic clock (nanoseconds)
     uint8_t data[64]; // CAN packet data
 };
 
@@ -290,7 +290,7 @@ void ReduxFIFO_FreeWriteBuffer(struct ReduxFIFO_WriteBuffer buffer);
  * @param[in] bus_id The bus that all read buffers will attempt to get swapped with.
  * @param[in] buffers the array of buffers to swap in
  * @param[in] buffers_len the length of buffers
- * @return current time in microseconds
+ * @return status 
  */
 ReduxFIFO_Status ReduxFIFO_ReadBarrier(
     uint16_t bus_id,

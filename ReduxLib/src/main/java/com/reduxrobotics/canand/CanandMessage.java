@@ -54,7 +54,7 @@ public class CanandMessage {
         bus = MessageBus.byDescriptor(((int) bb.getShort()) & 0xffff); // bus_id: u16
         bb.get(); // pad byte
         length = Math.min(bb.get() & 0xff, 64); // data_size: u8
-        timestamp = bb.getLong() / 1000000.0; // timestamp_us: u64 
+        timestamp = bb.getLong() / 1.0e+9; // timestamp_ns: u64 
 
         bb.get(data, 0, data.length); // data: [u8; 64]
 
@@ -84,7 +84,7 @@ public class CanandMessage {
         bb.putShort((short) bus.getDescriptor()); // bus_id: u16,
         bb.put((byte) 0);            // pad: u8,
         bb.put((byte) length);       // data_size: u8,
-        bb.putLong(0);               // timestamp_us: u64,
+        bb.putLong(0);               // timestamp_ns: u64,
         bb.put(data);                // data: [u8; 64],
     }
 
@@ -130,7 +130,7 @@ public class CanandMessage {
 
     /// Gets the CAN message timestamp, in seconds.
     /// 
-    /// The time base is relative to the FPGA timestamp.
+    /// The time base is relative to the monotonic timestamp.
     /// @return timestamp in seconds.
     public double getTimestamp() {
         return timestamp;

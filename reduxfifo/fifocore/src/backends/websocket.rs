@@ -180,7 +180,7 @@ impl WebSocketBackend {
 
             // Update timestamp if not provided
             if redux_msg.timestamp == 0 {
-                redux_msg.timestamp = timebase::now_us() as u64;
+                redux_msg.timestamp = timebase::now_ns() as u64;
             }
 
             let mut ses_lock = ses_table.lock();

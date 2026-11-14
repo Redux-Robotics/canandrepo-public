@@ -181,7 +181,7 @@ async fn run_backend(
                 if maybe_msg.is_some() {
                     let mut ses_lock = sessions.lock();
                     while let Some(mut msg) = maybe_msg.take() {
-                        msg.timestamp = crate::timebase::now_us() as u64;
+                        msg.timestamp = crate::timebase::now_ns() as u64;
                         ses_lock.ingest_message(msg);
                         let (read, maybe_msg2) = state.ingest(&buf[already_read..read_len]);
                         maybe_msg = maybe_msg2;

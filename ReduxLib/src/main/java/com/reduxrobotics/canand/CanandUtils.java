@@ -222,7 +222,7 @@ public class CanandUtils {
         return Float.intBitsToFloat((int) v << 8);
     }
 
-    /// Always returns the hardware FPGA timestamp.
+    /// Always returns the hardware monotonic timestamp.
     /// 
     /// _Certain_ popular libraries think it is really funny to replace 
     /// {@link org.wpilib.system.Timer#getMonotonicTimestamp} with a version that only updates 
