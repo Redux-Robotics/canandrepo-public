@@ -25,7 +25,7 @@ struct Params {
 }
 
 fn split_once<'a>(s: &'a str, d: &str) -> Result<(&'a str, &'a str), Error> {
-    s.split_once(d).ok_or(Error::InvalidBus)
+    s.split_once(d).ok_or(Error::InvalidBusParams)
 }
 impl SlcanBackend {
     fn parse_params(s: &str) -> Result<Params, Error> {
@@ -35,7 +35,7 @@ impl SlcanBackend {
             return Err(Error::BusNotSupported);
         }
         let (baud_str, path) = split_once(backend_args, ":")?;
-        let baud = baud_str.parse::<u32>().map_err(|_| Error::InvalidBus)?;
+        let baud = baud_str.parse::<u32>().map_err(|_| Error::InvalidBusParams)?;
 
         Ok(Params {
             path: path.to_string(),

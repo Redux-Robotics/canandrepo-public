@@ -57,22 +57,22 @@ macro_rules! defn_error {
 #[rustfmt::skip]
 defn_error!(
     // 000: you passed in bad data at the calling convention
-    (Unknown ,              REDUXFIFO_UNKNOWN,                 -1, 500, "Unknown"),
+    (Unknown,               REDUXFIFO_UNKNOWN,                 -1, 500, "Unknown"),
     (NotInitialized,        REDUXFIFO_NOT_INITIALIZED,         -2, 503, "ReduxFIFO not initialized"),
     (NullArgument,          REDUXFIFO_NULL_POINTER_ARGUMENT,   -3, 400, "Null pointer passed as argument"),
     (JavaInvalidByteBuffer, REDUXFIFO_JAVA_INVALID_BYTEBUFFER, -4, 400, "Invalid ByteBuffer passed"),
 
     // 100: bus operations
-    (InvalidBus,       REDUXFIFO_INVALID_BUS,        -100, 400, "Invalid bus param string or index"),
-    (BusAlreadyOpened, REDUXFIFO_BUS_ALREADY_OPENED, -101, 400, "Bus has already been opened"),
-    (MaxBusesOpened,   REDUXFIFO_MAX_BUSES_OPENED,   -102, 500, "No more bus IDs can be allocated"),
-    (BusNotSupported,  REDUXFIFO_BUS_NOT_SUPPORTED,  -103, 500, "Bus not supported on this platform"),
-    (BusClosed,        REDUXFIFO_BUS_CLOSED,         -104, 400, "Bus closed"),
-    (FailedToOpenBus,  REDUXFIFO_FAILED_TO_OPEN_BUS, -105, 500, "Failed to open bus"),
-    (BusReadFail,      REDUXFIFO_BUS_READ_FAIL,      -106, 500, "Failed to read bus"),
-    (BusWriteFail,     REDUXFIFO_BUS_WRITE_FAIL,     -107, 500, "Failed to write message to bus"),
-    (BusBufferFull,    REDUXFIFO_BUS_BUFFER_FULL,    -108, 503, "Bus write buffer is full; retry later"),
-    (BusDeviceBusy,    REDUXFIFO_BUS_DEVICE_BUSY,    -109, 400, "Bus device is claimed by another backend (e.g. another USB backend)."),
+    (InvalidBusParams,   REDUXFIFO_INVALID_BUS_PARAMS,    -100, 400, "Invalid bus parameter string"),
+    (BusAlreadyOpened,   REDUXFIFO_BUS_ALREADY_OPENED,    -101, 400, "Bus has already been opened"),
+    (MaxBusesOpened,     REDUXFIFO_MAX_BUSES_OPENED,      -102, 500, "No more bus IDs can be allocated"),
+    (BusNotSupported,    REDUXFIFO_BUS_NOT_SUPPORTED,     -103, 500, "Bus not supported on this platform"),
+    (InvalidOrClosedBus, REDUXFIFO_INVALID_OR_CLOSED_BUS, -104, 400, "Invalid or closed bus index"),
+    (FailedToOpenBus,    REDUXFIFO_FAILED_TO_OPEN_BUS,    -105, 500, "Failed to open bus"),
+    (BusReadFail,        REDUXFIFO_BUS_READ_FAIL,         -106, 500, "Failed to read bus"),
+    (BusWriteFail,       REDUXFIFO_BUS_WRITE_FAIL,        -107, 500, "Failed to write message to bus"),
+    (BusBufferFull,      REDUXFIFO_BUS_BUFFER_FULL,       -108, 503, "Bus write buffer is full; retry later"),
+    (BusDeviceBusy,      REDUXFIFO_BUS_DEVICE_BUSY,       -109, 400, "Bus device is claimed by another backend (e.g. another USB backend)."),
 
     // 200: session operations
     (InvalidSessionID,         REDUXFIFO_INVALID_SESSION_ID,          -200, 400, "Invalid session ID"),

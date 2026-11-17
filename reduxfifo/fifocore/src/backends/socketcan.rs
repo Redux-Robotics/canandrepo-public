@@ -118,7 +118,7 @@ impl CanBus {
         };
         let addr = socketcan::CanAddr::from_iface(bus).map_err(|e| {
             log_error!("Failed to acquire socketcan iface `{bus}`: {e}");
-            Error::InvalidBus
+            Error::FailedToOpenBus
         })?;
 
         if Self::is_canfd(bus) {

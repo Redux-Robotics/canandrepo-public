@@ -239,7 +239,7 @@ async fn run_rx(
 }
 
 fn split_once<'a>(s: &'a str, d: &str) -> Result<(&'a str, &'a str), Error> {
-    s.split_once(d).ok_or(Error::InvalidBus)
+    s.split_once(d).ok_or(Error::InvalidBusParams)
 }
 
 /// USB backend.
@@ -265,11 +265,11 @@ impl RdxUsbBackend {
             return Err(Error::BusNotSupported);
         }
         let (channel_str, rest) = split_once(backend_args, ".")?;
-        let channel = channel_str.parse::<u16>().map_err(|_| Error::InvalidBus)?;
+        let channel = channel_str.parse::<u16>().map_err(|_| Error::InvalidBusParams)?;
         let (vid_str, rest) = split_once(rest, ".")?;
-        let vid = u16::from_str_radix(vid_str, 16).map_err(|_| Error::InvalidBus)?;
+        let vid = u16::from_str_radix(vid_str, 16).map_err(|_| Error::InvalidBusParams)?;
         let (pid_str, serial) = split_once(rest, ".")?;
-        let pid = u16::from_str_radix(pid_str, 16).map_err(|_| Error::InvalidBus)?;
+        let pid = u16::from_str_radix(pid_str, 16).map_err(|_| Error::InvalidBusParams)?;
         let serial = serial.to_string();
 
         Ok(Params {

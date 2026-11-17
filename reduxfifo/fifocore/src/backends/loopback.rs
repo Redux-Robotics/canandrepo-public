@@ -50,11 +50,11 @@ impl LoopBackend {
         }: BackendOpenParams<'_>,
         loopback_buses: &LoopbackBusMatrix,
     ) -> Result<Self, Error> {
-        let (backend_type, backend_args) = params.split_once(":").ok_or(Error::InvalidBus)?;
+        let (backend_type, backend_args) = params.split_once(":").ok_or(Error::InvalidBusParams)?;
         if backend_type != "lo" {
             return Err(Error::BusNotSupported);
         }
-        let (port_name, net_name) = backend_args.split_once(".").ok_or(Error::InvalidBus)?;
+        let (port_name, net_name) = backend_args.split_once(".").ok_or(Error::InvalidBusParams)?;
         let port_name = port_name.to_string();
         let net_name = net_name.to_string();
         let bus_ports = loopback_buses.lock().entry(net_name).or_default().clone();

@@ -85,7 +85,7 @@ extern "C" fn ReduxFIFO_OpenBus(
     }
 
     let Ok(params) = unsafe { CStr::from_ptr(bus_address) }.to_str() else {
-        return Err(Error::InvalidBus).into();
+        return Err(Error::InvalidBusParams).into();
     };
     log_debug!("FFI open bus: {params}");
     INSTANCE
@@ -224,7 +224,7 @@ extern "C" fn ReduxFIFO_ReadBarrierMultiBus(
                     continue;
                 };
                 let Some(bus) = buses.get_mut(&bus_id) else {
-                    return Err(Error::InvalidBus);
+                    return Err(Error::InvalidOrClosedBus);
                 };
                 let mut rb = bus.read_barrier();
                 for meta in meta_slice {

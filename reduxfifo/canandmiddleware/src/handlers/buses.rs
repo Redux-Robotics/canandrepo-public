@@ -40,7 +40,7 @@ pub(crate) async fn open(
 ) -> JsonResult<BusOpenSuccess> {
     json_result(|| {
         let Some(bus_name) = params.get("params") else {
-            return Err(Error::InvalidBus);
+            return Err(Error::InvalidBusParams);
         };
         state
             .fifocore

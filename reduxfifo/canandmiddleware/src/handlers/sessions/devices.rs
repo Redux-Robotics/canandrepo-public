@@ -35,7 +35,7 @@ pub(crate) async fn clear(
     json_result(|| {
         let mut bus_sessions = state.bus_sessions.lock();
         let Some(state) = bus_sessions.get_mut(&bus_id) else {
-            return Err(Error::InvalidBus);
+            return Err(Error::InvalidOrClosedBus);
         };
         state.clear_known_devices();
         Ok(())
@@ -216,5 +216,5 @@ fn bus_state<'a>(
     bus_sessions: &'a mut parking_lot::MutexGuard<'_, FxHashMap<u16, BusState>>,
     bus_id: u16,
 ) -> Result<&'a mut BusState, Error> {
-    bus_sessions.get_mut(&bus_id).ok_or(Error::BusClosed)
+    bus_sessions.get_mut(&bus_id).ok_or(Error::InvalidOrClosedBus)
 }

@@ -34,7 +34,7 @@ pub(crate) async fn open_bus(
 ) -> JsonResult<()> {
     json_result(|| {
         if !state.fifocore.buses().contains(&bus_id) {
-            return Err(Error::InvalidBus);
+            return Err(Error::InvalidOrClosedBus);
         };
         let bus_sessions = state.bus_sessions.lock();
         if bus_sessions.contains_key(&bus_id) {
@@ -63,7 +63,7 @@ pub(crate) async fn enumerate_bus(
     json_result(|| {
         let mut bus_sessions = state.bus_sessions.lock();
         let Some(state) = bus_sessions.get_mut(&bus_id) else {
-            return Err(Error::InvalidBus);
+            return Err(Error::InvalidOrClosedBus);
         };
         state.enumerate()?;
         Ok(())

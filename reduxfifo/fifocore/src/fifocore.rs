@@ -143,7 +143,7 @@ impl FIFOCore {
             })
         } else {
             crate::log_error!("Unknown bus backend {params}");
-            Err(Error::InvalidBus)
+            Err(Error::InvalidBusParams)
         }?;
         buses.insert(next_id, backend);
         Ok(next_id)
@@ -153,7 +153,7 @@ impl FIFOCore {
     /// Accomplished by dropping the SessionController, which will in turn drop the Backend
     pub fn close_bus(&self, bus_id: BusId) -> Result<(), Error> {
         let mut buses = self.buses.lock();
-        buses.remove(&bus_id).ok_or(Error::BusClosed)?;
+        buses.remove(&bus_id).ok_or(Error::InvalidOrClosedBus)?;
         Ok(())
     }
 
@@ -184,7 +184,7 @@ impl FIFOCore {
         let buses = self.buses.lock();
         buses
             .get(&bus_id)
-            .ok_or(Error::InvalidBus)
+            .ok_or(Error::InvalidOrClosedBus)
             .map(|b| b.max_packet_size())
     }
 
@@ -193,7 +193,7 @@ impl FIFOCore {
         let buses = self.buses.lock();
         buses
             .get(&bus_id)
-            .ok_or(Error::InvalidBus)
+            .ok_or(Error::InvalidOrClosedBus)
             .map_or(Vec::new(), |b| b.sessions())
     }
 
@@ -205,7 +205,7 @@ impl FIFOCore {
         config: ReduxFIFOSessionConfig,
     ) -> Result<ReduxFIFOSession, Error> {
         let mut buses = self.buses.lock();
-        let bus = buses.get_mut(&bus_id).ok_or(Error::InvalidBus)?;
+        let bus = buses.get_mut(&bus_id).ok_or(Error::InvalidOrClosedBus)?;
         bus.open_session(msg_count, config)
     }
 
@@ -239,21 +239,21 @@ impl FIFOCore {
     /// If the associated bus is already closed, return an error.
     pub fn close_session(&self, ses: ReduxFIFOSession) -> Result<ReadBuffer, Error> {
         let mut buses = self.buses.lock();
-        let bus = buses.get_mut(&ses.bus_id()).ok_or(Error::InvalidBus)?;
+        let bus = buses.get_mut(&ses.bus_id()).ok_or(Error::InvalidOrClosedBus)?;
         bus.close_session(ses)
     }
 
     /// Executes a read barrier.
     /// This assumes all [`ReadBuffer`]s are passed in are associated with the same bus.
     ///
-    /// Returns [`Error::InvalidBus`] if bus not present.
+    /// Returns [`Error::InvalidBusParams`] if bus not present.
     pub fn read_barrier(
         &self,
         bus_id: BusId,
         rb: impl FnOnce(&mut ReadBarrierCtx<'_>),
     ) -> Result<(), Error> {
         let mut buses = self.buses.lock();
-        let bus = buses.get_mut(&bus_id).ok_or(Error::InvalidBus)?;
+        let bus = buses.get_mut(&bus_id).ok_or(Error::InvalidOrClosedBus)?;
         let mut read_barrier = bus.read_barrier();
         rb(&mut read_barrier);
         read_barrier.finish();
@@ -315,7 +315,7 @@ impl FIFOCore {
             let bus_id = buffer.meta.bus_id as BusId;
             buffer.ready_for_write();
             let Some(bus) = buses.get_mut(&bus_id) else {
-                buffer.set_status(Err(Error::InvalidBus));
+                buffer.set_status(Err(Error::InvalidOrClosedBus));
                 return;
             };
             bus.write_barrier(&mut buffer);
@@ -325,7 +325,7 @@ impl FIFOCore {
     /// Writes a single message.
     pub fn write_single(&self, msg: &ReduxFIFOMessage) -> Result<(), Error> {
         let mut buses = self.buses.lock();
-        let bus = buses.get_mut(&msg.bus_id).ok_or(Error::InvalidBus)?;
+        let bus = buses.get_mut(&msg.bus_id).ok_or(Error::InvalidOrClosedBus)?;
         bus.write_single(msg)
     }
 
@@ -334,7 +334,7 @@ impl FIFOCore {
     /// If the session is invalid, return [`Error`]
     pub fn rx_notifier(&self, ses: ReduxFIFOSession) -> Result<watch::Receiver<usize>, Error> {
         let mut buses = self.buses.lock();
-        let bus = buses.get_mut(&ses.bus_id()).ok_or(Error::InvalidBus)?;
+        let bus = buses.get_mut(&ses.bus_id()).ok_or(Error::InvalidOrClosedBus)?;
         bus.rx_notifier(ses)
     }
 
@@ -359,7 +359,7 @@ impl FIFOCore {
             log_path
         };
         let mut buses = self.buses.lock();
-        let bus_inst = buses.get_mut(&bus).ok_or(Error::InvalidBus)?;
+        let bus_inst = buses.get_mut(&bus).ok_or(Error::InvalidOrClosedBus)?;
         let logger = crate::logger::Logger::new(actual_log_path, self.runtime().clone());
         bus_inst.set_logger(logger.sender());
         drop(buses);
@@ -375,7 +375,7 @@ impl FIFOCore {
         loggers.remove(&bus_id);
         drop(loggers);
         let mut buses = self.buses.lock();
-        let bus_inst = buses.get_mut(&bus_id).ok_or(Error::InvalidBus)?;
+        let bus_inst = buses.get_mut(&bus_id).ok_or(Error::InvalidOrClosedBus)?;
         bus_inst.set_logger(None);
 
         Ok(())

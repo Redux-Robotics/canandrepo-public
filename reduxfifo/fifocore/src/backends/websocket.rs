@@ -21,7 +21,7 @@ pub struct WebSocketBackend {
 impl WebSocketBackend {
     fn parse_params(s: &str) -> Result<String, Error> {
         // ws://host:port/path or wss://host:port/path
-        let (backend_type, _) = s.split_once(':').ok_or(Error::InvalidBus)?;
+        let (backend_type, _) = s.split_once(':').ok_or(Error::InvalidBusParams)?;
         if backend_type != "ws" {
             return Err(Error::BusNotSupported);
         }
@@ -41,7 +41,7 @@ impl WebSocketBackend {
         let url = Self::parse_params(params)?;
 
         // Validate URL format
-        let _parsed_url = url.parse::<http::Uri>().map_err(|_| Error::InvalidBus)?;
+        let _parsed_url = url.parse::<http::Uri>().map_err(|_| Error::InvalidBusParams)?;
 
         let (tx_sender, tx_receiver) = mpsc::channel::<ReduxFIFOMessage>(100);
 
