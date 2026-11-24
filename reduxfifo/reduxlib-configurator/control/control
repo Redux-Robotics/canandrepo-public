@@ -1,0 +1,13 @@
+Package: reduxlib-configurator
+Version: @VERSION@
+Description: ReduxLib CAN ID Configurator
+Section: development
+Priority: optional
+Maintainer: Redux Robotics <support@reduxrobotics.com>
+Architecture: aarch64
+Source: local
+X-Port: 4322
+X-Display-Name: ReduxLib Configurator
+X-Has-UI: true
+X-Auto-Start: false
+X-Icon-Path: /usr/share/redux/reduxlib-configurator-app.png

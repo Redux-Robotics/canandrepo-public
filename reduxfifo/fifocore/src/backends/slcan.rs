@@ -35,7 +35,9 @@ impl SlcanBackend {
             return Err(Error::BusNotSupported);
         }
         let (baud_str, path) = split_once(backend_args, ":")?;
-        let baud = baud_str.parse::<u32>().map_err(|_| Error::InvalidBusParams)?;
+        let baud = baud_str
+            .parse::<u32>()
+            .map_err(|_| Error::InvalidBusParams)?;
 
         Ok(Params {
             path: path.to_string(),

@@ -216,5 +216,7 @@ fn bus_state<'a>(
     bus_sessions: &'a mut parking_lot::MutexGuard<'_, FxHashMap<u16, BusState>>,
     bus_id: u16,
 ) -> Result<&'a mut BusState, Error> {
-    bus_sessions.get_mut(&bus_id).ok_or(Error::InvalidOrClosedBus)
+    bus_sessions
+        .get_mut(&bus_id)
+        .ok_or(Error::InvalidOrClosedBus)
 }

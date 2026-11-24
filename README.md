@@ -8,11 +8,13 @@ This repository uses multiple licenses.
 
 Basically:
 
-* The ReduxLib vendordep and ReduxFIFO driver are `MPL 2.0`.
+* The ReduxLib vendor library and ReduxFIFO driver are licensed as `MPL 2.0`.
  * This broadly means if you use/edit source files from these trees, a copyleft is applied to them,
    but this copyleft isn't viral (you can still shared/statically link against them freely).
 * Everything else is broadly intended to be dual `MIT OR Apache-2.0`.
- * The build helper program for `ReduxFIFO` (under `reduxfifo/xtask`) is also MIT/Apache2. 
+ * It is primarily code meant to support interoperating with Redux devices.
+ * The build helper program for `ReduxFIFO` (under `reduxfifo/xtask`) is also MIT/Apache2.
+   Please feel free to use or adapt portions of it instead of hand-rolling something worse.
 
 If you wish to use code in this repository in a way that may be incompatible with its listed license, contact us at `support@reduxrobotics.com` and we can work something out.
 
@@ -37,7 +39,7 @@ This creates a local Maven repo in `target/maven` with the relevant artifacts.
 
 ```shell
 $ cd reduxfifo
-$ cargo xtask --all headers linuxsystemcore auto
+$ cargo xtask --all configurator headers linuxsystemcore auto
 # You can list the valid build targets with `cargo xtask --help`.
 ```
 
@@ -53,6 +55,8 @@ $ python3 mkvdepjson.py local > /path/to/your/robot/project/vendordeps/ReduxLib_
 ## AI policy
 
 * We generally follow [the rust-lang guidelines.](https://forge.rust-lang.org/policies/llm-usage.html)
-* If it is meant for a human to read, do not make us read AI slop.
-  At least edit down what the machine spits out to have a higher signal-to-noise ratio. 
+* If it is meant for a human to read, do not make us read long-winded AI slop-prose.
+  * At least edit down what the machine spits out to have a higher signal-to-noise ratio. 
 * Don't be a [meat proxy.](https://nomeatproxy.com/)
+  * Look. The Bagholders of Redux Robotics can all afford AI subscriptions. You don't need to act as free inference.
+  * You are responsible for your contributions and submissions to be comprehensible, and we reserve the right to close low-SNR pull requests with prejudice.

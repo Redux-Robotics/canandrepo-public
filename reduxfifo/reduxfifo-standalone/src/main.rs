@@ -6,6 +6,8 @@ use fifocore::FIFOCore;
 #[derive(clap::Parser)]
 #[command(version, about, long_about = None)]
 struct Cli {
+    #[arg(short, long, default_value = "0.0.0.0:7244")]
+    bind_addr: String,
     #[arg(
         //last = true,
         num_args = 1..,
@@ -32,12 +34,14 @@ fn main() -> anyhow::Result<()> {
 
 async fn async_main(fifocore: Arc<FIFOCore>, cli: Cli) -> anyhow::Result<()> {
     let (shutdown_send, shutdown_recv) = tokio::sync::watch::channel(false);
-    let web_task = fifocore
-        .runtime()
-        .spawn(canandmiddleware::rest_server::run_web_server(
-            shutdown_recv,
-            fifocore.clone(),
-        ));
+    let web_task =
+        fifocore
+            .runtime()
+            .spawn(canandmiddleware::rest_server::run_web_server_with_address(
+                cli.bind_addr,
+                fifocore.clone(),
+                shutdown_recv,
+            ));
     for bus in cli.buses_to_open {
         log::info!("attempt open bus {bus}");
         let id = fifocore.open_or_get_bus(&bus).unwrap();

@@ -9,6 +9,7 @@ use crate::maven_utils::ReduxFIFOBuild;
 use crate::maven_utils::locate_aarch64_toolchain;
 
 pub mod maven_utils;
+pub mod wasm_utils;
 
 const GROUP_ID: &str = "com.reduxrobotics.frc";
 const ARTIFACT_ID: &str = "ReduxLib-fifo";
@@ -75,6 +76,8 @@ impl Cli {
 pub enum Compileable {
     #[value(name = "configurator")]
     Configurator,
+    #[value(name = "configurator-server")]
+    ConfiguratorServer,
     #[value(name = "linuxsystemcore")]
     LinuxSystemCore,
     #[value(name = "linuxx86-64")]
@@ -100,7 +103,8 @@ fn main() -> anyhow::Result<()> {
     let ci = Cli::try_parse()?.into_build()?;
     for target in &ci.targets {
         match target {
-            Compileable::Configurator => build_configurator(&ci)?,
+            Compileable::Configurator => wasm_utils::build_configurator(&ci)?,
+            Compileable::ConfiguratorServer => wasm_utils::build_configurator_server(&ci)?,
             Compileable::LinuxX86_64 => build_maven(&ci, Target::LinuxX86_64)?,
             Compileable::LinuxArm64 => build_maven(&ci, Target::LinuxArm64)?,
             Compileable::LinuxSystemCore => build_maven(&ci, Target::LinuxSystemCore)?,
@@ -143,23 +147,9 @@ fn build_maven_desktop(crate_info: &ReduxFIFOBuild) -> anyhow::Result<()> {
 }
 
 fn build_maven(crate_info: &ReduxFIFOBuild, target: Target) -> anyhow::Result<()> {
-    build_configurator(crate_info)?;
+    wasm_utils::build_configurator(crate_info)?;
     maven_utils::build_maven(crate_info, target, GROUP_ID, ARTIFACT_ID)?;
     maven_utils::build_maven_pom(crate_info, GROUP_ID, ARTIFACT_ID)?;
     maven_utils::build_maven_metadata(crate_info, GROUP_ID, ARTIFACT_ID)?;
-    Ok(())
-}
-
-fn build_configurator(crate_info: &ReduxFIFOBuild) -> anyhow::Result<()> {
-    if crate_info.skip_configurator {
-        eprintln!("Skipping configurator build...");
-        return Ok(());
-    }
-    maven_utils::cargo_build(
-        &crate_info.workspace_root.join("configurator"),
-        "wasm32-unknown-unknown",
-        None,
-        &[],
-    )?;
     Ok(())
 }

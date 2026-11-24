@@ -1,5 +1,5 @@
 [workspace]
-members = ["canandmiddleware", "fifocore", "reduxfifo-standalone", "reduxfifo-util"]
+members = ["canandmiddleware", "fifocore", "reduxfifo-standalone", "reduxfifo-util", "reduxlib-configurator"]
 
 [workspace.package]
 version = "2027.0.0-alpha-7p1"

@@ -41,7 +41,9 @@ impl WebSocketBackend {
         let url = Self::parse_params(params)?;
 
         // Validate URL format
-        let _parsed_url = url.parse::<http::Uri>().map_err(|_| Error::InvalidBusParams)?;
+        let _parsed_url = url
+            .parse::<http::Uri>()
+            .map_err(|_| Error::InvalidBusParams)?;
 
         let (tx_sender, tx_receiver) = mpsc::channel::<ReduxFIFOMessage>(100);
 

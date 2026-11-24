@@ -48,8 +48,8 @@ pub(crate) struct AppState {
     pub(crate) bus_sessions: Arc<Mutex<FxHashMap<u16, BusState>>>,
 }
 
-const CONFIGURATOR_JS: &str = include_str!(concat!(env!("OUT_DIR"), "/configurator.js"));
-const CONFIGURATOR_WASM: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/configurator_bg.wasm"));
+const CONFIGURATOR_JS: &str = include_str!("wasm/configurator.js");
+const CONFIGURATOR_WASM: &[u8] = include_bytes!("wasm/configurator_bg.wasm");
 
 // These are in order of their `.route` definitions
 
@@ -95,7 +95,31 @@ async fn websocket_handler(
 //    (StatusCode::OK, "")
 //}
 
-pub async fn run_web_server(mut shutdown_pipe: watch::Receiver<bool>, fifocore: Arc<FIFOCore>) {
+/// Binds a fresh TCP listener to REDUXFIFO_BIND_ADDRESS or 0.0.0.0:7244
+pub async fn run_web_server_with_address(
+    address: impl tokio::net::ToSocketAddrs,
+    fifocore: Arc<FIFOCore>,
+    shutdown_pipe: watch::Receiver<bool>,
+) {
+    run_web_server(
+        tokio::net::TcpListener::bind(address)
+            .await
+            .expect("Failed to bind ReduxFIFO server address"),
+        fifocore,
+        shutdown_pipe,
+    )
+    .await
+}
+
+/// Serves the CANLink API on an already-bound listener.
+///
+/// This is the socket-activation entry point: the caller owns the listener and is
+/// responsible for having put it into non-blocking mode.
+pub async fn run_web_server(
+    listener: tokio::net::TcpListener,
+    fifocore: Arc<FIFOCore>,
+    mut shutdown_pipe: watch::Receiver<bool>,
+) {
     let state = AppState {
         fifocore,
         ota_clients: Default::default(),
@@ -182,11 +206,10 @@ pub async fn run_web_server(mut shutdown_pipe: watch::Receiver<bool>, fifocore: 
 
     app = app.layer(cors);
 
-    let listener = tokio::net::TcpListener::bind("0.0.0.0:7244")
-        .await
-        .expect("Failed to bind to address");
-
-    log_info!("Starting CANLink server on 0.0.0.0:7244");
+    match listener.local_addr() {
+        Ok(addr) => log_info!("Starting CANLink server on {addr}"),
+        Err(_) => log_info!("Starting CANLink server"),
+    }
 
     let server = axum::serve(listener, app).with_graceful_shutdown(async move {
         shutdown_pipe.wait_for(|f| *f).await.ok();

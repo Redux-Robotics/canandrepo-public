@@ -7,3 +7,4 @@ venv/
 rustc-ice*.txt
 rdxota.map
 *.log
+*.ipk

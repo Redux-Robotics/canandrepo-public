@@ -75,9 +75,11 @@ pub extern "C" fn ReduxCore_InitServer() -> i32 {
         let canlink_task: JoinHandle<()> =
             INSTANCE
                 .runtime()
-                .spawn(canandmiddleware::rest_server::run_web_server(
-                    sd_recv,
+                .spawn(canandmiddleware::rest_server::run_web_server_with_address(
+                    std::env::var("REDUXFIFO_BIND_ADDRESS")
+                        .unwrap_or_else(|_| "0.0.0.0:7244".to_string()),
                     INSTANCE.clone(),
+                    sd_recv,
                 ));
         *canlink_handle = Some(ReduxCoreSession {
             bus_task,

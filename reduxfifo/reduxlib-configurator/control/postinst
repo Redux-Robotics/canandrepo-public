@@ -1,0 +1,26 @@
+#!/bin/sh
+set -e
+
+UNIT="reduxlib-configurator"
+
+echo "Setting up socket activation for $UNIT"
+
+# Clear out any instance left over from a previous install.
+systemctl stop "$UNIT.service" 2>/dev/null || true
+systemctl stop "$UNIT.socket" 2>/dev/null || true
+systemctl disable "$UNIT.service" 2>/dev/null || true
+systemctl daemon-reload
+
+# Only the socket unit is enabled; it starts the service on the first connection.
+systemctl enable "$UNIT.socket"
+systemctl restart "$UNIT.socket"
+
+if systemctl is-active --quiet "$UNIT.socket"; then
+    echo "Socket activation configured successfully."
+else
+    echo "Failed to start $UNIT.socket" >&2
+    systemctl status "$UNIT.socket" --no-pager || true
+    exit 1
+fi
+
+exit 0

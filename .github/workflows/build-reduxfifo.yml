@@ -12,7 +12,7 @@ on:
 
 jobs:
   build-configurator:
-    name: "Build Configurator WASM"
+    name: "Build Configurator"
     runs-on: blacksmith-4vcpu-ubuntu-2404
     container: wpilib/systemcore-cross-debian:trixie
     steps:
@@ -28,15 +28,72 @@ jobs:
       - uses: actions-rust-lang/setup-rust-toolchain@v1
         with:
           rustflags: "" # just put the artifacts in the bag
-          cache-key: ${{ matrix.artifact-name }}
-          cache-workspaces: "crates -> target\nreduxfifo/configurator -> target"
-      - name: Build configurator
+          cache-key: "ConfiguratorWasm"
+          cache-workspaces: "reduxfifo/configurator -> target"
+      - name: Resolve wasm-bindgen-cli version
+        id: wasm-bindgen
+        shell: bash
+        run: |
+          version=$(cargo pkgid --locked --manifest-path reduxfifo/configurator/Cargo.toml wasm-bindgen)
+          echo "version=${version##*@}" >> "$GITHUB_OUTPUT"
+      - name: Install wasm-bindgen
+        shell: bash
+        run: cargo install wasm-bindgen-cli --version "${{ steps.wasm-bindgen.outputs.version }}" --locked
+      - name: Build configurator WASM
         run: cd reduxfifo/configurator && cargo build --release --target=wasm32-unknown-unknown
-      - name: Upload ReduxFIFO artifacts
+      - name: Generate web bindings
+        run: |
+          wasm-bindgen --target web \
+            --out-dir reduxfifo/canandmiddleware/src/wasm \
+            --no-typescript \
+            reduxfifo/configurator/target/wasm32-unknown-unknown/release/configurator.wasm
+      - name: Upload configurator web artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: configurator.wasm
-          path: reduxfifo/configurator/target/wasm32-unknown-unknown/release/configurator.wasm
+          name: configurator-web
+          path: |
+            reduxfifo/canandmiddleware/src/wasm/configurator.js
+            reduxfifo/canandmiddleware/src/wasm/configurator_bg.wasm
+
+  build-configurator-ipk:
+    name: "Build Configurator IPK"
+    needs: [build-configurator]
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    container: wpilib/systemcore-cross-debian:trixie
+    steps:
+      - name: Install build dependencies
+        run: apt-get update && apt-get install -y build-essential libclang-dev
+      - uses: actions/checkout@v6
+        with:
+          submodules: true
+          fetch-depth: 0
+      - name: Fetch all history and metadata
+        run: |
+          git config --global --add safe.directory /__w/${{ github.event.repository.name }}/${{ github.event.repository.name }}
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          rustflags: ""
+          cache-key: "ConfiguratorIpk"
+          cache-workspaces: "reduxfifo -> target\nreduxfifo/xtask -> target"
+      - uses: actions/download-artifact@v8
+        with:
+          name: configurator-web
+          path: reduxfifo/canandmiddleware/src/wasm
+      - name: Build configurator server and IPK
+        run: cargo xtask --skip-configurator configurator-server
+        working-directory: reduxfifo
+      - name: Get IPK name
+        id: ipk-name
+        run: |
+          IPK_PATH=$(basename target/ipk/*.ipk)
+          echo "IPK=${IPK_PATH%.ipk}" >> "${GITHUB_OUTPUT}"
+        working-directory: reduxfifo
+      - name: Upload IPK artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.ipk-name.outputs.IPK }}-${{ github.sha }}.ipk
+          path: reduxfifo/target/ipk/${{ steps.ipk-name.outputs.IPK }}.ipk
+          archive: false
 
   build-vendordep-linux:
     strategy:
@@ -77,20 +134,11 @@ jobs:
         with:
           rustflags: "" # just put the artifacts in the bag
           cache-key: ${{ matrix.artifact-name }}
-          cache-workspaces: "crates -> target\nreduxfifo -> target\nreduxfifo/xtask -> target"
-      - name: Resolve wasm-bindgen-cli version
-        id: wasm-bindgen
-        shell: bash
-        run: |
-          version=$(cargo pkgid --locked --manifest-path reduxfifo/configurator/Cargo.toml wasm-bindgen)
-          echo "version=${version##*@}" >> "$GITHUB_OUTPUT"
-      - name: Install wasm-bindgen
-        shell: bash
-        run: cargo install wasm-bindgen-cli --version "${{ steps.wasm-bindgen.outputs.version }}" --locked
+          cache-workspaces: "reduxfifo -> target\nreduxfifo/xtask -> target"
       - uses: actions/download-artifact@v8
         with:
-          name: configurator.wasm
-          path: reduxfifo/configurator/target/wasm32-unknown-unknown/release
+          name: configurator-web
+          path: reduxfifo/canandmiddleware/src/wasm
       - name: Build maven artifact
         run: cargo xtask --skip-configurator headers ${{ matrix.reduxfifo-targets }} -- --no-default-features --features ${{ matrix.reduxfifo-features }}
         working-directory: reduxfifo
@@ -163,25 +211,16 @@ jobs:
         with:
           rustflags: ""
           cache-key: ${{ matrix.artifact-name }}
-          cache-workspaces: "crates -> target\nreduxfifo -> target\nreduxfifo/xtask -> target"
+          cache-workspaces: "reduxfifo -> target\nreduxfifo/xtask -> target"
       - uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: 25
           architecture: ${{ matrix.java-architecture }}
-      - name: Resolve wasm-bindgen-cli version
-        id: wasm-bindgen
-        shell: bash
-        run: |
-          version=$(cargo pkgid --locked --manifest-path reduxfifo/configurator/Cargo.toml wasm-bindgen)
-          echo "version=${version##*@}" >> "$GITHUB_OUTPUT"
-      - name: Install wasm-bindgen
-        shell: bash
-        run: cargo install wasm-bindgen-cli --version "${{ steps.wasm-bindgen.outputs.version }}" --locked
       - uses: actions/download-artifact@v8
         with:
-          name: configurator.wasm
-          path: reduxfifo/configurator/target/wasm32-unknown-unknown/release
+          name: configurator-web
+          path: reduxfifo/canandmiddleware/src/wasm
       - name: Build ReduxFIFO
         run: cargo xtask --skip-configurator headers ${{ matrix.reduxfifo-targets }} -- --no-default-features --features ${{ matrix.reduxfifo-features }}
         working-directory: reduxfifo

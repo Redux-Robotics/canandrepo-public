@@ -42,7 +42,8 @@ pub struct Toolchain {
 
 impl Toolchain {
     pub fn tool(&self, name: &str) -> PathBuf {
-        self.base.join(format!("{}-{}", self.prefix, name))
+        let extension = if cfg!(windows) { ".exe" } else { "" };
+        self.base.join(format!("{}-{name}{extension}", self.prefix))
     }
 
     pub fn locate(prefix: String, arch: &str, year: u64) -> Result<Self, ToolchainNotFound> {
@@ -402,11 +403,11 @@ fn lipo(dir: &Path, artifact_path: &str) -> anyhow::Result<()> {
     Ok(())
 }
 
-pub(crate) fn cargo_build(
+pub(crate) fn cargo_build<S: AsRef<std::ffi::OsStr>>(
     dir: &Path,
     triple: &str,
     link_toolchain: Option<&Toolchain>,
-    flags: &[String],
+    flags: impl IntoIterator<Item = S>,
 ) -> anyhow::Result<()> {
     let cargo = std::env::var_os("CARGO").unwrap_or_else(|| "cargo".into());
     let mut cargo = Command::new(cargo);
@@ -436,9 +437,15 @@ pub(crate) fn cargo_build(
             format!("CARGO_TARGET_{var_target}_AR"),
             toolchain.tool("ar"),
         );
+        // HACK: this is stupid!!!
+        if triple == Target::LinuxSystemCore.info().triple {
+            cargo.env("RUSTFLAGS", "-C target-cpu=cortex-a76");
+        }
+
         cargo.env("PATH", path);
     }
-    cargo.status()?;
+    let status = cargo.status()?;
+    anyhow::ensure!(status.success(), "cargo build failed with {status}");
 
     Ok(())
 }
@@ -641,7 +648,7 @@ pub fn build_maven_metadata(
         .join(artifact_id);
     std::fs::create_dir_all(&maven).ok();
 
-    let ts = chrono::Utc::now().format("%Y%m%d%H%M%S").to_string();
+    let ts = jiff::Timestamp::now().strftime("%Y%m%d%H%M%S").to_string();
 
     let maven_metadata = format!(
         "<?xml version=\"1.0\" encoding=\"UTF-8\"?>

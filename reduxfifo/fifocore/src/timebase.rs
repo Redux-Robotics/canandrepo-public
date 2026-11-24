@@ -37,7 +37,9 @@ pub fn monotonic_ns() -> i64 {
         }
     }
     // Convert the current time from the cpu monotonic clock from seconds + nanoseconds
-    (mono_time.tv_sec as i64).wrapping_mul(1_000_000_000).wrapping_add(mono_time.tv_nsec)
+    (mono_time.tv_sec as i64)
+        .wrapping_mul(1_000_000_000)
+        .wrapping_add(mono_time.tv_nsec)
 }
 
 /// Monotonic nanosecond timer with a platform-defined time base.

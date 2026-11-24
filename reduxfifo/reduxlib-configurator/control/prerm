@@ -1,0 +1,12 @@
+#!/bin/sh
+set -e
+
+UNIT="reduxlib-configurator"
+
+echo "Stopping socket activation for $UNIT"
+
+systemctl stop "$UNIT.service" 2>/dev/null || true
+systemctl stop "$UNIT.socket" 2>/dev/null || true
+systemctl disable "$UNIT.socket" 2>/dev/null || true
+
+exit 0

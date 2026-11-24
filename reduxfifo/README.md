@@ -10,9 +10,7 @@ allowing code running on all relevant operating systems to communicate with Redu
 
 ## License
 
-* Most of this project is LGPL v3.0 only.
-* The xtask used to build this project is `MIT OR Apache-2.0`.
-  You are strongly encouraged to use it in derivative projects 
+See the top-level README.
 
 ## Client interfaces
 

@@ -1,0 +1,11 @@
+[Unit]
+Description=ReduxLib CAN ID Configurator socket
+
+[Socket]
+ListenStream=4322
+Accept=no
+NoDelay=true
+KeepAlive=true
+
+[Install]
+WantedBy=sockets.target

@@ -81,10 +81,43 @@ impl FIFOCore {
 
     /// Lists bus parameter strings that backends can currently discover.
     pub fn available_buses(&self) -> Vec<String> {
-        let mut list = Vec::new();
+        let mut list = Vec::<String>::new();
         #[cfg(target_os = "linux")]
         list.extend(backends::socketcan::available_buses());
-        list.sort();
+        list.sort_by(|s0: &String, s1: &String| {
+            let Some((backend0, rest0)) = s0.split_once(':') else {
+                return core::cmp::Ordering::Greater;
+            };
+            let Some((backend1, rest1)) = s1.split_once(':') else {
+                return core::cmp::Ordering::Less;
+            };
+            let backend_cmp = backend0.cmp(backend1);
+            if backend_cmp != core::cmp::Ordering::Equal {
+                return backend_cmp;
+            }
+            // identical backends
+            if matches!(backend0, "socketcan") {
+                let bus_prefix0 = rest0.trim_end_matches(|c: char| c.is_ascii_digit());
+                let bus_index0 = rest0
+                    .split_at_checked(bus_prefix0.len())
+                    .and_then(|(_, v)| v.parse::<u64>().ok())
+                    .unwrap_or(0);
+                let bus_prefix1 = rest1.trim_end_matches(|c: char| c.is_ascii_digit());
+                let bus_index1 = rest1
+                    .split_at_checked(bus_prefix1.len())
+                    .and_then(|(_, v)| v.parse::<u64>().ok())
+                    .unwrap_or(0);
+
+                let bus_prefix_cmp = bus_prefix0.cmp(bus_prefix1);
+                if bus_prefix_cmp != core::cmp::Ordering::Equal {
+                    bus_prefix_cmp
+                } else {
+                    bus_index0.cmp(&bus_index1)
+                }
+            } else {
+                rest0.cmp(rest1)
+            }
+        });
         list
     }
 
@@ -239,7 +272,9 @@ impl FIFOCore {
     /// If the associated bus is already closed, return an error.
     pub fn close_session(&self, ses: ReduxFIFOSession) -> Result<ReadBuffer, Error> {
         let mut buses = self.buses.lock();
-        let bus = buses.get_mut(&ses.bus_id()).ok_or(Error::InvalidOrClosedBus)?;
+        let bus = buses
+            .get_mut(&ses.bus_id())
+            .ok_or(Error::InvalidOrClosedBus)?;
         bus.close_session(ses)
     }
 
@@ -325,7 +360,9 @@ impl FIFOCore {
     /// Writes a single message.
     pub fn write_single(&self, msg: &ReduxFIFOMessage) -> Result<(), Error> {
         let mut buses = self.buses.lock();
-        let bus = buses.get_mut(&msg.bus_id).ok_or(Error::InvalidOrClosedBus)?;
+        let bus = buses
+            .get_mut(&msg.bus_id)
+            .ok_or(Error::InvalidOrClosedBus)?;
         bus.write_single(msg)
     }
 
@@ -334,7 +371,9 @@ impl FIFOCore {
     /// If the session is invalid, return [`Error`]
     pub fn rx_notifier(&self, ses: ReduxFIFOSession) -> Result<watch::Receiver<usize>, Error> {
         let mut buses = self.buses.lock();
-        let bus = buses.get_mut(&ses.bus_id()).ok_or(Error::InvalidOrClosedBus)?;
+        let bus = buses
+            .get_mut(&ses.bus_id())
+            .ok_or(Error::InvalidOrClosedBus)?;
         bus.rx_notifier(ses)
     }
 

@@ -1,0 +1,10 @@
+#!/bin/sh
+set -e
+
+UNIT="reduxlib-configurator"
+
+systemctl daemon-reload
+systemctl reset-failed "$UNIT.socket" 2>/dev/null || true
+systemctl reset-failed "$UNIT.service" 2>/dev/null || true
+
+exit 0

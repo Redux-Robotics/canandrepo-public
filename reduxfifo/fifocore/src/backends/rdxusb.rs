@@ -265,7 +265,9 @@ impl RdxUsbBackend {
             return Err(Error::BusNotSupported);
         }
         let (channel_str, rest) = split_once(backend_args, ".")?;
-        let channel = channel_str.parse::<u16>().map_err(|_| Error::InvalidBusParams)?;
+        let channel = channel_str
+            .parse::<u16>()
+            .map_err(|_| Error::InvalidBusParams)?;
         let (vid_str, rest) = split_once(rest, ".")?;
         let vid = u16::from_str_radix(vid_str, 16).map_err(|_| Error::InvalidBusParams)?;
         let (pid_str, serial) = split_once(rest, ".")?;
