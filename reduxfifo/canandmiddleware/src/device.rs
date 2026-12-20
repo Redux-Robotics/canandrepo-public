@@ -90,6 +90,10 @@ impl Device {
         &mut self.setting_cache
     }
 
+    pub fn serial_numer(&self) -> Option<SerialNumer> {
+        self.serial_numer
+    }
+
     /// update the last seen
     fn update_recent_active(&mut self, ts: Instant) {
         self.most_recent_active = Some(self.most_recent_active.map_or(ts, |v| ts.max(v)));

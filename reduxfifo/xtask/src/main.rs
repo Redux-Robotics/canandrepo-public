@@ -8,6 +8,7 @@ use crate::maven_utils::ReduxFIFOBuild;
 #[cfg(all(target_os = "linux", not(target_arch = "aarch64")))]
 use crate::maven_utils::locate_aarch64_toolchain;
 
+pub mod firmware_utils;
 pub mod maven_utils;
 pub mod wasm_utils;
 
@@ -24,6 +25,11 @@ struct Cli {
         help = "Skip (re)building configurator WASM"
     )]
     skip_configurator: bool,
+    #[arg(
+        long = "skip-firmware",
+        help = "Skip fetching bundled firmware for configurator-server"
+    )]
+    skip_firmware: bool,
     #[arg(
         long = "workspace-root",
         help = "ReduxFIFO workspace root",
@@ -43,6 +49,7 @@ impl Cli {
         let workspace_root = self.workspace_root.to_path_buf();
         let cargo_flags = self.cargo_flags;
         let skip_configurator = self.skip_configurator;
+        let skip_firmware = self.skip_firmware;
         let manifest = cargo_toml::Manifest::from_path(workspace_root.join("Cargo.toml"))?;
         let version = manifest
             .workspace
@@ -67,6 +74,7 @@ impl Cli {
             year,
             cargo_flags,
             skip_configurator,
+            skip_firmware,
             targets: self.targets,
         })
     }
@@ -78,6 +86,8 @@ pub enum Compileable {
     Configurator,
     #[value(name = "configurator-server")]
     ConfiguratorServer,
+    #[value(name = "fetch-firmware")]
+    FetchFirmware,
     #[value(name = "linuxsystemcore")]
     LinuxSystemCore,
     #[value(name = "linuxx86-64")]
@@ -105,6 +115,9 @@ fn main() -> anyhow::Result<()> {
         match target {
             Compileable::Configurator => wasm_utils::build_configurator(&ci)?,
             Compileable::ConfiguratorServer => wasm_utils::build_configurator_server(&ci)?,
+            Compileable::FetchFirmware => {
+                firmware_utils::fetch_firmware_bundle(&ci)?;
+            }
             Compileable::LinuxX86_64 => build_maven(&ci, Target::LinuxX86_64)?,
             Compileable::LinuxArm64 => build_maven(&ci, Target::LinuxArm64)?,
             Compileable::LinuxSystemCore => build_maven(&ci, Target::LinuxSystemCore)?,

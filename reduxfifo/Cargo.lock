@@ -274,6 +274,7 @@ dependencies = [
  "rdxcanlink-protocol",
  "rdxcfg-protocol",
  "rdxota-client",
+ "rdxota-manifest",
  "rdxota-protocol",
  "rustc-hash",
  "serde",
@@ -1715,6 +1716,14 @@ dependencies = [
  "log",
  "rdxcrc",
  "rdxota-protocol",
+]
+
+[[package]]
+name = "rdxota-manifest"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serial-numer",
 ]
 
 [[package]]

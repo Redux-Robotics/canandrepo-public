@@ -30,6 +30,8 @@ pub struct ReduxFIFOBuild {
     pub cargo_flags: Vec<String>,
     /// whether to skip building the configurator
     pub skip_configurator: bool,
+    /// whether to skip fetching bundled firmware
+    pub skip_firmware: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

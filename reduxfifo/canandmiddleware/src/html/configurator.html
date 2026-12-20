@@ -165,6 +165,13 @@ with this file, You can obtain one at http://mozilla.org/MPL/2.0/.
                         <fieldset id="firmware-update-fieldset">
                             <legend><h4>Firmware update</h4></legend>
                             <p>
+                                <label for="ota-firmware-select">Firmware:</label>
+                                <select name="ota-firmware-select" id="ota-firmware-select">
+                                    <option value="">-- Select Firmware --</option>
+                                    <option value="manual">Manual File Selection</option>
+                                </select>
+                            </p>
+                            <p id="ota-upload-row" style="display:none">
                                 <label for="ota-upload">Select firmware update file:</label>
                                 <input type="file" name="ota-upload" id="ota-upload" accept=".rdxota,.rdxfw">
                             </p>

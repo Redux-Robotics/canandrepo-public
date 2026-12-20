@@ -22,12 +22,15 @@ cargo_toml = "1.0.1"
 jiff = "1"
 clap = { version = "4.6.9", features = ["derive"] }
 md5 = "0.8.1"
+rdxota-manifest = { path = "../../crates/rdxota-manifest" }
 semver = "1.0.24"
+serde_json = "1.0"
 sha1 = "0.11.0"
 sha2 = "0.11.1"
 tar = "0.4"
 flate2 = "1.1.11"
+ureq = "3"
 walkdir = "2.5.0"
 which = "8.0.6"
-zip = { version = "9.8.1", features = ["deflate"], default-features = false }
+zip = { version = "9.9.0", features = ["deflate"], default-features = false }
 ar = "0.9.0"

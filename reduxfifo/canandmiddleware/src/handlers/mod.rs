@@ -1,6 +1,7 @@
 use axum::{Json, http::StatusCode};
 
 pub mod buses;
+pub mod firmware;
 pub mod ota;
 pub mod sessions;
 

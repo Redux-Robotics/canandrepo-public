@@ -110,6 +110,7 @@ impl BusState {
             .map(|(k, v)| DeviceListEntry {
                 key: *k,
                 device: v.dev_type(now),
+                serial: v.serial_numer(),
             })
             .collect()
     }

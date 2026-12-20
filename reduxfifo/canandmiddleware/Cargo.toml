@@ -31,6 +31,7 @@ async-trait = "0.1.89"
 serial-numer = { path = "../../crates/serial-numer", features = ["serde"] }
 first-can-id = { path = "../../crates/first-can-id" }
 rdxota-client = { path = "../../crates/rdxota-client" }
+rdxota-manifest = { path = "../../crates/rdxota-manifest" }
 rdxota-protocol = { path = "../../crates/rdxota-protocol" }
 rdxcanlink-protocol = { path = "../../crates/rdxcanlink-protocol" }
 rdxcfg-protocol = { path = "../../crates/rdxcfg-protocol" }

@@ -19,6 +19,7 @@ use rdxcfg_protocol::OtaFlashState;
 use rdxcfg_protocol::OtaFlashStatus;
 use rdxcfg_protocol::ReduxDeviceKey;
 use rdxcfg_protocol::ReduxDeviceType;
+use rdxota_manifest::FwManifest;
 use serial_numer::SerialNumer;
 use wasm_bindgen::JsCast;
 use wasm_bindgen::prelude::*;
@@ -33,12 +34,22 @@ use web_sys::{
 // Application state
 // ---------------------------------------------------------------------------
 
+#[derive(Clone)]
+struct DeviceRow {
+    device_type: ReduxDeviceType,
+    serial: Option<SerialNumer>,
+    row: Element,
+}
+
 struct AppState {
     poller_interval: Option<i32>,
     poller_closure: Option<Closure<dyn Fn()>>,
-    devices: HashMap<ReduxDeviceKey, (ReduxDeviceType, Element)>,
+    devices: HashMap<ReduxDeviceKey, DeviceRow>,
     selected_device_key: Option<ReduxDeviceKey>,
+    selected_serial: Option<SerialNumer>,
     arb_id_rows: HashMap<String, Element>,
+    fw_manifest: FwManifest,
+    fw_manifest_loaded: bool,
 }
 
 impl Default for AppState {
@@ -48,7 +59,10 @@ impl Default for AppState {
             poller_closure: None,
             devices: HashMap::new(),
             selected_device_key: None,
+            selected_serial: None,
             arb_id_rows: HashMap::new(),
+            fw_manifest: FwManifest::default(),
+            fw_manifest_loaded: false,
         }
     }
 }
@@ -56,7 +70,7 @@ impl Default for AppState {
 impl AppState {
     pub fn selected_device(&self) -> Option<ReduxDeviceType> {
         let device_key = &self.selected_device_key?;
-        self.devices.get(device_key).map(|(d, _)| d.clone())
+        self.devices.get(device_key).map(|d| d.device_type.clone())
     }
 
     pub fn selected_device_hex(&self) -> Option<String> {
@@ -65,10 +79,11 @@ impl AppState {
     }
 
     pub fn clear_devices(&mut self) {
-        for (_, (_, element)) in self.devices.drain() {
-            element.remove();
+        for (_, device_row) in self.devices.drain() {
+            device_row.row.remove();
         }
         self.selected_device_key = None;
+        self.selected_serial = None;
     }
 }
 
@@ -448,6 +463,104 @@ async fn poll_ota(state: &Rc<RefCell<AppState>>) {
 }
 
 // ---------------------------------------------------------------------------
+// Bundled firmware selection
+// ---------------------------------------------------------------------------
+
+const FW_SELECT_IDLE: &str = "";
+const FW_SELECT_MANUAL: &str = "manual";
+const FW_SELECT_PREFIX: &str = "fw:";
+
+fn append_select_option(select: &HtmlSelectElement, value: &str, text: &str) {
+    let option = document()
+        .create_element("option")
+        .unwrap()
+        .dyn_into::<HtmlOptionElement>()
+        .unwrap();
+    option.set_value(value);
+    option.set_text(text);
+    select.append_child(&option).unwrap();
+}
+
+fn sync_ota_upload_visibility() {
+    let selected = get_element_by_id::<HtmlSelectElement>("ota-firmware-select").value();
+    set_display(
+        "#ota-upload-row",
+        if selected == FW_SELECT_MANUAL {
+            "block"
+        } else {
+            "none"
+        },
+    );
+}
+
+fn populate_firmware_options(state: &Rc<RefCell<AppState>>, reset_selection: bool) {
+    let select = get_element_by_id::<HtmlSelectElement>("ota-firmware-select");
+    let prev_value = select.value();
+
+    let options: Vec<(String, String)> = {
+        let st = state.borrow();
+        let in_conflict = st.selected_device().is_some_and(|d| d.in_conflict());
+        match st.selected_serial {
+            Some(serial) if !in_conflict => st
+                .fw_manifest
+                .matching_firmwares_with_device(serial)
+                .into_iter()
+                .map(|(dev, fw)| {
+                    let value = format!("{FW_SELECT_PREFIX}{}", fw.path);
+                    let label = if fw.version.starts_with(['v', 'V']) {
+                        format!("{} {}", dev.name, fw.version)
+                    } else {
+                        format!("{} v{}", dev.name, fw.version)
+                    };
+                    (value, label)
+                })
+                .collect(),
+            _ => Vec::new(),
+        }
+    };
+
+    select.set_inner_html("");
+    append_select_option(&select, FW_SELECT_IDLE, "-- Select Firmware --");
+    append_select_option(&select, FW_SELECT_MANUAL, "Manual File Selection");
+
+    let mut prev_still_valid = prev_value == FW_SELECT_IDLE || prev_value == FW_SELECT_MANUAL;
+    for (value, label) in &options {
+        if value == &prev_value {
+            prev_still_valid = true;
+        }
+        append_select_option(&select, value, label);
+    }
+
+    if !reset_selection && prev_still_valid {
+        select.set_value(&prev_value);
+    } else {
+        select.set_value(FW_SELECT_IDLE);
+    }
+    sync_ota_upload_visibility();
+}
+
+async fn fetch_firmware_manifest(state: &Rc<RefCell<AppState>>) {
+    let Ok(text) = fetch_text("/firmware/schema.json").await else {
+        return;
+    };
+    match serde_json::from_str::<FwManifest>(&text) {
+        Ok(manifest) => {
+            {
+                let mut st = state.borrow_mut();
+                st.fw_manifest = manifest;
+                st.fw_manifest_loaded = true;
+            }
+            populate_firmware_options(state, false);
+        }
+        Err(e) => {
+            console_error(&format!(
+                "[configurator] /firmware/schema.json: invalid manifest JSON: {e}"
+            ));
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
 // Settings refresh
 // ---------------------------------------------------------------------------
 
@@ -474,7 +587,18 @@ async fn refresh_settings(state: &Rc<RefCell<AppState>>, status_msg: Option<&str
             }
         }
     }
+
+    // Ignore stale results if the user switched devices while requests were in flight.
+    if state.borrow().selected_device_hex().as_deref() != Some(hex_id.as_str()) {
+        return;
+    }
+
     reload_settings_pane(&settings);
+    if let Some(sn) = settings.get(&SERIAL_NUMER) {
+        let serial = SerialNumer::new(*sn);
+        state.borrow_mut().selected_serial = Some(serial);
+        populate_firmware_options(state, false);
+    }
 
     if let Some(msg) = status_msg {
         queue_re_hide("#device-info-status", 1000);
@@ -488,17 +612,19 @@ async fn refresh_settings(state: &Rc<RefCell<AppState>>, status_msg: Option<&str
 
 async fn load_selection(state: &Rc<RefCell<AppState>>, device_key: Option<ReduxDeviceKey>) {
     let found = device_key.and_then(|key| {
-        let device = state.borrow().devices.get(&key).map(|d| d.0.clone())?;
-        Some((key, device))
+        let row = state.borrow().devices.get(&key)?.clone();
+        Some((key, row.device_type, row.serial))
     });
-    let (key, device) = if let Some(found) = found {
+    let (key, device, row_serial) = if let Some(found) = found {
         found
     } else {
         {
             let mut st = state.borrow_mut();
             st.selected_device_key = None;
+            st.selected_serial = None;
         }
         reload_settings_pane(&HashMap::new());
+        populate_firmware_options(state, true);
         set_inner_text("#device-title", "No device selected");
         set_fieldset_disabled("can-id-fieldset", true);
         set_fieldset_disabled("device-blink-fieldset", true);
@@ -533,20 +659,33 @@ async fn load_selection(state: &Rc<RefCell<AppState>>, device_key: Option<ReduxD
     if prev_key != Some(key) {
         can_id_input.set_value(&key.dev_id.to_string());
         set_display("#can-id-would-conflict", "none");
+        {
+            let mut st = state.borrow_mut();
+            st.selected_device_key = Some(key);
+            st.selected_serial = if device.in_conflict() {
+                None
+            } else {
+                row_serial
+            };
+        }
+        populate_firmware_options(state, true);
         // update the settings if possible
         if device.in_conflict() {
             reload_settings_pane(&HashMap::new());
         } else {
-            // set the key and refresh settings immediately
-            {
-                state.borrow_mut().selected_device_key = Some(key.clone());
-            }
             refresh_settings(state, None).await;
         }
-    }
-
-    {
-        state.borrow_mut().selected_device_key = Some(key.clone());
+    } else {
+        {
+            let mut st = state.borrow_mut();
+            st.selected_device_key = Some(key);
+            if device.in_conflict() {
+                st.selected_serial = None;
+            } else if st.selected_serial.is_none() && row_serial.is_some() {
+                st.selected_serial = row_serial;
+            }
+        }
+        populate_firmware_options(state, false);
     }
     // device.variant == "InConflict" && device.authorized_serial.is_none();
     let device_inactive = matches!(
@@ -625,12 +764,18 @@ async fn poll(state: &Rc<RefCell<AppState>>) {
     for DeviceListEntry {
         key: device_key,
         device: device_type,
+        serial,
     } in device_list
     {
         // Take the values out before the body: an `if let` scrutinee borrow lives for
         // the whole body, and the body needs to mutably borrow the state again.
         let existing = state.borrow().devices.get(&device_key).cloned();
-        if let Some((existing_type, row)) = existing {
+        if let Some(existing_row) = existing {
+            let DeviceRow {
+                device_type: existing_type,
+                serial: existing_serial,
+                row,
+            } = existing_row;
             // Update existing row name if changed
             if let Some(name_el) = row.query_selector(".device-name").ok().flatten() {
                 let name_html = name_el.dyn_into::<HtmlElement>().unwrap();
@@ -641,20 +786,31 @@ async fn poll(state: &Rc<RefCell<AppState>>) {
             }
 
             let changed = !existing_type.same_device(&device_type);
+            let serial_updated = serial.is_some() && serial != existing_serial;
+            let in_conflict = device_type.in_conflict();
             // Keep the cached type current: the selection pane and conflict controls
             // read it from state rather than from the freshly polled value.
-            state
-                .borrow_mut()
-                .devices
-                .insert(device_key, (device_type, row));
+            state.borrow_mut().devices.insert(
+                device_key,
+                DeviceRow {
+                    device_type,
+                    serial: serial.or(existing_serial),
+                    row,
+                },
+            );
 
             // Reload selection pane if the selected device state changed
-            if selected_key.map(|k| k == device_key).unwrap_or(false) && changed {
-                let k = device_key;
-                let s = state.clone();
-                spawn_local(async move {
-                    load_selection(&s, Some(k)).await;
-                });
+            if selected_key == Some(device_key) {
+                if changed {
+                    let k = device_key;
+                    let s = state.clone();
+                    spawn_local(async move {
+                        load_selection(&s, Some(k)).await;
+                    });
+                } else if serial_updated && !in_conflict {
+                    state.borrow_mut().selected_serial = serial;
+                    populate_firmware_options(state, false);
+                }
             }
 
             update_id_conflict_serials(state);
@@ -698,10 +854,14 @@ async fn poll(state: &Rc<RefCell<AppState>>) {
             device_row.append_child(&wrap_in("td", &name_lbl)).unwrap();
 
             table_body.append_child(&device_row).unwrap();
-            state
-                .borrow_mut()
-                .devices
-                .insert(device_key.clone(), (device_type, device_row));
+            state.borrow_mut().devices.insert(
+                device_key,
+                DeviceRow {
+                    device_type,
+                    serial,
+                    row: device_row,
+                },
+            );
 
             // Attach change listener
             let s = state.clone();
@@ -734,12 +894,12 @@ async fn poll(state: &Rc<RefCell<AppState>>) {
     {
         let mut st = state.borrow_mut();
         let selected = st.selected_device_key.clone();
-        for (dev_key, (_, row)) in st
+        for (dev_key, device_row) in st
             .devices
             .extract_if(|dev_key, _| !extant_devices.contains(dev_key))
         {
             clear_selection |= selected == Some(dev_key);
-            row.remove();
+            device_row.row.remove();
         }
     }
 
@@ -941,23 +1101,56 @@ async fn start_ota(state: &Rc<RefCell<AppState>>) {
         return;
     };
 
-    let file_input = document()
-        .get_element_by_id("ota-upload")
-        .unwrap()
-        .dyn_into::<HtmlInputElement>()
-        .unwrap();
+    let selected_fw = get_element_by_id::<HtmlSelectElement>("ota-firmware-select").value();
+    match selected_fw.as_str() {
+        FW_SELECT_IDLE => {
+            set_text_content("#ota-status", "No firmware selected!");
+            return;
+        }
+        FW_SELECT_MANUAL => {
+            let file_input = get_element_by_id::<HtmlInputElement>("ota-upload");
+            let files = file_input.files().unwrap();
+            let Some(file) = files.item(0) else {
+                set_text_content("#ota-status", "No update file selected!");
+                return;
+            };
 
-    let files = file_input.files().unwrap();
-    let Some(file) = files.item(0) else {
-        set_text_content("#ota-status", "No update file selected!");
-        return;
-    };
-
-    let url = format!("/ota/{}/{}/start", bus_value, full_id_hex);
-    if let Err(e) = post_file(&url, &file).await {
-        set_text_content("#ota-status", &format!("Failed to start update: {e:?}"));
-        return;
+            let url = format!("/ota/{}/{}/start", bus_value, full_id_hex);
+            if let Err(e) = post_file(&url, &file).await {
+                set_text_content("#ota-status", &format!("Failed to start update: {e:?}"));
+                return;
+            }
+        }
+        other => {
+            let Some(fw_path) = other.strip_prefix(FW_SELECT_PREFIX) else {
+                set_text_content("#ota-status", "Invalid firmware selection!");
+                return;
+            };
+            let url = format!(
+                "/ota/{}/{}/start_with?firmware={}",
+                bus_value,
+                full_id_hex,
+                js_sys::encode_uri_component(fw_path)
+            );
+            match fetch_response(&url).await {
+                Ok(resp) if resp.ok() => {}
+                Ok(resp) => {
+                    let status = resp.status();
+                    log_http_error(&url, &resp).await;
+                    set_text_content(
+                        "#ota-status",
+                        &format!("Failed to start update: HTTP {status}"),
+                    );
+                    return;
+                }
+                Err(_) => {
+                    set_text_content("#ota-status", "Failed to start update: network error");
+                    return;
+                }
+            }
+        }
     }
+
     set_text_content("#ota-status", "Starting firmware update");
     poll_ota(state).await;
 }
@@ -1221,6 +1414,9 @@ async fn populate_buses(state: &Rc<RefCell<AppState>>) {
                     bus_select.append_child(&opt).unwrap();
                 }
             }
+            if !state.borrow().fw_manifest_loaded {
+                fetch_firmware_manifest(state).await;
+            }
         }
         Err(_) => {
             set_display("#disconnected-banner", "block");
@@ -1270,6 +1466,18 @@ pub fn start() {
     sync_bus_open_controls();
     update_bus_open_visibility();
     clear_bus_open_error();
+
+    // Firmware select
+    {
+        let cb = Closure::wrap(Box::new(sync_ota_upload_visibility) as Box<dyn Fn()>);
+        document()
+            .get_element_by_id("ota-firmware-select")
+            .unwrap()
+            .add_event_listener_with_callback("change", cb.as_ref().unchecked_ref())
+            .unwrap();
+        cb.forget();
+    }
+    sync_ota_upload_visibility();
 
     // Button: renumerate
     attach_click_async("renumerate-button", &state, |s| {

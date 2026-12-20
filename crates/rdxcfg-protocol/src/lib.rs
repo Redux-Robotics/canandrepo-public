@@ -62,6 +62,9 @@ pub struct DeviceListEntry {
     pub key: ReduxDeviceKey,
     /// Device type
     pub device: ReduxDeviceType,
+    /// Device serial number, if known
+    #[serde(default)]
+    pub serial: Option<SerialNumer>,
 }
 
 

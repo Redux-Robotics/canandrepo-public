@@ -10,6 +10,7 @@ use flate2::write::GzEncoder;
 use tar::{Builder, EntryType, Header};
 use walkdir::WalkDir;
 
+use crate::firmware_utils;
 use crate::maven_utils::{self, ReduxFIFOBuild, Target, locate_systemcore_toolchain};
 
 const CONFIGURATOR_PACKAGE: &str = "reduxlib-configurator";
@@ -51,6 +52,12 @@ pub fn build_configurator(crate_info: &ReduxFIFOBuild) -> anyhow::Result<()> {
 
 pub fn build_configurator_server(crate_info: &ReduxFIFOBuild) -> anyhow::Result<()> {
     build_configurator(crate_info)?;
+
+    if crate_info.skip_firmware {
+        eprintln!("Skipping firmware bundle fetch...");
+    } else {
+        firmware_utils::fetch_firmware_bundle(crate_info)?;
+    }
 
     let toolchain = locate_systemcore_toolchain(crate_info.year)?;
     let triple = Target::LinuxSystemCore.info().triple;
@@ -177,6 +184,7 @@ fn write_data_archive(package_dir: &Path, bin: &Path) -> anyhow::Result<Vec<u8>>
 
     // The compiled binary is not part of the source data tree.
     dirs.insert("usr".to_string());
+    dirs.insert("usr/local".to_string());
     dirs.insert("usr/local/bin".to_string());
     files.insert(
         "usr/local/bin/reduxlib-configurator".to_string(),

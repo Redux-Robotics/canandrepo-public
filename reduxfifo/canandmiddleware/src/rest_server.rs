@@ -10,7 +10,8 @@ use tokio::sync::watch;
 use tower_http::cors::{Any, CorsLayer};
 
 use crate::bus_state::BusState;
-use crate::handlers::{buses, ota, sessions};
+use crate::fw_store::FwStore;
+use crate::handlers::{buses, firmware, ota, sessions};
 use crate::log::*;
 use crate::ota::{OtaAddress, OtaTask};
 use fifocore::FIFOCore;
@@ -44,6 +45,7 @@ const fn banner() -> &'static str {
 #[derive(Clone)]
 pub(crate) struct AppState {
     pub(crate) fifocore: Arc<FIFOCore>,
+    pub(crate) fw_store: Arc<FwStore>,
     pub(crate) ota_clients: Arc<Mutex<FxHashMap<OtaAddress, OtaTask>>>,
     pub(crate) bus_sessions: Arc<Mutex<FxHashMap<u16, BusState>>>,
 }
@@ -111,21 +113,7 @@ pub async fn run_web_server_with_address(
     .await
 }
 
-/// Serves the CANLink API on an already-bound listener.
-///
-/// This is the socket-activation entry point: the caller owns the listener and is
-/// responsible for having put it into non-blocking mode.
-pub async fn run_web_server(
-    listener: tokio::net::TcpListener,
-    fifocore: Arc<FIFOCore>,
-    mut shutdown_pipe: watch::Receiver<bool>,
-) {
-    let state = AppState {
-        fifocore,
-        ota_clients: Default::default(),
-        bus_sessions: Default::default(),
-    };
-
+pub(crate) fn build_router(state: AppState) -> Router {
     // CORS configuration
     let cors = CorsLayer::new()
         .allow_origin(Any)
@@ -147,6 +135,8 @@ pub async fn run_web_server(
             axum::http::Method::POST,
             axum::http::Method::OPTIONS,
         ]);
+
+    let has_firmware_dir = state.fw_store.path().is_some();
 
     let mut app = Router::new()
         .route("/version", get(version_handler))
@@ -199,12 +189,40 @@ pub async fn run_web_server(
         /sessions/{bus}/devices/{device_id}
          */
         .route("/ota/{bus}/{id}/start", post(ota::ota_start_handler))
+        .route(
+            "/ota/{bus}/{id}/start_with",
+            get(ota::ota_start_with_file_handler),
+        )
         .route("/ota/{bus}/{id}/status", get(ota::ota_status_handler))
         .route("/ota/{bus}/{id}/abort", get(ota::ota_abort_handler))
-        .with_state(state.clone());
-    //.route("/*_", options(options_handler))
+        .route("/firmware/schema.json", get(firmware::schema_handler));
 
-    app = app.layer(cors);
+    if has_firmware_dir {
+        app = app.route("/firmware/{*path}", get(firmware::file_handler));
+    }
+
+    app.with_state(state).layer(cors)
+}
+
+/// Serves the CANLink API on an already-bound listener.
+///
+/// This is the socket-activation entry point: the caller owns the listener and is
+/// responsible for having put it into non-blocking mode.
+pub async fn run_web_server(
+    listener: tokio::net::TcpListener,
+    fifocore: Arc<FIFOCore>,
+    mut shutdown_pipe: watch::Receiver<bool>,
+) {
+    let fw_store = Arc::new(FwStore::from_fs());
+
+    let state = AppState {
+        fifocore,
+        fw_store,
+        ota_clients: Default::default(),
+        bus_sessions: Default::default(),
+    };
+
+    let app = build_router(state);
 
     match listener.local_addr() {
         Ok(addr) => log_info!("Starting CANLink server on {addr}"),
@@ -217,5 +235,173 @@ pub async fn run_web_server(
 
     if let Err(e) = server.await {
         log_error!("Server error: {}", e);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::path::PathBuf;
+    use std::sync::Arc;
+
+    use axum::body::{Body, to_bytes};
+    use axum::http::{Request, StatusCode, header};
+    use rdxota_manifest::{FwDevice, FwEntry, FwManifest};
+    use tower::ServiceExt as _;
+
+    use super::{AppState, build_router};
+    use crate::fw_store::FwStore;
+
+    fn test_app(fw_store: FwStore) -> axum::Router {
+        let fifocore = Arc::new(fifocore::FIFOCore::new(tokio::runtime::Handle::current()));
+        let state = AppState {
+            fifocore,
+            fw_store: Arc::new(fw_store),
+            ota_clients: Default::default(),
+            bus_sessions: Default::default(),
+        };
+        build_router(state)
+    }
+
+    fn temp_dir(name: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!(
+            "canandmiddleware-fw-test-{}-{name}",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    #[tokio::test]
+    async fn firmware_schema_and_files_served_when_dir_exists() {
+        let dir = temp_dir("exists");
+        let manifest = FwManifest {
+            last_updated: "2026-12-15T00:00:00Z".into(),
+            devices: vec![FwDevice {
+                name: "canandgyro".into(),
+                product_id: 2,
+                min_rev_id: 0,
+                max_rev_id: 1,
+                tags: vec!["can".into()],
+                firmwares: vec![FwEntry {
+                    version: "2025.0.0".into(),
+                    sha256: "deadbeef".into(),
+                    path: "canandgyro/canandgyro-v2025.0.0.rdxfw".into(),
+                }],
+            }],
+        };
+        std::fs::write(
+            dir.join("manifest.json"),
+            serde_json::to_vec(&manifest).unwrap(),
+        )
+        .unwrap();
+        std::fs::create_dir_all(dir.join("canandgyro")).unwrap();
+        std::fs::write(
+            dir.join("canandgyro/canandgyro-v2025.0.0.rdxfw"),
+            b"fake-firmware-bytes",
+        )
+        .unwrap();
+
+        let app = test_app(FwStore::from_path(dir.clone()));
+
+        // /firmware/schema.json is served from FwManifest even though no schema.json exists on disk.
+        let resp = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .uri("/firmware/schema.json")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(resp.status(), StatusCode::OK);
+        let body = to_bytes(resp.into_body(), usize::MAX).await.unwrap();
+        let got_manifest: FwManifest = serde_json::from_slice(&body).unwrap();
+        assert_eq!(got_manifest, manifest);
+
+        // /firmware/* serves files inside the firmware subtree.
+        let resp = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .uri("/firmware/canandgyro/canandgyro-v2025.0.0.rdxfw")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(resp.status(), StatusCode::OK);
+        assert_eq!(
+            resp.headers().get(header::CONTENT_TYPE).unwrap(),
+            "application/octet-stream"
+        );
+        let body = to_bytes(resp.into_body(), usize::MAX).await.unwrap();
+        assert_eq!(&body[..], b"fake-firmware-bytes");
+
+        // Directory and missing files return 404.
+        let resp = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .uri("/firmware/canandgyro")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(resp.status(), StatusCode::NOT_FOUND);
+
+        // Path traversal is rejected.
+        let resp = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .uri("/firmware/canandgyro/../../etc/passwd")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(resp.status(), StatusCode::NOT_FOUND);
+
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[tokio::test]
+    async fn firmware_schema_defaults_and_files_404_when_dir_missing() {
+        let missing = std::env::temp_dir().join(format!(
+            "canandmiddleware-fw-test-{}-does-not-exist",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&missing);
+
+        let app = test_app(FwStore::from_path(missing));
+
+        let resp = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .uri("/firmware/schema.json")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(resp.status(), StatusCode::OK);
+        let body = to_bytes(resp.into_body(), usize::MAX).await.unwrap();
+        let got_manifest: FwManifest = serde_json::from_slice(&body).unwrap();
+        assert_eq!(got_manifest, FwManifest::default());
+
+        let resp = app
+            .oneshot(
+                Request::builder()
+                    .uri("/firmware/canandgyro/canandgyro-v2025.0.0.rdxfw")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(resp.status(), StatusCode::NOT_FOUND);
     }
 }

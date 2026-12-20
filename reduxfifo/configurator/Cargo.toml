@@ -15,7 +15,7 @@ opt-level = "s"
 lto = true
 
 [dependencies]
-wasm-bindgen = "=0.2.129"
+wasm-bindgen = "=0.2.130"
 wasm-bindgen-futures = "0.4"
 js-sys = "0.3"
 web-sys = { version = "0.3", features = [
@@ -50,3 +50,4 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 serial-numer = { path = "../../crates/serial-numer", features = ["serde"] }
 rdxcfg-protocol = { path = "../../crates/rdxcfg-protocol" }
+rdxota-manifest = { path = "../../crates/rdxota-manifest" }
