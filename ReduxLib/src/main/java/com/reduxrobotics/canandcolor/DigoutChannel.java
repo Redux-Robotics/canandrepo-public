@@ -51,11 +51,11 @@ import com.reduxrobotics.frames.Frame;
 /// color.setSettings(new CanandcolorSettings().setDigoutFramePeriod(0.050));
 /// 
 /// // Instantly send CAN digout frames when the above condition changes at all.
-/// digout1.configureFrameTrigger(DigoutFrameTrigger.kRisingAndFalling);
+/// digout1.configureFrameTrigger(DigoutFrameTrigger.RISING_AND_FALLING);
 /// // Configure the DIG-1 GPIO pin to also output the condition
-/// digout1.configureOutputPin(DigoutPinConfig.kDigoutLogicActiveHigh);
+/// digout1.configureOutputPin(DigoutPinConfig.DIGOUT_LOGIC_ACTIVE_HIGH);
 /// // Configure the DIG-2 GPIO pin to output proximity as a duty cycle
-/// color.digout2().configureOutputPin(DataSource.kProximity);
+/// color.digout2().configureOutputPin(DataSource.PROXIMITY);
 /// </pre>
 public class DigoutChannel {
     private Canandcolor parent;
@@ -215,7 +215,7 @@ public class DigoutChannel {
     /// 
     /// // Setup digout1; in this case we check if something is close and if the red channel is bigger than the blue one.
     /// color.digout1().configureSlotsAdvanced(DigoutChain.start()
-    ///   .lessThan(DataSource.kProximity, 0.1)
+    ///   .lessThan(DataSource.PROXIMITY, 0.1)
     ///   .and()
     ///   .greaterThan(DataSource.kRed, DataSource.kBlue)
     ///   .finish()
@@ -256,9 +256,9 @@ public class DigoutChannel {
     ///   .setColorInRangeFor(0.01)
     /// );
     /// // Instantly send CAN digout frames when the above condition changes at all.
-    /// color.digout1().configureFrameTrigger(DigoutFrameTrigger.kRisingAndFalling);
+    /// color.digout1().configureFrameTrigger(DigoutFrameTrigger.RISING_AND_FALLING);
     /// // Configure the DIG-1 GPIO pin to also output the condition
-    /// color.digout1().configureOutputPin(DigoutPinConfig.kDigoutLogicActiveHigh);
+    /// color.digout1().configureOutputPin(DigoutPinConfig.DIGOUT_LOGIC_ACTIVE_HIGH);
     /// // Check value over CAN
     /// color.digout1().getValue();
     /// </pre>
@@ -302,16 +302,16 @@ public class DigoutChannel {
     /// DigoutChannel digout2 = color.digout2();
     /// 
     /// // Disable the output pin
-    /// digout2.configureOutputPin(DigoutPinConfig.kDisabled);
+    /// digout2.configureOutputPin(DigoutPinConfig.DISABLED);
     /// 
     /// // Use the digout slot value as the GPIO value, configure with a 20 ms timeout and up to 3 retries
-    /// digout2.configureOutputPin(DigoutPinConfig.kDigoutLogicActiveHigh, 0.1, 3);
+    /// digout2.configureOutputPin(DigoutPinConfig.DIGOUT_LOGIC_ACTIVE_HIGH, 0.1, 3);
     /// 
     /// // configure the pin to output proximity as a duty cycle value [0..1]
-    /// digout2.configureOutputPin(DataSource.kProximity);
+    /// digout2.configureOutputPin(DataSource.PROXIMITY);
     /// 
     /// // this will throw an IllegalArgumentException, as duty cycle is not supported on digout1.
-    /// color.digout1().configureOutputPin(DataSource.kProximity);
+    /// color.digout1().configureOutputPin(DataSource.PROXIMITY);
     /// 
     /// </pre>
     /// 

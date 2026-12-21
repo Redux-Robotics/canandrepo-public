@@ -1,7 +1,5 @@
 # TODO
 
-* move `mkvdepjson.py` into the gradle scripts, similar to how `vendor-template` does it nowadays
-* revive `Snippets` et al
 * method to get the bus string of a MessageBus
 * spotless
 * plumbing rust

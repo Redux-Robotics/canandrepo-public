@@ -1,16 +1,15 @@
 name: Build ReduxFIFO
 
-on:
-  workflow_dispatch:
-  push:
-    paths:
-      - '.github/**'
-      - 'reduxfifo/**'
-      - 'ReduxLib/**'
-      - 'crates/**'
-      - 'canandmessage/**'
+on: ["workflow_dispatch", "push"]
 
 jobs:
+  validation:
+    name: "Gradle Wrapper Validation"
+    runs-on: blacksmith-2vcpu-ubuntu-2404-arm
+    steps:
+      - uses: actions/checkout@v6
+      - uses: gradle/actions/wrapper-validation@v4
+
   build-configurator:
     name: "Build Configurator"
     runs-on: blacksmith-4vcpu-ubuntu-2404
@@ -104,7 +103,7 @@ jobs:
             container: wpilib/systemcore-cross-debian:trixie
             reduxfifo-targets: "linuxsystemcore"
             reduxfifo-features: "systemcore"
-            reduxlib-options: "-Ponlylinuxsystemcore"
+            reduxlib-options: "-Ponlylinuxsystemcore vendordepJson"
           - artifact-name: LinuxArm64
             container: wpilib/aarch64-cross-debian:trixie
             reduxfifo-targets: "linuxarm64"
@@ -117,7 +116,7 @@ jobs:
             reduxlib-options: "-Pskiplinuxsystemcore"
 
     name: "Build Vendordep - ${{ matrix.artifact-name }}"
-    needs: [build-configurator]
+    needs: [validation, build-configurator]
     runs-on: blacksmith-4vcpu-ubuntu-2404
     container: ${{ matrix.container }}
     steps:
@@ -130,6 +129,7 @@ jobs:
       - name: Fetch all history and metadata
         run: |
           git config --global --add safe.directory /__w/${{ github.event.repository.name }}/${{ github.event.repository.name }}
+      - uses: gradle/actions/setup-gradle@v6
       - uses: actions-rust-lang/setup-rust-toolchain@v1
         with:
           rustflags: "" # just put the artifacts in the bag
@@ -143,63 +143,92 @@ jobs:
         run: cargo xtask --skip-configurator headers ${{ matrix.reduxfifo-targets }} -- --no-default-features --features ${{ matrix.reduxfifo-features }}
         working-directory: reduxfifo
       - name: Build with Gradle
-        run: ./gradlew publish -PreleaseMode -Pskiplinuxarm32 ${{ matrix.reduxlib-options }}
+        run: ./gradlew publish -PreleaseMode ${{ matrix.reduxlib-options }}
         working-directory: ReduxLib
+      - if: matrix.artifact-name != 'Systemcore'
+        name: Remove Java files
+        run: rm -rf ReduxLib/build/repos/releases/com/reduxrobotics/frc/ReduxLib-java
       - name: Upload ReduxLib artifacts
         uses: actions/upload-artifact@v7
         with:
           name: ReduxLib-${{ matrix.artifact-name }}
           path: ReduxLib/build/repos/releases
-      - if: matrix.artifact-name != 'Systemcore'
-        name: Remove Java files
-        run: rm -rf ReduxLib/build/repos/releases/com/reduxrobotics/frc/ReduxLib-java
+      - if: matrix.artifact-name == 'Systemcore'
+        name: Upload vendordep JSON
+        uses: actions/upload-artifact@v7
+        with:
+          name: vendordep-json
+          path: ReduxLib/build/vendordeps/release/*.json
       - name: Upload ReduxFIFO artifacts
         uses: actions/upload-artifact@v7
         with:
           name: ReduxFIFO-${{ matrix.artifact-name }}
           path: reduxfifo/target/maven
 
-  build-vendordep-host:
+  build-vendordep-macos:
+    name: "Build Vendordep - macOS"
+    needs: [validation, build-configurator]
+    runs-on: blacksmith-6vcpu-macos-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: true
+          fetch-depth: 0
+      - uses: Homebrew/actions/setup-homebrew@main
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          rustflags: ""
+          cache-key: macOS
+          cache-workspaces: "reduxfifo -> target\nreduxfifo/xtask -> target"
+      - uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: 25
+          architecture: aarch64
+      - uses: gradle/actions/setup-gradle@v6
+      - uses: actions/download-artifact@v8
+        with:
+          name: configurator-web
+          path: reduxfifo/canandmiddleware/src/wasm
+      - name: Build ReduxFIFO
+        run: cargo xtask --skip-configurator headers osxuniversal -- --no-default-features --features simulation
+        working-directory: reduxfifo
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ReduxFIFO-macOS
+          path: reduxfifo/target/maven
+      - name: Build ReduxLib with Gradle
+        run: ./gradlew publish -PreleaseMode
+        working-directory: ReduxLib
+      - name: Remove Java files
+        run: rm -rf ReduxLib/build/repos/releases/com/reduxrobotics/frc/ReduxLib-java
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ReduxLib-macOS
+          path: ReduxLib/build/repos/releases
+
+  build-reduxfifo-windows:
     strategy:
       fail-fast: false
       matrix:
         include:
-          - os: windows-latest
-            runner: blacksmith-2vcpu-windows-2025
-            artifact-name: WindowsX86-64
-            java-architecture: x64
+          - artifact-name: WindowsX86-64
             reduxfifo-targets: "windowsx86-64"
             reduxfifo-features: "simulation"
-            reduxlib-options: "-Ponlywindowsx86-64"
-          - os: windows-latest
-            runner: blacksmith-2vcpu-windows-2025
-            artifact-name: WindowsArm64
-            java-architecture: x64
+          - artifact-name: WindowsArm64
             reduxfifo-targets: "windowsarm64"
             reduxfifo-features: "simulation"
-            reduxlib-options: "-Ponlywindowsarm64 -Pbuildwinarm64"
-          - os: macos-26
-            runner: blacksmith-6vcpu-macos-latest
-            artifact-name: macOS
-            java-architecture: aarch64
-            reduxfifo-targets: "osxuniversal"
-            reduxfifo-features: "simulation"
-            reduxlib-options: "-Pbuildalldesktop"
-    name: "Build Vendordep - ${{ matrix.artifact-name }}"
+    name: "Build ReduxFIFO - ${{ matrix.artifact-name }}"
     needs: [build-configurator]
-    runs-on: "${{ matrix.runner }}"
+    runs-on: blacksmith-4vcpu-windows-2025
     steps:
-      - if: runner.os == 'Windows'
-        name: Workaround Windows being a bad operating system
+      - name: Workaround Windows being a bad operating system
         run: git config --system core.longpaths true
       - uses: actions/checkout@v6
         with:
           submodules: true
           fetch-depth: 0
-      - if: runner.os == 'macOS'
-        uses: Homebrew/actions/setup-homebrew@main
-      - if: runner.os == 'Windows'
-        name: Run git to path on windows
+      - name: Run git to path on windows
         run: echo "C:\Program Files\Git\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
       - if: matrix.artifact-name == 'WindowsArm64'
         name: Install MSVC ARM64 component
@@ -212,11 +241,6 @@ jobs:
           rustflags: ""
           cache-key: ${{ matrix.artifact-name }}
           cache-workspaces: "reduxfifo -> target\nreduxfifo/xtask -> target"
-      - uses: actions/setup-java@v5
-        with:
-          distribution: 'temurin'
-          java-version: 25
-          architecture: ${{ matrix.java-architecture }}
       - uses: actions/download-artifact@v8
         with:
           name: configurator-web
@@ -228,6 +252,38 @@ jobs:
         with:
           name: ReduxFIFO-${{ matrix.artifact-name }}
           path: reduxfifo/target/maven
+
+  build-reduxlib-windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - artifact-name: WindowsX86-64
+            reduxlib-options: "-Ponlywindowsx86-64"
+          - artifact-name: WindowsArm64
+            reduxlib-options: "-Ponlywindowsarm64 -Pbuildwinarm64"
+    name: "Build ReduxLib - ${{ matrix.artifact-name }}"
+    needs: [validation, build-reduxfifo-windows]
+    runs-on: windows-2025-vs2026
+    steps:
+      - name: Workaround Windows being a bad operating system
+        run: git config --system core.longpaths true
+      - uses: actions/checkout@v6
+        with:
+          submodules: true
+          fetch-depth: 0
+      - name: Run git to path on windows
+        run: echo "C:\Program Files\Git\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: 25
+          architecture: x64
+      - uses: gradle/actions/setup-gradle@v6
+      - uses: actions/download-artifact@v8
+        with:
+          name: ReduxFIFO-${{ matrix.artifact-name }}
+          path: reduxfifo/target/maven
       - name: Build ReduxLib with Gradle
         run: ./gradlew publish -PreleaseMode ${{ matrix.reduxlib-options }}
         working-directory: ReduxLib
@@ -236,28 +292,52 @@ jobs:
         shell: bash
       - uses: actions/upload-artifact@v7
         with:
-          name: ReduxLib-${{matrix.artifact-name}}
+          name: ReduxLib-${{ matrix.artifact-name }}
           path: ReduxLib/build/repos/releases
 
   combine:
     name: Combine
-    needs: [build-vendordep-linux, build-vendordep-host]
+    needs: [build-vendordep-linux, build-vendordep-macos, build-reduxfifo-windows, build-reduxlib-windows]
     runs-on: blacksmith-2vcpu-ubuntu-2404-arm
     steps:
       - uses: actions/checkout@v6
         with:
           submodules: true
           fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
       - run: echo "REDUXLIB_VERSION=$(cat ReduxLib/version.txt)" >> "${GITHUB_OUTPUT}"
         id: reduxlib-version
       - uses: actions/download-artifact@v8
         with:
+          pattern: Redux*
           path: artifacts
+      - uses: actions/download-artifact@v8
+        with:
+          name: vendordep-json
+          path: final/vendordeps
       - name: Flatten Artifacts
-        run: mkdir -p maven final/vendordeps ReduxLib/build/allOutputs && rsync -av --delete artifacts/*/* maven/ && mv maven final
-      - name: Generate vdep json
-        run: (python3 mkvdepjson.py || true) && cp build/allOutputs/* ../final/vendordeps
-        working-directory: ReduxLib
+        run: mkdir -p final/maven && rsync -av artifacts/*/* final/maven/
+      - name: Checkout vendordep JSON checker
+        uses: actions/checkout@v7
+        with:
+          repository: wpilibsuite/vendor-json-repo
+          # if you update this repo for a new wpilib release, please bump this to a more current rev
+          ref: "27feb5072a58fc4ef7b7f31a25a7158661326e3d"
+          path: target/vendor-json-repo
+      - name: Check vendor JSON
+        run: |
+          pip install -r target/vendor-json-repo/requirements_lock.txt
+          VDEP_JSON=(final/vendordeps/ReduxLib_*.json)
+          WPILIB_VERSION=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["wpilibVersion"])' "${VDEP_JSON[0]}")
+          CHECK_JSON="target/check/${WPILIB_VERSION}/ReduxLib-${{ steps.reduxlib-version.outputs.REDUXLIB_VERSION }}.json"
+          mkdir -p "target/check/${WPILIB_VERSION}"
+          cp "${VDEP_JSON[0]}" "${CHECK_JSON}"
+          python3 target/vendor-json-repo/check.py \
+            --verbose \
+            --local-maven=final/maven \
+            "${CHECK_JSON}"
       - uses: actions/upload-artifact@v7
         with:
           name: ReduxLib-offline-v${{ steps.reduxlib-version.outputs.REDUXLIB_VERSION }}-${{github.sha}}

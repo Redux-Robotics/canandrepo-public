@@ -1,3 +1,6 @@
+// Copyright (c) Bagholders of Redux Robotics and other contributors.
+// This is open source and can be modified and shared under the Mozilla Public License v2.0.
+
 package com.reduxrobotics.frames;
 
 /// Implements a boolean frame.

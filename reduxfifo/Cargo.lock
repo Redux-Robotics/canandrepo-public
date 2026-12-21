@@ -257,7 +257,7 @@ checksum = "fc652a48c352aef3ea3aed32080501cf3ef6ed5da78602a020c991775b0aff04"
 
 [[package]]
 name = "canandmiddleware"
-version = "2027.0.0-alpha-7p1"
+version = "2027.0.0-beta-1"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -686,7 +686,7 @@ dependencies = [
 
 [[package]]
 name = "fifocore"
-version = "2027.0.0-alpha-7p1"
+version = "2027.0.0-beta-1"
 dependencies = [
  "anyhow",
  "bytemuck",
@@ -1757,7 +1757,7 @@ dependencies = [
 
 [[package]]
 name = "reduxfifo"
-version = "2027.0.0-alpha-7p1"
+version = "2027.0.0-beta-1"
 dependencies = [
  "canandmiddleware",
  "console-subscriber",
@@ -1775,7 +1775,7 @@ dependencies = [
 
 [[package]]
 name = "reduxfifo-standalone"
-version = "2027.0.0-alpha-7p1"
+version = "2027.0.0-beta-1"
 dependencies = [
  "anyhow",
  "canandmiddleware",
@@ -1788,7 +1788,7 @@ dependencies = [
 
 [[package]]
 name = "reduxfifo-util"
-version = "2027.0.0-alpha-7p1"
+version = "2027.0.0-beta-1"
 dependencies = [
  "anyhow",
  "clap",
@@ -1801,7 +1801,7 @@ dependencies = [
 
 [[package]]
 name = "reduxlib-configurator"
-version = "2027.0.0-alpha-7p1"
+version = "2027.0.0-beta-1"
 dependencies = [
  "anyhow",
  "canandmiddleware",

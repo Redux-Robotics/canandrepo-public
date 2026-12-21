@@ -1,0 +1,7 @@
+rclone*.conf
+venv
+.venv/
+build
+*.zip
+rdxusb
+work

@@ -1,0 +1,19 @@
+PROJECT_NAME           = "ReduxLib C++"
+PROJECT_NUMBER         = "@PUB_VERSION@"
+OUTPUT_DIRECTORY       = "@OUTPUT_DIR@"
+INPUT                  = "@INPUT_DIR@"
+RECURSIVE              = YES
+EXCLUDE_PATTERNS       = */frc/* */photonlib/*
+EXTENSION_MAPPING      = inc=C++
+GENERATE_HTML          = YES
+GENERATE_LATEX         = NO
+GENERATE_TREEVIEW      = YES
+HTML_EXTRA_STYLESHEET  = "@STYLESHEET@"
+USE_MATHJAX            = YES
+STRIP_CODE_COMMENTS    = NO
+QUIET                  = YES
+WARNINGS               = NO
+WARN_AS_ERROR          = FAIL_ON_WARNINGS
+WARN_IF_INCOMPLETE_DOC = YES
+WARN_IF_UNDOCUMENTED   = YES
+WARN_NO_PARAMDOC       = YES

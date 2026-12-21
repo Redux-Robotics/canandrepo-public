@@ -253,7 +253,7 @@ class Canandmag : public redux::canand::CanandDevice{
      * <p>Advanced users can use this function to retry settings missed from StartFetchSettings: </p>
      * ```cpp
      * // device declaration 
-     * Canandmag canandmag{0};
+     * Canandmag enc{0};
      * enc.StartFetchSettings(); // send a "fetch settings command"
      * 
      * // wait some amount of time

@@ -3,16 +3,46 @@ import org.wpilib.toolchain.*
 plugins {
   id 'cpp'
   id 'java'
-  // id 'google-test'
-  id 'org.wpilib.WPILibRepositoriesPlugin' version '2027.0.0'
-  id 'org.wpilib.NativeUtils' version '2027.14.3'
-  id 'org.wpilib.GradleJni' version '2027.0.0'
-  id 'org.wpilib.GradleVsCode' version '2027.0.0'
-  id "org.ysb33r.doxygen" version "0.7.0"
+  id 'google-test'
+  alias(wpilib.plugins.wpilib.repositories)
+  id 'org.wpilib.NativeUtils'
+  id 'org.wpilib.GradleVsCode'
 }
 
-// WPILib Version
-ext.wpilibVersion = "2027.0.0-alpha-7"
+// Versions from the WPILib-published version catalog
+ext {
+    avajeVersion = wpilib.versions.avaje.get()
+    ejmlVersion = wpilib.versions.ejml.get()
+    quickbufVersion = wpilib.versions.quickbuf.get()
+    opencvVersion = wpilib.versions.opencv.get()
+    mrcLibVersion = wpilib.versions.mrclib.get()
+
+    pubVersion = project.hasProperty('pubVersion') ? project.pubVersion : project.file('version.txt').text.trim()
+    reduxfifoVersion = {
+        def cargoToml = file('../reduxfifo/Cargo.toml')
+        if (cargoToml.exists()) {
+            def inWorkspacePkg = false
+            for (def rawLine : cargoToml.readLines()) {
+                def line = rawLine.trim()
+                if (line == '[workspace.package]') {
+                    inWorkspacePkg = true
+                    continue
+                }
+                if (line.startsWith('[')) {
+                    inWorkspacePkg = false
+                    continue
+                }
+                if (inWorkspacePkg) {
+                    def m = (line =~ /^version\s*=\s*"([^"]+)"/)
+                    if (m.find()) {
+                        return m.group(1)
+                    }
+                }
+            }
+        }
+        return pubVersion
+    }()
+}
 
 repositories {
   mavenCentral()
@@ -27,59 +57,56 @@ if (project.hasProperty('releaseMode')) {
   wpilibRepositories.addAllDevelopmentRepositories(project)
 }
 
-java {
-  sourceCompatibility = JavaVersion.VERSION_25
-  targetCompatibility = JavaVersion.VERSION_25
-}
-var javaVersion = "25"
-
-def pubVersion = project.file("version.txt").text.trim()
+var javaVersion = 25
 
 // Apply C++ configuration
 apply from: 'config.gradle'
 
 // Apply Java configuration
 dependencies {
-    annotationProcessor "io.avaje:avaje-jsonb-generator:3.11"
-    implementation "io.avaje:avaje-jsonb:3.11"
-    implementation "org.wpilib.cscore:cscore-java:$wpilibVersion"
-    implementation "org.wpilib.cameraserver:cameraserver-java:$wpilibVersion"
-    implementation "org.wpilib.ntcore:ntcore-java:$wpilibVersion"
-    implementation "org.wpilib.wpilibj:wpilibj-java:$wpilibVersion"
+    implementation "org.wpilib.wpilibj:wpilibj-java:$wpilibVersion".replace(' ', '')
     implementation "org.wpilib.wpiutil:wpiutil-java:$wpilibVersion"
     implementation "org.wpilib.wpimath:wpimath-java:$wpilibVersion"
     implementation "org.wpilib.wpiunits:wpiunits-java:$wpilibVersion"
-    implementation "org.wpilib.datalog:datalog-java:$wpilibVersion"
-    implementation "org.wpilib.telemetry:telemetry-java:$wpilibVersion"
-    implementation "org.wpilib.tunables:tunables-java:$wpilibVersion"
     implementation "org.wpilib.hal:hal-java:$wpilibVersion"
-    implementation "org.ejml:ejml-simple:0.44.0"
-    implementation 'org.wpilib.thirdparty.opencv:opencv-java:2027-4.13.0-3'
 
-    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.1'
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-    testRuntimeOnly 'us.hebi.quickbuf:quickbuf-runtime:1.4'
+    // Excluded WPILib / third-party dependencies (currently unused by ReduxLib; uncomment if needed):
+    // annotationProcessor "io.avaje:avaje-jsonb-generator:$avajeVersion"
+    // implementation "io.avaje:avaje-jsonb:$avajeVersion"
+    // implementation "org.wpilib.cscore:cscore-java:$wpilibVersion"
+    // implementation "org.wpilib.cameraserver:cameraserver-java:$wpilibVersion"
+    // implementation "org.wpilib.ntcore:ntcore-java:$wpilibVersion"
+    // implementation "org.wpilib.datalog:datalog-java:$wpilibVersion"
+    // implementation "org.wpilib.telemetry:telemetry-java:$wpilibVersion"
+    // implementation "org.wpilib.tunables:tunables-java:$wpilibVersion"
+    // implementation "org.ejml:ejml-simple:$ejmlVersion"
+    // implementation "org.wpilib.thirdparty.opencv:opencv-java:$opencvVersion"
+
+    testImplementation wpilib.junit.api
+    testRuntimeOnly wpilib.junit.launcher
+    testRuntimeOnly "us.hebi.quickbuf:quickbuf-runtime:$quickbufVersion"
 }
 
-// Set up java tests
-//test {
-//    useJUnitPlatform()
-//    systemProperty 'junit.jupiter.extensions.autodetection.enabled', 'true'
-//    testLogging {
-//        events "failed"
-//        exceptionFormat = "full"
-//    }
-//}
-//
-//if (project.hasProperty('onlylinuxarm64') || project.hasProperty('onlywindowsarm64') || project.hasProperty('onlylinuxsystemcore')) {
-//    test.enabled = false
-//}
+// Set up Java tests
+test {
+    useJUnitPlatform()
+    jvmArgs '--enable-native-access=ALL-UNNAMED'
+    systemProperty 'junit.jupiter.extensions.autodetection.enabled', 'true'
+    testLogging {
+        events "failed"
+        exceptionFormat = "full"
+    }
+}
 
-tasks.withType(JavaCompile) {
+if (project.hasProperty('onlylinuxarm64') || project.hasProperty('onlywindowsarm64') || project.hasProperty('onlylinuxsystemcore')) {
+    test.enabled = false
+}
+
+tasks.withType(JavaCompile).configureEach {
     // workaround for https://bugs.java.com/bugdatabase/view_bug.do?bug_id=JDK-8278540
     options.compilerArgs.add '-XDstringConcat=inline'
-    //options.compilerArgs.add '--enable-preview'
     options.encoding = 'UTF-8'
+    options.release = javaVersion
 }
 
 // javadoc config
@@ -99,13 +126,11 @@ javadoc {
     inputs.files(resources)
 
     options {
-        // Enable preview features
-        options.addBooleanOption("-enable-preview", true)
-        options.addStringOption("-release", '25')
+        addStringOption("-release", "$javaVersion")
         // Enable UTF-8 support
-        options.addStringOption("charset", "utf-8")
-        options.addStringOption("docencoding", "utf-8")
-        options.addStringOption("encoding", "utf-8")
+        addStringOption("charset", "utf-8")
+        addStringOption("docencoding", "utf-8")
+        addStringOption("encoding", "utf-8")
         // Syntax highlighting
         addStringOption("-add-stylesheet", hljsStylesheet.toString())
         addBooleanOption("-allow-script-in-comments", true)
@@ -138,24 +163,11 @@ nativeUtils {
   exportsConfigs {
     // Main library is just default empty. This will export everything
     ReduxLib {
-      x64ExcludeSymbols = [
-        '_CT??_R0?AV_System_error',
-        '_CT??_R0?AVexception',
-        '_CT??_R0?AVfailure',
-        '_CT??_R0?AVruntime_error',
-        '_CT??_R0?AVsystem_error',
-        '_CTA5?AVfailure',
-        '_TI5?AVfailure',
-        '_CT??_R0?AVout_of_range',
-        '_CTA3?AVout_of_range',
-        '_TI3?AVout_of_range',
-        '_CT??_R0?AVbad_cast'
-      ]
     }
   }
   nativeDependencyContainer {
     ReduxFIFO(getNativeDependencyTypeClass('WPISharedMavenDependency')) {
-      version = pubVersion
+      version = rootProject.ext.reduxfifoVersion
       groupId = "com.reduxrobotics.frc"
       artifactId = "ReduxLib-fifo"
       ext = "zip"
@@ -179,18 +191,53 @@ ext.getCurrentArch = {
 
 def systemArch = getCurrentArch()
 
-// in theory this should check for UB but i don't think it works?
-// gradle moment.
+// Integrated doc-snippet compilation (replaces standalone Snippets-java / Snippets-cpp projects)
+def javaSnippetsDir = layout.buildDirectory.dir("generated/snippets/java")
+def cppSnippetsDir = layout.buildDirectory.dir("generated/snippets/cpp")
+def enableCppSnippets = project.hasProperty('checkSnippets') ||
+    gradle.startParameter.taskNames.any { it.toLowerCase().contains('snippet') }
 
-//nativeUtils.platformConfigs.named("linuxx86-64").configure {
-//  it.cppCompiler.args.add('-O2')
-//  it.cppCompiler.args.add('-g3')
-//  it.cppCompiler.args.add('-fsanitize=undefined')
-//  it.linker.args.add('-fsanitize=undefined')
-//}
+sourceSets {
+    snippets {
+        java {
+            srcDir javaSnippetsDir
+        }
+        compileClasspath += sourceSets.main.output + configurations.compileClasspath
+        runtimeClasspath += output + compileClasspath
+    }
+}
+
+tasks.register('generateJavaSnippets', Exec) {
+    description = 'Extracts Java code snippets from generated Javadoc HTML'
+    group = 'Verification'
+    dependsOn tasks.named('javadoc')
+    inputs.dir(javadoc.destinationDir)
+    inputs.file('vdeptools/javadoc.py')
+    outputs.dir(javaSnippetsDir)
+    commandLine 'python3', file('vdeptools/javadoc.py').absolutePath,
+        javadoc.destinationDir.absolutePath,
+        javaSnippetsDir.get().asFile.absolutePath
+}
+
+tasks.named('compileSnippetsJava') {
+    dependsOn tasks.named('generateJavaSnippets')
+}
+
+tasks.register('checkJavaSnippets') {
+    description = 'Verifies that all Java Javadoc code snippets compile'
+    group = 'Verification'
+    dependsOn tasks.named('compileSnippetsJava')
+}
+
+tasks.register('checkCopyright', Exec) {
+    description = 'Verifies copyright headers on all Java and C++ source files'
+    group = 'Verification'
+    inputs.file('vdeptools/check_copyright.py')
+    inputs.dir('src/main')
+    commandLine 'python3', file('vdeptools/check_copyright.py').absolutePath, projectDir.absolutePath
+}
 
 model {
-
   components {
     ReduxLib(NativeLibrarySpec) {
       sources {
@@ -206,26 +253,102 @@ model {
       }
       nativeUtils.useRequiredLibrary(it, 'wpilib_shared', 'ReduxFIFO')
     }
+
+    if (enableCppSnippets) {
+      ReduxLibSnippets(NativeLibrarySpec) {
+        sources {
+          cpp {
+            source {
+              srcDirs cppSnippetsDir
+              include '**/*.cpp'
+            }
+          }
+        }
+        binaries.all {
+          lib library: 'ReduxLib', linkage: 'api'
+          // Doc snippets intentionally declare illustrative variables without using them
+          if (it.toolChain in VisualCpp) {
+            it.cppCompiler.args.addAll(['/wd4101', '/wd4189'])
+          } else {
+            it.cppCompiler.args.addAll(['-Wno-unused-variable', '-Wno-unused-value', '-Wno-unused-but-set-variable'])
+          }
+          it.tasks.withType(CppCompile).configureEach { compileTask ->
+            compileTask.dependsOn project.tasks.named('generateCppSnippets')
+          }
+          if (it.targetPlatform.name == systemArch && it.buildType.name == 'debug' && it instanceof SharedLibraryBinarySpec) {
+            it.tasks.withType(CppCompile).configureEach { compileTask ->
+              project.tasks.named('checkCppSnippets') {
+                dependsOn compileTask
+              }
+            }
+          }
+        }
+        nativeUtils.useRequiredLibrary(it, 'wpilib_shared', 'ReduxFIFO')
+      }
+    }
   }
-  // testSuites {
-  //   ReduxLibTest {
-  //       sources.cpp {
-  //           source {
-  //               srcDir 'src/test/native/cpp'
-  //               include '**/*.cpp'
-  //           }
-  //       }
+  testSuites {
+    ReduxLibTest {
+        sources.cpp {
+            source {
+                srcDir 'src/test/native/cpp'
+                include '**/*.cpp'
+            }
+        }
 
-  //       binaries.all {
-  //         lib library: 'ReduxCore', linkage: 'shared'
-  //       }
+        binaries.all {
+          def arch = it.targetPlatform.name
+          if (systemArch == arch && it.buildType.name == 'debug') {
+            def filePath = it.tasks.install.installDirectory.get().toString() + File.separatorChar + 'lib'
+            test.dependsOn it.tasks.install
+            test.systemProperty 'java.library.path', filePath
+            test.environment 'LD_LIBRARY_PATH', filePath
+            test.workingDir filePath
+          }
+        }
 
-  //       nativeUtils.useRequiredLibrary(it, "wpilib_executable_shared", "catch2_static")
-  //   }
-  // }
+        nativeUtils.useRequiredLibrary(it, "wpilib_shared", "ReduxFIFO", "catch2_static")
+    }
+  }
 }
 
 apply from: 'publish.gradle'
+
+tasks.register('generateCppSnippets', Exec) {
+    description = 'Extracts C++ code snippets from generated Doxygen HTML'
+    group = 'Verification'
+    dependsOn tasks.named('doxygen')
+    inputs.dir(layout.buildDirectory.dir("doxygen/html"))
+    inputs.file('vdeptools/doxygen.py')
+    outputs.dir(cppSnippetsDir)
+    commandLine 'python3', file('vdeptools/doxygen.py').absolutePath,
+        layout.buildDirectory.dir("doxygen/html").get().asFile.absolutePath,
+        cppSnippetsDir.get().asFile.absolutePath
+}
+
+tasks.register('checkCppSnippets') {
+    description = 'Verifies that all C++ Doxygen code snippets compile'
+    group = 'Verification'
+    dependsOn tasks.named('generateCppSnippets')
+}
+
+if (enableCppSnippets) {
+    tasks.withType(CppCompile).matching { it.name.contains('ReduxLibSnippets') }.configureEach {
+        dependsOn tasks.named('generateCppSnippets')
+    }
+    // google-test auto-creates a test suite for every NativeLibrarySpec; snippets don't have tests
+    tasks.matching { it.name.contains('ReduxLibSnippetsTest') }.configureEach {
+        enabled = false
+    }
+}
+
+tasks.register('checkSnippets') {
+    description = 'Checks copyright headers and compiles all Javadoc and Doxygen code snippets'
+    group = 'Verification'
+    dependsOn tasks.named('checkCopyright')
+    dependsOn tasks.named('checkJavaSnippets')
+    dependsOn tasks.named('checkCppSnippets')
+}
 
 wrapper {
   gradleVersion = '9.4.1'

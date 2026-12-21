@@ -1,8 +1,9 @@
 # vdeptools
 
-Scripts and files used to lint the contents of our source files.
+Scripts used to lint ReduxLib source files and verify that Javadoc/Doxygen code examples compile.
+All scripts use only the Python standard library and are wired directly into Gradle:
 
-check_copyright.py: checks all files have the correct copyright header
-doxygen.py: extracts all code snippets from Doxygen HTML output and pastes them in Snippets-cpp
-java.py: extracts all code snippets from Javadoc HTML output and pastes them in Snippets-java
-
+- `./gradlew checkCopyright` — verifies MPL-2.0 copyright headers via `check_copyright.py`
+- `./gradlew checkJavaSnippets` — extracts Javadoc snippets via `javadoc.py` and compiles them via the `snippets` Java source set
+- `./gradlew checkCppSnippets` — extracts Doxygen snippets via `doxygen.py` and compiles them against `ReduxLib` headers
+- `./gradlew checkSnippets` — runs all three checks

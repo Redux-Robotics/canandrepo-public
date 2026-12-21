@@ -1,209 +1,204 @@
-import org.apache.tools.ant.filters.FixCrLfFilter
+import groovy.json.JsonOutput
 import org.apache.tools.ant.filters.ReplaceTokens
 
 apply plugin: 'maven-publish'
 
 ext.licenseVdep = files("$rootDir/LICENSE.txt")
-ext.licenseDriver = files("$rootDir/LICENSE-driver.txt")
 
-def pubVersion = project.file("version.txt").text.trim()
-if (project.hasProperty("pubVersion")) {
-    pubVersion = project.pubVersion
-}
+def pubVersion = rootProject.ext.pubVersion
+def fifoVersion = rootProject.ext.reduxfifoVersion
+def versionYear = pubVersion.split('\\.')[0]
+def vendordepFileName = "ReduxLib_${versionYear}.json"
+def vendordepWpilibVersion = project.findProperty('vendordepWpilibVersion') ?: "${versionYear}.1-1"
 
-def outputsFolder = file("$buildDir/outputs")
-
-def versionFile = file("$outputsFolder/version.txt")
-
-task outputVersions() {
-    description = 'Prints the versions of wpilib to a file for use by the downstream packaging project'
-    group = 'Build'
-    outputs.files(versionFile)
-
-    doFirst {
-        buildDir.mkdir()
-        outputsFolder.mkdir()
-    }
-
-    doLast {
-        versionFile.write pubVersion
-    }
-}
-
-task libraryBuild() {}
-
-build.dependsOn outputVersions
-
-task copyAllOutputs(type: Copy) {
-    destinationDir = file("$buildDir/allOutputs")
-    from versionFile
-    dependsOn outputVersions
-}
-
-build.dependsOn copyAllOutputs
-copyAllOutputs.dependsOn outputVersions
-
-ext.addTaskToCopyAllOutputs = { task ->
-    copyAllOutputs.dependsOn task
-    copyAllOutputs.inputs.file task.archiveFile
-    copyAllOutputs.from task.archiveFile
-}
+def outputsFolder = layout.buildDirectory.dir("outputs")
+def releaseVendordepDir = layout.buildDirectory.dir("vendordeps/release")
+def localVendordepDir = layout.buildDirectory.dir("vendordeps/local")
+def versionFile = layout.buildDirectory.file("outputs/version.txt")
 
 def artifactGroupId = 'com.reduxrobotics.frc'
 def baseArtifactId = 'ReduxLib'
-def driverZipBaseName = "_GROUP_com_reduxrobotics_frc_ID_${baseArtifactId}-driver_CLS"
-def zipBaseName = "_GROUP_com_reduxrobotics_frc_ID_${baseArtifactId}-cpp_CLS"
-def javaBaseName = "_GROUP_com_reduxrobotics_frc_ID_${baseArtifactId}-java_CLS"
+def mavenUrl = 'https://maven.reduxrobotics.com/'
+def jsonUrl = "https://frcsdk.reduxrobotics.com/${vendordepFileName}"
 
-// doxygen config
+tasks.register('outputVersions') {
+    description = 'Prints the ReduxLib version to a file'
+    group = 'Build'
+    outputs.file(versionFile)
 
-doxygen {
-    exclude 'frc/*'
-    exclude 'photonlib/*'
-
-    extension_mapping 'inc=C++'
-    generate_html true
-    generate_latex false
-    generate_treeview true
-    html_extra_stylesheet 'docs/doxygen-awesome.css'
-    html_timestamp true
-    quiet true
-    project_name 'ReduxLib C++'
-    project_number "${pubVersion}"
-
-    use_mathjax true
-    strip_code_comments false
-    warnings false
-    warn_as_error 'FAIL_ON_WARNINGS'
-    warn_if_incomplete_doc true
-    warn_if_undocumented true
-    warn_no_paramdoc true
-
-    source 'src/main/native/include'
-    outputDir = "$buildDir/doxygen/"
+    doLast {
+        def f = versionFile.get().asFile
+        f.parentFile.mkdirs()
+        f.text = pubVersion
+    }
 }
 
-task cppHeadersZip(type: Zip) {
+build.dependsOn tasks.named('outputVersions')
+
+// Doxygen config
+def doxyfileOut = layout.buildDirectory.file("doxygen/Doxyfile")
+def doxygenOutputDir = layout.buildDirectory.dir("doxygen")
+def doxygenInputDir = file("src/main/native/include")
+def doxygenStylesheet = file("docs/doxygen-awesome.css")
+
+tasks.register('generateDoxyfile', Copy) {
+    description = 'Generates the Doxyfile from docs/Doxyfile.in'
+    group = 'Documentation'
+    from('docs/Doxyfile.in')
+    into(doxygenOutputDir)
+    rename { 'Doxyfile' }
+    inputs.property('pubVersion', pubVersion)
+    filter(ReplaceTokens, tokens: [
+        PUB_VERSION: pubVersion,
+        OUTPUT_DIR : doxygenOutputDir.get().asFile.absolutePath,
+        INPUT_DIR  : doxygenInputDir.absolutePath,
+        STYLESHEET : doxygenStylesheet.absolutePath,
+    ])
+}
+
+tasks.register('doxygen', Exec) {
+    description = 'Generates C++ Doxygen HTML documentation'
+    group = 'Documentation'
+    dependsOn tasks.named('generateDoxyfile')
+    inputs.file(doxyfileOut)
+    inputs.dir(doxygenInputDir)
+    inputs.file(doxygenStylesheet)
+    outputs.dir(layout.buildDirectory.dir("doxygen/html"))
+    commandLine 'doxygen', doxyfileOut.get().asFile.absolutePath
+}
+
+// Vendordep JSON generation (replaces mkvdepjson.py)
+tasks.register('vendordepJson', Copy) {
+    description = 'Generates the release vendordep JSON file'
+    group = 'Build'
+    from('ReduxLib.json.in')
+    into(releaseVendordepDir)
+    rename { vendordepFileName }
+    inputs.properties([
+        version      : pubVersion,
+        fifoVersion  : fifoVersion,
+        wpilibVersion: vendordepWpilibVersion,
+        fileName     : "ReduxLib-${pubVersion}.json",
+        jsonUrl      : jsonUrl,
+        mavenUrl     : mavenUrl,
+    ])
+    expand(
+        fileName     : "ReduxLib-${pubVersion}.json",
+        version      : pubVersion,
+        fifoVersion  : fifoVersion,
+        wpilibVersion: vendordepWpilibVersion,
+        mavenUrls    : JsonOutput.toJson([mavenUrl]),
+        jsonUrl      : jsonUrl,
+        groupId      : artifactGroupId,
+        artifactId   : baseArtifactId,
+        sharedLibrary: 'true',
+    )
+}
+
+tasks.register('localVendordepJson', Copy) {
+    description = 'Generates a local vendordep JSON pointing at local Maven repos (use -Pstatic for static libs, -Poutput=<dir> to write elsewhere)'
+    group = 'Build'
+    def useStatic = project.hasProperty('static')
+    def localMavenUrls = [
+        layout.buildDirectory.dir("repos/releases").get().asFile.toURI().toString(),
+        file("../reduxfifo/target/maven").toURI().toString(),
+    ]
+    def targetDir = project.hasProperty('output') ? file(project.property('output')) : localVendordepDir
+    from('ReduxLib.json.in')
+    into(targetDir)
+    rename { 'ReduxLib_local.json' }
+    inputs.properties([
+        version      : pubVersion,
+        fifoVersion  : fifoVersion,
+        wpilibVersion: vendordepWpilibVersion,
+        mavenUrls    : localMavenUrls,
+        sharedLibrary: !useStatic,
+    ])
+    expand(
+        fileName     : "ReduxLib-${pubVersion}.json",
+        version      : pubVersion,
+        fifoVersion  : fifoVersion,
+        wpilibVersion: vendordepWpilibVersion,
+        mavenUrls    : JsonOutput.toJson(localMavenUrls),
+        jsonUrl      : jsonUrl,
+        groupId      : artifactGroupId,
+        artifactId   : baseArtifactId,
+        sharedLibrary: (!useStatic).toString(),
+    )
+}
+
+tasks.register('cppHeadersZip', Zip) {
     destinationDirectory = outputsFolder
-    archiveBaseName = zipBaseName
-    archiveClassifier = "headers"
+    archiveBaseName = "${baseArtifactId}-cpp"
+    archiveClassifier = 'headers'
 
     from(licenseVdep) {
         into '/'
     }
-
     from('src/main/native/include') {
         into '/'
     }
 }
 
-task cppSourceZip(type: Zip) {
+tasks.register('cppSourceZip', Zip) {
     destinationDirectory = outputsFolder
-    archiveBaseName = zipBaseName
-    archiveClassifier = "sources"
+    archiveBaseName = "${baseArtifactId}-cpp"
+    archiveClassifier = 'sources'
 
     from(licenseVdep) {
         into '/'
     }
-
     from('src/main/native/cpp') {
         into '/'
     }
 }
 
-task cppDriverHeadersZip(type: Zip) {
-    destinationDirectory = outputsFolder
-    archiveBaseName = driverZipBaseName
-    archiveClassifier = "headers"
-
-    from(licenseDriver) {
-        into '/'
-    }
-
-    from('src/main/driver/include/ReduxCore.h') {
-        into '/'
-    }
-}
-
-build.dependsOn cppHeadersZip
-addTaskToCopyAllOutputs(cppHeadersZip)
-build.dependsOn cppSourceZip
-addTaskToCopyAllOutputs(cppSourceZip)
-
-//build.dependsOn doxygen
-
-task sourcesJar(type: Jar, dependsOn: classes) {
+tasks.register('sourcesJar', Jar) {
+    dependsOn classes
     archiveClassifier = 'sources'
     from sourceSets.main.allSource
 }
 
-task javadocJar(type: Jar, dependsOn: javadoc) {
+tasks.register('javadocJar', Jar) {
+    dependsOn javadoc
     archiveClassifier = 'javadoc'
     from javadoc.destinationDir
 }
 
-task outputJar(type: Jar, dependsOn: classes) {
-    archiveBaseName = javaBaseName
-    destinationDirectory = outputsFolder
-    from sourceSets.main.output
+tasks.named('assemble') {
+    dependsOn tasks.named('sourcesJar')
+    dependsOn tasks.named('javadocJar')
+    dependsOn tasks.named('cppHeadersZip')
+    dependsOn tasks.named('cppSourceZip')
+    dependsOn tasks.named('vendordepJson')
 }
 
-task outputSourcesJar(type: Jar, dependsOn: classes) {
-    archiveBaseName = javaBaseName
-    destinationDirectory = outputsFolder
-    archiveClassifier = 'sources'
-    from sourceSets.main.allSource
-}
+build.dependsOn tasks.named('cppHeadersZip')
+build.dependsOn tasks.named('cppSourceZip')
+build.dependsOn tasks.named('vendordepJson')
 
-task outputJavadocJar(type: Jar, dependsOn: javadoc) {
-    archiveBaseName = javaBaseName
-    destinationDirectory = outputsFolder
-    archiveClassifier = 'javadoc'
-    from javadoc.destinationDir
-}
-
-artifacts {
-    tasks.named("assemble") {
-        dependsOn(sourcesJar)
-        dependsOn(javadocJar)
-        dependsOn(outputJar)
-        dependsOn(outputSourcesJar)
-        dependsOn(outputJavadocJar)
-    }
-}
-
-addTaskToCopyAllOutputs(outputSourcesJar)
-addTaskToCopyAllOutputs(outputJavadocJar)
-addTaskToCopyAllOutputs(outputJar)
-
-build.dependsOn outputSourcesJar
-build.dependsOn outputJavadocJar
-build.dependsOn outputJar
-
-libraryBuild.dependsOn build
-
-def releasesRepoUrl = "$buildDir/repos/releases"
+def releasesRepoDir = layout.buildDirectory.dir("repos/releases")
 
 publishing {
     repositories {
         maven {
-
-            url = releasesRepoUrl
+            url = releasesRepoDir
         }
     }
 }
 
-task cleanReleaseRepo(type: Delete) {
-    delete releasesRepoUrl
+tasks.register('cleanReleaseRepo', Delete) {
+    delete releasesRepoDir
 }
 
-tasks.matching {it != cleanReleaseRepo}.all {it.dependsOn cleanReleaseRepo}
+// Only clean the local release repo prior to publishing, not on every Gradle task
+tasks.withType(PublishToMavenRepository).configureEach {
+    dependsOn tasks.named('cleanReleaseRepo')
+}
 
 model {
     publishing {
-        def taskList = createComponentZipTasks($.components, ['ReduxLib'], zipBaseName, Zip, project, includeStandardZipFormat)
-
-        def driverTaskList = createComponentZipTasks($.components, ['ReduxCore'], driverZipBaseName, Zip, project, includeStandardZipFormat)
+        def taskList = createComponentZipTasks($.components, ['ReduxLib'], "${baseArtifactId}-cpp", Zip, project, includeStandardZipFormat)
 
         publications {
             cpp(MavenPublication) {

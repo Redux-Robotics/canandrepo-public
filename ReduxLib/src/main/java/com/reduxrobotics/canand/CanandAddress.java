@@ -25,7 +25,7 @@ import org.wpilib.hardware.bus.CANPort;
 /// 
 /// The breakdown can be seen in the diagram provided below:
 /// 
-/// ```
+/// ```text
 /// +-------------------+-------------------------------+-------+-------------------------------+-----------------------+
 /// |    Device Type    | Manufacturer ID   (redux=0xE) | Page  |           API Index           |   Device ID (devID)   |
 /// +---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+

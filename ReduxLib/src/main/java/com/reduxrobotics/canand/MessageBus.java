@@ -14,12 +14,12 @@ import org.wpilib.hardware.hal.HALUtil;
 /// The latter delegates to the former in order to instruct the ReduxFIFO driver to send/receive CAN messages.
 /// 
 /// Bus strings are typically of the form:
-/// ```
+/// ```text
 /// {backend}:{parameters}
 /// ```
 /// 
 /// e.g. 
-/// ```
+/// ```text
 /// socketcan:can_s0
 /// ```
 /// 

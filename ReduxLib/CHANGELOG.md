@@ -1,5 +1,28 @@
 # Unreleased
 
+# 2027.0.0-beta-1
+
+This publishes WPILib 2027.1-1.0-beta support
+
+## Added
+
+- Standalone Systemcore configurator IPK with bundled firmware updates
+- Configurator users can now directly choose to open CAN buses from the menus
+
+## Changed
+
+- [ReduxFIFO] Relicense to MPL-2.0
+- [ReduxFIFO] Timestamps are now natively in nanoseconds
+- [Java/C++] In simulation, always attempt to bind to a loopback backend rather than a real socketcan device
+
+## Fixed 
+
+### Configurator
+
+- Reject CAN IDs above 63
+- Show failure status when blink/name requests fail
+- Better handle firmware update upload failures
+
 # 2027.0.0-alpha-7p1
 
 ## Changed

@@ -27,7 +27,13 @@ class CanandSettings {
      * @param stg reference to another CanandSettings.
      */
     CanandSettings(CanandSettings& stg) : values{stg.FilteredMap()} {};
+    /** Move constructor. */
     CanandSettings(CanandSettings&&) = default;
+    /**
+     * Move assignment operator.
+     * @return reference to this
+     */
+    CanandSettings& operator=(CanandSettings&&) = default;
 
     /** Destructor. */
     ~CanandSettings() = default;

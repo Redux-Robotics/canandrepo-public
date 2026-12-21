@@ -48,9 +48,16 @@ This is how you can use dev versions of ReduxLib in your robot projects.
 
 ```shell
 $ cd ReduxLib
-$ ./gradlew publish -PreleaseMode 
-$ python3 mkvdepjson.py local > /path/to/your/robot/project/vendordeps/ReduxLib_Local.json
+$ ./gradlew publish localVendordepJson -PreleaseMode -Poutput=/path/to/your/robot/project/vendordeps
 ```
+
+## Release checklist
+
+- Ensure that you are targetting the latest WPILib release.
+- Update the vendor-json-repo checkout for any schema changes that may have occured.
+- Obviously check for functionality
+- Tag a release, download the tag after CI passes, and then follow the upload_vdep.sh instructions (TODO: automate!)
+- Pr the vendor-json-repo (TODO: automate!)
 
 ## AI policy
 

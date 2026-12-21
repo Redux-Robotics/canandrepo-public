@@ -1,49 +1,37 @@
 """
-Extracts code snippets from javadocs, stuffs them into a robot project, and checks if they compile.
+Extracts code snippets from Doxygen HTML into a target C++ file so Gradle can compile them.
+Uses only the Python standard library (no bs4/lxml required).
 """
-import bs4
-from pathlib import Path
-import pprint
-import functools
-import dataclasses
-import typing
-import textwrap
-import shutil
-import os
 
+import dataclasses
+import html.parser
+import sys
+import textwrap
+from pathlib import Path
 
 
 @dataclasses.dataclass
 class DocEntry:
-    # fully qualified class name
     doc_name: str
-    # entry id
     idx: int
-    # entry_text
     code: str
 
-    def get_namespaces(self, namespaces: typing.List[str], using=True) -> typing.List[str]:
+    def get_namespaces(self, namespaces: list[str]) -> str:
         """structredux_1_1frames -> using namespace redux::frames;"""
-        s = None
-        for prefix in ["class", "struct", "namespace"]:
-            if self.doc_name.startswith(prefix):
-                s = self.doc_name[len(prefix):]
+        s = self.doc_name
+        for prefix in ("class", "struct", "namespace"):
+            if s.startswith(prefix):
+                s = s[len(prefix) :]
                 break
-        
-        v = []
-        for namespace in namespaces:
-            if s.startswith(namespace):
-                namespace = namespace.replace("_1", ":")
-                if using:
-                    v.append(f'using namespace {namespace};')
-                else:
-                    v.append(namespace)
-        
-        if using:
-            return "\n".join(v)
-        return v
 
-    def generate_snippet(self, namespaces: typing.List[str]) -> str:
+        lines = []
+        for ns in namespaces:
+            if s.startswith(ns):
+                cpp_ns = ns.replace("_1", ":")
+                lines.append(f"using namespace {cpp_ns};")
+        return "\n".join(lines)
+
+    def generate_snippet(self, namespaces: list[str]) -> str:
         return f"""
 void {self.doc_name}__{self.idx}() {{
 {textwrap.indent(self.get_namespaces(namespaces), "    ")}
@@ -52,104 +40,118 @@ void {self.doc_name}__{self.idx}() {{
 }}
 """
 
-def sanitize_name(s: str) -> str:
-    v = []
-    for c in s:
-        if c.isalnum() or c in "$_":
-            v.append(c)
-        elif c == ".":
-            v.append("_1")
-        else:
-            v.append("_")
-    return "".join(v)
 
-def get_soup(fname: Path) -> bs4.BeautifulSoup:
-    with open(fname, "r") as f:
-        return bs4.BeautifulSoup(f.read(), 'lxml')
+class _DoxygenPageParser(html.parser.HTMLParser):
+    """Checks for raw <pre> tags without class='not-code' and extracts <div class='fragment'> blocks."""
 
-def strip_ttc(soup: bs4.Tag):
-    # these div tags are often in markdown code blocks and need to be removed
-    # otherwise finding bits is as easy as <div class="fragment">
-    tag: bs4.Tag
-    for tag in soup.find_all("div", class_="ttc"):
-        tag.extract()
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.bad_pre = False
+        self.fragments: list[str] = []
+        self._frag_depth = 0
+        self._ttc_depth = 0
+        self._buf: list[str] = []
 
-def process_page(fname: Path, namespaces: typing.List[str]) -> typing.List[DocEntry]:
-    soup = get_soup(fname)
-    print("\n------ ", fname.name)
-    pre: bs4.Tag
-    for pre in soup.find_all("pre"):
-        attrs: typing.List[str] = pre.get("class", [])
-        if "not-code" in attrs:
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]):
+        attr_map = dict(attrs)
+        classes = (attr_map.get("class") or "").split()
+
+        if tag == "pre" and "not-code" not in classes:
+            self.bad_pre = True
+
+        if tag == "div":
+            if self._ttc_depth > 0:
+                self._ttc_depth += 1
+            elif self._frag_depth > 0 and "ttc" in classes:
+                self._ttc_depth = 1
+
+            if self._frag_depth > 0:
+                self._frag_depth += 1
+            elif "fragment" in classes:
+                self._frag_depth = 1
+                self._buf = []
+
+    def handle_endtag(self, tag: str):
+        if tag == "div":
+            if self._ttc_depth > 0:
+                self._ttc_depth -= 1
+            if self._frag_depth > 0:
+                self._frag_depth -= 1
+                if self._frag_depth == 0:
+                    self.fragments.append("".join(self._buf))
+                    self._buf = []
+                elif self._ttc_depth == 0:
+                    # Each Doxygen <div class="line"> ends a line
+                    self._buf.append("\n")
+
+    def handle_data(self, data: str):
+        if self._frag_depth > 0 and self._ttc_depth == 0:
+            self._buf.append(data)
+
+
+def process_page(fname: Path) -> list[DocEntry]:
+    parser = _DoxygenPageParser()
+    parser.feed(fname.read_text(encoding="utf-8"))
+
+    if parser.bad_pre:
+        print(
+            f"\n----- Error in {fname.name}: <pre> tag detected without class=\"not-code\". "
+            "Use Markdown ```cpp ... ``` blocks instead.",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+
+    docs_entry: list[DocEntry] = []
+    for i, raw in enumerate(parser.fragments):
+        code = raw.strip()
+        if not code or code.startswith("= "):
             continue
-        print("\n----- Error: <pre> tag detected that lacks class=\"not-code\": If you're using code, use Markdown ```cpp ... ``` instead")
-        exit(1)
-    
-    tag: bs4.Tag
-    docs_entry: typing.List[DocEntry] = []
-    for i, tag in enumerate(soup.find_all("div", class_="fragment")):
-        strip_ttc(tag)
-        code = tag.get_text().strip()
-        if code.startswith("= "):
-            # this is likely an initial value block (skip it)
-            continue
-        #print(code)
-        docs_entry.append(DocEntry(fname.name[:-5], i, code))
-        print(docs_entry[-1].generate_snippet(namespaces))
-    
+        docs_entry.append(DocEntry(fname.name[: -len(".html")], i, code))
     return docs_entry
 
 
-def main(doxy_root: Path):
-    # namespaces that cannot be "using-ed" for silliness
-    namespaces = sorted((p.name[len("namespace"):-len(".html")] for p in doxy_root.glob("namespaceredux*.html")), key=len, reverse=True)
+def main(doxy_root: Path, output_dir: Path):
+    namespaces = sorted(
+        (p.name[len("namespace") : -len(".html")] for p in doxy_root.glob("namespaceredux*.html")),
+        key=len,
+        reverse=True,
+    )
 
-    sensors = [hdr.name for hdr in (doxy_root/"../../../src/main/native/include/redux/").glob("*.hpp")]
-    controllers = [hdr.name for hdr in (doxy_root/"../../../src/main/native/include/redux/motorcontrol/").glob("*.hpp")]
+    include_root = Path(__file__).resolve().parent.parent / "src/main/native/include"
+    includes = [
+        f"#include <{hdr.relative_to(include_root).as_posix()}>"
+        for hdr in sorted((include_root / "redux").rglob("*.hpp"))
+    ]
 
-    sensors = "".join([f"#include <redux/{hdr}>\n" for hdr in sensors])
-    controllers = "".join([f"#include <redux/motorcontrol/{hdr}>\n" for hdr in controllers])
-
-    docs_entry: typing.List[DocEntry] = []
+    docs_entry: list[DocEntry] = []
     for path in sorted(doxy_root.glob("*.html")):
-        if not any(map(path.name.startswith, ("classredux", "namespaceredux", "structredux"))) or path.name.endswith("-members.html"):
+        if (
+            not path.name.startswith(("classredux", "namespaceredux", "structredux"))
+            or path.name.endswith("-members.html")
+        ):
             continue
-        docs_entry.extend(process_page(path, namespaces))
-    
+        docs_entry.extend(process_page(path))
+
     template = f"""// Autogenerated snippets file
 
 // Boilerplate
 #include <format>
 
-// redux::canand
-#include <redux/canand/CanandAddress.h>
-#include <redux/canand/CanandDevice.h>
-#include <redux/canand/CanandMessage.h>
-#include <redux/canand/CanandUtils.h>
-#include <redux/canand/MessageBus.h>
-#include <redux/frames/Frame.h>
+{chr(10).join(includes)}
 
-// redux::sensors
-{sensors}
-
-// redux::motorcontrol
-{controllers}
 namespace snippets {{
-
 {"".join(d.generate_snippet(namespaces) for d in docs_entry)}
+}}  // namespace snippets
+"""
 
-}}"""
-    snippets_proj_root = Path(os.path.dirname(os.path.realpath(__file__)))/"Snippets-cpp"
-    with open(snippets_proj_root/"src/main/cpp/Snippets.cpp", "w") as f:
-        f.write(template)
-
+    output_dir.mkdir(parents=True, exist_ok=True)
+    out_file = output_dir / "Snippets.cpp"
+    out_file.write_text(template, encoding="utf-8")
+    print(f"Generated {len(docs_entry)} C++ snippet(s) in {out_file}")
 
 
 if __name__ == "__main__":
-    import sys
-    #doxy_root = Path("../ReduxLib/build/doxygen/html")
-    main(Path(sys.argv[1]))
-    #main(doxy_root)
-    # sys.argv[root] should be ../ReduxLib/build/doxygen/html
-
-    #soup = get_soup(doxy_root/"allclasses-index.html")
+    if len(sys.argv) < 3:
+        print(f"Usage: {sys.argv[0]} <doxygen_html_dir> <output_cpp_src_dir>", file=sys.stderr)
+        sys.exit(2)
+    main(Path(sys.argv[1]), Path(sys.argv[2]))

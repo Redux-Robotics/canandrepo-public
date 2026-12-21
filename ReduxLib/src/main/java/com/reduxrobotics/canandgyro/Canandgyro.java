@@ -63,8 +63,8 @@ import org.wpilib.math.geometry.Rotation3d;
 /// 
 /// // Updating pose:
 /// canandgyro.setYaw(0.25); // set yaw to 0.25 rotations positive
-/// canandgyro.setPose(0.0, 0.1, 0.25, 0.1); // set roll, pitch, yaw as 0.0, 0.1, and 0.25 rotations
-///                                           // with 20 ms timeout
+/// canandgyro.setPose(0.0, 0.1, 0.25, 0.02, 5); // set roll, pitch, yaw as 0.0, 0.1, and 0.25 rotations
+///                                              // with 20 ms timeout and 5 retries
 /// 
 /// // Manually calibrating:
 /// // The Canandgyro automatically calibrates on boot, but you may want to force a calibration.

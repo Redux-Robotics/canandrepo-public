@@ -1,6 +1,6 @@
 #cargo-features = ["per-package-target"]
 [toolchain]
-channel = "nightly-2026-10-04"
+channel = "nightly-2026-12-20"
 components = [ "rustfmt", "rustc", "cargo", "llvm-tools-preview", "rust-analyzer" ]
 targets = [
     "x86_64-pc-windows-msvc", # x64 windows

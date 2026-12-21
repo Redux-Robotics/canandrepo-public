@@ -35,16 +35,16 @@ import com.reduxrobotics.frames.Frame;
 /// // These messages are broadcast in addition to messages sent during regular frame periods.
 /// color.setSettings(
 ///   new CanandcolorSettings()
-///     .setDigoutFrameTrigger(DigoutChannel.Index.kDigout1, DigoutFrameTrigger.kFalling)
+///     .setDigoutFrameTrigger(DigoutChannel.Index.CHANNEL_1, DigoutFrameTrigger.FALLING)
 /// );
 /// 
 /// // This line does the same thing.
-/// color.digout1().configureFrameTrigger(DigoutFrameTrigger.kFalling);
+/// color.digout1().configureFrameTrigger(DigoutFrameTrigger.FALLING);
 /// 
 /// // Add a callback to perform some action
 /// color.getDigoutFrame().addCallback(frame -> {
 ///     // This callback gets executed on a separate message update thread away from robot update code.
-///     if (frame.getValue().getDigoutChannelValue(DigoutChannel.Index.kDigout1)) {
+///     if (frame.getValue().getDigoutChannelValue(DigoutChannel.Index.CHANNEL_1)) {
 ///         // Perform some action; e.g. stopping an intake motor.
 ///         // Note that this callback will fire on *any* digout frame, not just one that gets sent because of a message trigger,
 ///         // as by default, digout messages are also broadcasted periodically.

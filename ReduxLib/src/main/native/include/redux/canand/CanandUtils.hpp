@@ -99,6 +99,13 @@ namespace redux::canand::utils {
         return seconds.to<double>() * std::chrono::seconds(1);
     }
 
+    /**
+     * Reports Redux device usage to WPILib HAL.
+     *
+     * @param name device name
+     * @param bus CAN bus identifier
+     * @param id device CAN ID
+     */
     inline void reportUsage(std::string_view name, std::string_view bus, int id) {
         HAL_ReportUsage(std::format("Redux/{}[{}][{}]", name, bus, id), "{}");
     }

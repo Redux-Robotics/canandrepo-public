@@ -426,7 +426,7 @@ class Canandgyro : public redux::canand::CanandDevice{
      * <p>Advanced users can use this function to retry settings missed from StartFetchSettings: </p>
      * ```cpp
      * // device declaration 
-     * Canandgyro canandgyro{0};
+     * Canandgyro enc{0};
      * enc.StartFetchSettings(); // send a "fetch settings command"
      * 
      * // wait some amount of time
@@ -463,7 +463,7 @@ class Canandgyro : public redux::canand::CanandDevice{
      * ```cpp
      * 
      * // device declaration
-     * canandgyro enc{0};
+     * Canandgyro enc{0};
      * 
      * // somewhere in an init function
      * enc.StartFetchSettings();

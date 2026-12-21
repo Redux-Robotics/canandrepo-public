@@ -2,7 +2,7 @@
 members = ["canandmiddleware", "fifocore", "reduxfifo-standalone", "reduxfifo-util", "reduxlib-configurator"]
 
 [workspace.package]
-version = "2027.0.0-alpha-7p1"
+version = "2027.0.0-beta-1"
 license = "MPL-2.0"
 edition = "2024"
 documentation = "https://github.com/Redux-Robotics/canandrepo-public"

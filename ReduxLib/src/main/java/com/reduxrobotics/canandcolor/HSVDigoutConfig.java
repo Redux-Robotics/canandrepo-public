@@ -18,9 +18,9 @@ package com.reduxrobotics.canandcolor;
 ///   .setColorInRangeFor(0.01)
 /// );
 /// // Instantly send CAN digout frames when the above condition changes at all.
-/// color.digout1().configureFrameTrigger(DigoutFrameTrigger.kRisingAndFalling);
+/// color.digout1().configureFrameTrigger(DigoutFrameTrigger.RISING_AND_FALLING);
 /// // Configure the DIG-1 GPIO pin to also output the condition
-/// color.digout1().configureOutputPin(DigoutPinConfig.kDigoutLogicActiveHigh);
+/// color.digout1().configureOutputPin(DigoutPinConfig.DIGOUT_LOGIC_ACTIVE_HIGH);
 /// // Check value over CAN
 /// color.digout1().getValue();
 /// </pre>

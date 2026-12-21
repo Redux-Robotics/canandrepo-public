@@ -1,0 +1,9 @@
+# copy this to rclone.conf
+[r2]
+type = s3
+provider = Cloudflare
+access_key_id = [FILL THIS IN]
+secret_access_key = [FILL THIS IN]
+region = auto
+endpoint = https://[FILL THIS IN].r2.cloudflarestorage.com
+acl = private

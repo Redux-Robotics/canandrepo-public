@@ -1,0 +1,70 @@
+{
+  "fileName": "${fileName}",
+  "name": "ReduxLib",
+  "version": "${version}",
+  "wpilibVersion": "${wpilibVersion}",
+  "uuid": "151ecca8-670b-4026-8160-cdd2679ef2bd",
+  "mavenUrls": ${mavenUrls},
+  "jsonUrl": "${jsonUrl}",
+  "javaDependencies": [
+    {
+      "groupId": "${groupId}",
+      "artifactId": "${artifactId}-java",
+      "version": "${version}"
+    }
+  ],
+  "jniDependencies": [
+    {
+      "groupId": "${groupId}",
+      "artifactId": "${artifactId}-fifo",
+      "version": "${fifoVersion}",
+      "isJar": false,
+      "skipInvalidPlatforms": true,
+      "validPlatforms": [
+        "linuxsystemcore",
+        "linuxx86-64",
+        "linuxarm64",
+        "osxuniversal",
+        "windowsx86-64",
+        "windowsarm64"
+      ]
+    }
+  ],
+  "cppDependencies": [
+    {
+      "groupId": "${groupId}",
+      "artifactId": "${artifactId}-cpp",
+      "version": "${version}",
+      "libName": "ReduxLib",
+      "headerClassifier": "headers",
+      "sourcesClassifier": "sources",
+      "sharedLibrary": ${sharedLibrary},
+      "skipInvalidPlatforms": true,
+      "binaryPlatforms": [
+        "linuxsystemcore",
+        "linuxx86-64",
+        "linuxarm64",
+        "osxuniversal",
+        "windowsx86-64",
+        "windowsarm64"
+      ]
+    },
+    {
+      "groupId": "${groupId}",
+      "artifactId": "${artifactId}-fifo",
+      "version": "${fifoVersion}",
+      "libName": "reduxfifo",
+      "headerClassifier": "headers",
+      "sharedLibrary": ${sharedLibrary},
+      "skipInvalidPlatforms": true,
+      "binaryPlatforms": [
+        "linuxsystemcore",
+        "linuxx86-64",
+        "linuxarm64",
+        "osxuniversal",
+        "windowsx86-64",
+        "windowsarm64"
+      ]
+    }
+  ]
+}
